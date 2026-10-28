@@ -678,7 +678,14 @@ async function loadNews() {
 		try {
 			const cached = localStorage.getItem('modlex_news_fallback')
 			if (cached) {
-				news.value = JSON.parse(cached)
+				// Кэш мог лечь до сортировки; <script setup> тут без lang="ts"
+				const parsed = JSON.parse(cached)
+				if (Array.isArray(parsed)) {
+					const timeOf = (item) => new Date(item?.date ?? 0).getTime() || 0
+					news.value = [...parsed].sort((a, b) => timeOf(b) - timeOf(a))
+				} else {
+					news.value = parsed
+				}
 			}
 		} catch {
 			// ignore corrupted cache

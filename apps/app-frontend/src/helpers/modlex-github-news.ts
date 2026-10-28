@@ -53,7 +53,7 @@ export async function fetchModlexNews(): Promise<ModlexNewsItem[]> {
 		}
 
 		const data = (await response.json()) as { items: ModlexNewsItem[] }
-		const items = data.items ?? []
+		const items = sortNews(data.items ?? [])
 
 		writeCache({ fetchedAt: Date.now(), items })
 
@@ -64,6 +64,19 @@ export async function fetchModlexNews(): Promise<ModlexNewsItem[]> {
 		console.warn('Не удалось обновить новости ModLEX:', err)
 		return cached?.items ?? []
 	}
+}
+
+// Свежие сверху: порядок в news.json руками никто не гарантирует.
+function sortNews(items: ModlexNewsItem[]): ModlexNewsItem[] {
+	const dateOf = (item: ModlexNewsItem): number => {
+		const raw = (item.date ?? '').trim()
+		if (!raw) {
+			return 0
+		}
+		const time = new Date(raw).getTime()
+		return Number.isNaN(time) ? 0 : time
+	}
+	return [...items].sort((a, b) => dateOf(b) - dateOf(a))
 }
 
 function readCache(): CacheShape | null {
