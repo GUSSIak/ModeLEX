@@ -5,20 +5,29 @@
      Если modlexHideFloatingAccountWidget включён — плашка уезжает за правый
      край экрана, оставляя небольшой видимый "хвостик", и выезжает обратно
      при наведении (полностью пропадать не должна — иначе непонятно, что она
-     вообще есть). -->
+     вообще есть). На экране инстанса «хвостик» включён
+     всегда: иначе плашка перегораживает кнопку игры. -->
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import AccountsCard from '@/components/ui/AccountsCard.vue'
 import {
 	modlexFloatingGlassEffect,
 	modlexHideFloatingAccountWidget,
 } from '@/helpers/modlex-settings'
+
+// На инстансе кнопка игры стоит справа в хедере и видимая плашка её
+// закрывает — там «хвостик» включён всегда, независимо от настройки.
+const route = useRoute()
+const forceAutoHide = computed(() => route.path.startsWith('/instance'))
 </script>
 
 <template>
 	<div
 		class="floating-account-widget"
 		:class="{
-			'floating-account-widget--auto-hide': modlexHideFloatingAccountWidget,
+			'floating-account-widget--auto-hide':
+				modlexHideFloatingAccountWidget || forceAutoHide,
 			'floating-account-widget--glass': modlexFloatingGlassEffect,
 		}"
 	>
@@ -38,8 +47,10 @@ import {
 	transition: transform 0.25s ease-out;
 }
 
+/* Хвостик прижат к самому краю экрана (+1rem), чтобы не цеплять поля
+   правых кнопок хедера, которые стоят не вплотную к краю. */
 .floating-account-widget--auto-hide {
-	transform: translateX(calc(100% - 0.875rem));
+	transform: translateX(calc(100% + 1rem - 0.875rem));
 }
 
 .floating-account-widget--auto-hide:hover {
