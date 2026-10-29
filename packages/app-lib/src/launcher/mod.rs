@@ -1243,16 +1243,30 @@ pub async fn launch_minecraft(
         )
         .await;
 
-    // ModLEX: revert the redirect a few seconds after spawning regardless of
-    // whether the spawn itself succeeded — never leave the hosts file
-    // permanently patched. Time-based rather than tied to a specific game
-    // event since there's no reliable signal for "the session check already
-    // happened"; a few seconds is comfortably more than that check needs.
+    // ModLEX: revert the redirect when the game process exits (the reaper
+    // removes it from the manager), not after a fixed timeout: the session
+    // check that disables Multiplayer runs after JVM+mod init, which takes
+    // minutes on heavy packs — the old 10s window kept missing it.
     if offline_multiplayer_fix_active {
-        tokio::spawn(async {
-            tokio::time::sleep(std::time::Duration::from_secs(10)).await;
-            offline_multiplayer_fix::end().await;
-        });
+        match &result {
+            Ok(metadata) => {
+                let uuid = metadata.uuid;
+                tokio::spawn(async move {
+                    // poll get() instead of wait_for(): wait_for holds the
+                    // dashmap entry guarded across the whole session and
+                    // would deadlock the UI kill button
+                    let Ok(state) = crate::State::get().await else {
+                        return;
+                    };
+                    while state.process_manager.get(uuid).is_some() {
+                        tokio::time::sleep(std::time::Duration::from_secs(2))
+                            .await;
+                    }
+                    offline_multiplayer_fix::end().await;
+                });
+            }
+            Err(_) => offline_multiplayer_fix::end().await,
+        }
     }
 
     result

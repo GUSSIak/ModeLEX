@@ -4,9 +4,9 @@
 //! are reachable during launch. Manually toggling internet off then back on
 //! right after launch is a known user workaround (see the settings toggle
 //! this module backs, `Settings::modlex_experimental_offline_multiplayer_fix`)
-//! — this automates the "off" part for a short window around launch by
-//! redirecting the relevant Mojang hostnames to localhost via the hosts
-//! file, then reverting.
+//! — this automates the "off" part by redirecting the relevant Mojang
+//! hostnames to localhost via the hosts file for the whole lifetime of the
+//! game process, reverting when it exits.
 //!
 //! An earlier attempt used `-Dhttp.proxyHost`/`-Dhttps.proxyHost` JVM
 //! properties instead — confirmed live not to work, almost certainly
