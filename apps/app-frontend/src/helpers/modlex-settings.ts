@@ -434,6 +434,7 @@ export function applyAccentColor(hex: string): void {
 		root.style.removeProperty('--color-brand')
 		for (const varName of Object.keys(ALPHA_OVERRIDES)) root.style.removeProperty(varName)
 		for (const varName of GRADIENT_VARS) root.style.removeProperty(varName)
+		root.style.removeProperty('--loading-bar-gradient')
 		return
 	}
 	root.style.setProperty('--color-brand', `#${hex.replace('#', '')}`)
@@ -453,6 +454,14 @@ export function applyAccentColor(hex: string): void {
 	root.style.setProperty(
 		'--brand-gradient-fade-out-color',
 		`linear-gradient(to bottom, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0) 0%, rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35) 80%)`,
+	)
+	// У полосы загрузки под топ-баром правый стоп в variables.scss захардкожен
+	// дефолтным фиолетовым — кастомный акцент красил только левую половину.
+	// Пересобираем градиент: акцент → он же, осветлённый к белому (как дефолт).
+	const tint = (c: number) => Math.round(c + (255 - c) * 0.45)
+	root.style.setProperty(
+		'--loading-bar-gradient',
+		`linear-gradient(to right, #${hex.replace('#', '')} 0%, rgb(${tint(rgb.r)}, ${tint(rgb.g)}, ${tint(rgb.b)}) 100%)`,
 	)
 }
 
