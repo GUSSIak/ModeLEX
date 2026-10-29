@@ -171,6 +171,15 @@ get_loader_versions и set_instance_loader, а НЕ install_mod_version с \
 так экономятся вызовы инструментов и не упираешься в лимит хопов на \
 середине сборки.
 
+Часть модов и почти все модпаки живут только на CurseForge. Если search_mods \
+не нашёл проект или пользователь прямо просит CurseForge — ищи через \
+search_curseforge. Id там ЧИСЛОВЫЕ (mod_id/file_id из search_curseforge и \
+get_curseforge_files) — не путай их со строковыми project_id/version_id \
+Modrinth и не подставляй id одной витрины в инструменты другой. \
+install_curseforge_mod ставит контент в существующую инстанцию (версию игры \
+и загрузчик берёт из неё сам), install_curseforge_modpack — всегда создаёт \
+НОВУЮ инстанцию из сборки.
+
 У тебя также есть инструменты, которые РЕАЛЬНО МЕНЯЮТ лаунчер (установить/ \
 удалить/включить-выключить/сменить версию мода, сменить загрузчик/версию \
 игры инстанции, назначить Java или память инстанции, поставить Java, \
@@ -1022,6 +1031,8 @@ fn tool_tier(name: &str) -> Option<ToolTier> {
         | "search_mods"
         | "get_project_versions"
         | "get_project_details"
+        | "search_curseforge"
+        | "get_curseforge_files"
         | "list_java_installations"
         | "get_loader_versions"
         | "save_note"
@@ -1038,7 +1049,9 @@ fn tool_tier(name: &str) -> Option<ToolTier> {
         | "launch_instance"
         | "create_instance"
         | "rename_instance"
-        | "update_instance_content" => Some(ToolTier::Confirm),
+        | "update_instance_content"
+        | "install_curseforge_mod"
+        | "install_curseforge_modpack" => Some(ToolTier::Confirm),
         "get_system_specs" | "report_bug" => Some(ToolTier::AskFirst),
         _ => None,
     }
@@ -1094,7 +1107,7 @@ fn tool_definitions() -> Vec<GroqToolWire> {
         ),
         groq_tool(
             "search_mods",
-            "Поиск проектов на Modrinth (моды/шейдеры/ресурспаки/датапаки).",
+            "Поиск проектов на Modrinth (моды/шейдеры/ресурспаки/датапаки). Если проекта тут нет — он может быть эксклюзивом CurseForge, попробуй search_curseforge.",
             serde_json::json!({
                 "type": "object",
                 "properties": {
@@ -1130,6 +1143,66 @@ fn tool_definitions() -> Vec<GroqToolWire> {
                 "type": "object",
                 "properties": {"project_id": {"type": "string"}},
                 "required": ["project_id"]
+            }),
+        ),
+        // ── CurseForge: вторая витрина контента, там живут эксклюзивы ────
+        groq_tool(
+            "search_curseforge",
+            "Поиск проектов на CurseForge — там живут моды и модпаки, которых нет на Modrinth. Ответы кешуются, повторный одинаковый поиск не тратит дневной лимит CF API.",
+            serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "поисковый запрос"},
+                    "project_type": {
+                        "type": "string",
+                        "enum": ["mod", "modpack", "resourcepack", "shader"],
+                        "description": "по умолчанию mod"
+                    },
+                    "loader": {"type": "string", "description": "например fabric, forge, neoforge"},
+                    "game_version": {"type": "string", "description": "например 1.20.1"},
+                    "page": {"type": "integer", "description": "страница результатов, по умолчанию 0"}
+                },
+                "required": ["query"]
+            }),
+        ),
+        groq_tool(
+            "get_curseforge_files",
+            "Файлы (версии) проекта CurseForge, опционально отфильтрованные по версии игры/загрузчику — выбрать конкретный file_id для install_curseforge_mod или убедиться, что файл под нужную игру вообще есть. release_type: 1=релиз, 2=бета, 3=альфа.",
+            serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "mod_id": {"type": "integer", "description": "числовой id проекта из search_curseforge"},
+                    "game_version": {"type": "string"},
+                    "loader": {"type": "string"}
+                },
+                "required": ["mod_id"]
+            }),
+        ),
+        groq_tool(
+            "install_curseforge_mod",
+            "Установить мод/ресурспак/шейдер с CurseForge в существующую инстанцию — версия игры и загрузчик берутся из самой инстанции, обязательные зависимости ставятся автоматически. Без file_id лаунчер сам выберет лучший совместимый файл. Требует подтверждения пользователя.",
+            serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "instance_id": {"type": "string", "description": "ID инстанции, см. list_instances"},
+                    "mod_id": {"type": "integer", "description": "числовой id проекта CurseForge"},
+                    "file_id": {"type": "integer", "description": "конкретный файл из get_curseforge_files; не указывай, чтобы взять лучший совместимый"}
+                },
+                "required": ["instance_id", "mod_id"]
+            }),
+        ),
+        groq_tool(
+            "install_curseforge_modpack",
+            "Создать НОВУЮ инстанцию из модпака CurseForge — в существующую инстанцию модпак не ставится, это всегда новая сборка. game_version/loader должны соответствовать файлу модпака (см. get_curseforge_files). Требует подтверждения пользователя.",
+            serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "mod_id": {"type": "integer", "description": "числовой id модпака на CurseForge"},
+                    "file_id": {"type": "integer", "description": "конкретная версия модпака; без неё возьмётся лучшая под game_version/loader"},
+                    "game_version": {"type": "string", "description": "версия Minecraft модпака, например 1.20.1"},
+                    "loader": {"type": "string", "description": "forge/fabric/neoforge — как в файле модпака"}
+                },
+                "required": ["mod_id", "game_version", "loader"]
             }),
         ),
         groq_tool(
@@ -1404,6 +1477,45 @@ struct ProjectVersionsArgs {
 #[derive(Deserialize)]
 struct ProjectIdArgs {
     project_id: String,
+}
+
+#[derive(Deserialize)]
+struct CfSearchArgs {
+    query: String,
+    #[serde(default)]
+    project_type: Option<String>,
+    #[serde(default)]
+    loader: Option<String>,
+    #[serde(default)]
+    game_version: Option<String>,
+    #[serde(default)]
+    page: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct CfFilesArgs {
+    mod_id: u32,
+    #[serde(default)]
+    game_version: Option<String>,
+    #[serde(default)]
+    loader: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct CfInstallModArgs {
+    instance_id: String,
+    mod_id: u32,
+    #[serde(default)]
+    file_id: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct CfInstallModpackArgs {
+    mod_id: u32,
+    #[serde(default)]
+    file_id: Option<u32>,
+    game_version: String,
+    loader: String,
 }
 
 #[derive(Deserialize)]
@@ -1869,6 +1981,123 @@ async fn tool_get_project_details(arguments: &str) -> crate::Result<String> {
     Ok(serde_json::to_string(&summary)?)
 }
 
+/// Тип проекта → classId CurseForge. Третья копия таблицы (const'ы в
+/// curseforge.rs приватные, CF_CLASS_IDS на фронте — ради четырёх чисел не
+/// стоит расширять видимость), но сверяться при изменениях нужно со всеми.
+fn cf_class_id(project_type: &str) -> u32 {
+    match project_type {
+        "modpack" => 4471,
+        "resourcepack" => 12,
+        "shader" => 6552,
+        _ => 6,
+    }
+}
+
+async fn tool_search_curseforge(arguments: &str) -> crate::Result<String> {
+    let args: CfSearchArgs = parse_args(arguments)?;
+    let class_id = cf_class_id(args.project_type.as_deref().unwrap_or("mod"));
+    let result = crate::api::curseforge::search(
+        &args.query,
+        args.game_version.as_deref(),
+        args.loader.as_deref(),
+        Some(class_id),
+        None,
+        None,
+        args.page.unwrap_or(0),
+        None,
+    )
+    .await?;
+
+    // Компактная выжимка: в ответе CF на каждый проект пара десятков полей,
+    // модели для выбора и продолжения хватает основного.
+    let hits: Vec<_> = result
+        .data
+        .iter()
+        .take(SEARCH_RESULT_LIMIT)
+        .map(|m| {
+            serde_json::json!({
+                "mod_id": m.id,
+                "name": m.name,
+                "summary": m.summary,
+                "downloads": m.download_count,
+                "date_modified": m.date_modified,
+            })
+        })
+        .collect();
+    Ok(serde_json::json!({ "hits": hits, "total": result.pagination.total_count }).to_string())
+}
+
+async fn tool_get_curseforge_files(arguments: &str) -> crate::Result<String> {
+    let args: CfFilesArgs = parse_args(arguments)?;
+    let files = crate::api::curseforge::get_files(
+        args.mod_id,
+        args.game_version.as_deref(),
+        args.loader.as_deref(),
+    )
+    .await?;
+
+    let summary: Vec<_> = files
+        .iter()
+        .take(10)
+        .map(|f| {
+            serde_json::json!({
+                "file_id": f.id,
+                "display_name": f.display_name,
+                "file_name": f.file_name,
+                "game_versions": f.game_versions,
+                "release_type": f.release_type,
+                "file_date": f.file_date,
+            })
+        })
+        .collect();
+    Ok(serde_json::to_string(&summary)?)
+}
+
+async fn tool_install_curseforge_mod(arguments: &str) -> crate::Result<String> {
+    let args: CfInstallModArgs = parse_args(arguments)?;
+    let Some(meta) = crate::api::instance::get(&args.instance_id).await? else {
+        return Ok(serde_json::json!({"error": "инстанция не найдена"}).to_string());
+    };
+
+    // Версию игры/загрузчик берём из самой инстанции — тот же контракт, что
+    // у кнопки установки в UI (profile_path = instance.path, сырое имя).
+    let installed = crate::api::curseforge::install_mod(
+        &meta.instance.path,
+        args.mod_id,
+        args.file_id,
+        &meta.applied_content_set.game_version,
+        meta.applied_content_set.loader.as_str(),
+        None,
+    )
+    .await?;
+
+    crate::event::emit::emit_instance(
+        &args.instance_id,
+        crate::event::InstancePayloadType::Edited,
+    )
+    .await?;
+    Ok(serde_json::json!({ "installed_mod_ids": installed }).to_string())
+}
+
+async fn tool_install_curseforge_modpack(arguments: &str) -> crate::Result<String> {
+    let args: CfInstallModpackArgs = parse_args(arguments)?;
+    let snapshot = crate::install::create_modpack_instance(
+        crate::api::pack::install_from::CreatePackLocation::FromCurseForge {
+            mod_id: args.mod_id,
+            file_id: args.file_id,
+            game_version: args.game_version,
+            loader: args.loader,
+        },
+        None,
+    )
+    .await?;
+    Ok(serde_json::json!({
+        "instance_id": snapshot.instance_id,
+        "job_id": snapshot.job_id,
+    })
+    .to_string())
+}
+
 async fn tool_list_java_installations() -> crate::Result<String> {
     let jres = crate::api::jre::find_filtered_jres(None).await?;
     let summary: Vec<_> = jres
@@ -2321,6 +2550,8 @@ async fn execute_tool(name: &str, arguments: &str) -> String {
         "search_mods" => tool_search_mods(arguments).await,
         "get_project_versions" => tool_get_project_versions(arguments).await,
         "get_project_details" => tool_get_project_details(arguments).await,
+        "search_curseforge" => tool_search_curseforge(arguments).await,
+        "get_curseforge_files" => tool_get_curseforge_files(arguments).await,
         "list_java_installations" => tool_list_java_installations().await,
         "install_mod_version" => tool_install_mod_version(arguments).await,
         "install_mod_versions" => tool_install_mod_versions(arguments).await,
@@ -2335,6 +2566,8 @@ async fn execute_tool(name: &str, arguments: &str) -> String {
         "create_instance" => tool_create_instance(arguments).await,
         "rename_instance" => tool_rename_instance(arguments).await,
         "update_instance_content" => tool_update_instance_content(arguments).await,
+        "install_curseforge_mod" => tool_install_curseforge_mod(arguments).await,
+        "install_curseforge_modpack" => tool_install_curseforge_modpack(arguments).await,
         "report_bug" => tool_report_bug(arguments).await,
         "set_instance_loader" => tool_set_instance_loader(arguments).await,
         "set_instance_java" => tool_set_instance_java(arguments).await,

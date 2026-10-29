@@ -36,6 +36,9 @@ pub struct CfCache {
     mods: Arc<Mutex<HashMap<u32, CacheEntry<CfMod>>>>,
     details: Arc<Mutex<HashMap<u32, CacheEntry<CfModDetails>>>>,
     search: Arc<Mutex<HashMap<String, CacheEntry<CfSearchResult>>>>,
+    // Списки файлов тоже кешуем: их дёргает и резолв лучшей версии при
+    // каждой установке, и ИИ-агент — а CF лимитирует запросы в сутки.
+    files: Arc<Mutex<HashMap<String, CacheEntry<Vec<CfFile>>>>>,
 }
 
 impl CfCache {
@@ -45,6 +48,7 @@ impl CfCache {
             mods: Arc::new(Mutex::new(HashMap::new())),
             details: Arc::new(Mutex::new(HashMap::new())),
             search: Arc::new(Mutex::new(HashMap::new())),
+            files: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 
@@ -57,6 +61,7 @@ impl CfCache {
         self.mods.lock().unwrap().clear();
         self.details.lock().unwrap().clear();
         self.search.lock().unwrap().clear();
+        self.files.lock().unwrap().clear();
         tracing::info!("CurseForge cache cleared");
     }
 }
@@ -620,6 +625,17 @@ pub async fn get_files(
     game_version: Option<&str>,
     loader: Option<&str>,
 ) -> crate::Result<Vec<CfFile>> {
+    // Кеш: одинаковые фильтры в пределах TTL не должны жечь лимит CF API.
+    let cache_key = format!("{mod_id}|{game_version:?}|{loader:?}");
+    {
+        let cache = CACHE.files.lock().unwrap();
+        if let Some(entry) = cache.get(&cache_key) {
+            if CfCache::is_valid(entry) {
+                return Ok(entry.data.clone());
+            }
+        }
+    }
+
     let client = cf_client();
     let mut req = client.get(format!("{CF_BASE}/v1/mods/{mod_id}/files"));
     if let Some(gv) = game_version {
@@ -659,7 +675,19 @@ pub async fn get_files(
                 .as_error()
         })?;
 
-    Ok(serde_json::from_value(result["data"].clone())?)
+    let files: Vec<CfFile> = serde_json::from_value(result["data"].clone())?;
+    {
+        let mut cache = CACHE.files.lock().unwrap();
+        cache.insert(
+            cache_key,
+            CacheEntry {
+                data: files.clone(),
+                timestamp: Instant::now(),
+            },
+        );
+    }
+
+    Ok(files)
 }
 
 async fn resolve_best_file(
