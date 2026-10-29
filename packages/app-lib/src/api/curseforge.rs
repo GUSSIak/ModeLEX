@@ -837,6 +837,36 @@ async fn download_cf_file(file: &CfFile) -> crate::Result<bytes::Bytes> {
     Ok(bytes)
 }
 
+/// CF API и CDN периодически отдают разовые 5xx/таймауты — раньше такой
+/// сбой навсегда выбрасывал мод из сборки. Три попытки с растущей паузой:
+/// хватает на транзиентные сбои, реальные ошибки не затягивает.
+async fn cf_with_retries<T, F, Fut>(what: &str, mut f: F) -> crate::Result<T>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = crate::Result<T>>,
+{
+    const ATTEMPTS: u32 = 3;
+    let mut last_err = None;
+    for attempt in 1..=ATTEMPTS {
+        match f().await {
+            Ok(value) => return Ok(value),
+            Err(e) => {
+                tracing::warn!(
+                    "CF {what}: попытка {attempt}/{ATTEMPTS} не удалась: {e}"
+                );
+                last_err = Some(e);
+                if attempt < ATTEMPTS {
+                    tokio::time::sleep(Duration::from_millis(
+                        500 * u64::from(attempt),
+                    ))
+                    .await;
+                }
+            }
+        }
+    }
+    Err(last_err.expect("цикл выполняется хотя бы раз"))
+}
+
 // ── Установка мода ─────────────────────────────────────────────────────────
 
 /// CurseForge classId constants for Minecraft content — mirrors
@@ -861,7 +891,7 @@ enum CfInstallTarget {
     /// `install_mod` entry point below checks for these classIds FIRST and
     /// routes to `install_datapack`/`install_world` instead of ever reaching
     /// here — this branch only fires if one of them somehow shows up nested
-    /// inside a modpack manifest (`install_mod_into`'s other caller), which
+    /// inside a modpack manifest (`download_mod_entry`'s pack path), which
     /// CF modpacks don't realistically do. Failing loudly there beats
     /// silently dropping the file somewhere it'll never be read from.
     Unsupported(&'static str),
@@ -909,7 +939,7 @@ pub async fn install_mod(
     loader: &str,
     world_folder: Option<String>,
 ) -> crate::Result<Vec<u32>> {
-    let cf_mod = get_mod(mod_id).await?;
+    let cf_mod = cf_with_retries("get_mod", || get_mod(mod_id)).await?;
     match cf_mod.class_id {
         Some(CF_CLASS_DATAPACK) => {
             let world_folder = world_folder.ok_or_else(|| {
@@ -1001,7 +1031,7 @@ pub async fn install_world(
     loader: &str,
 ) -> crate::Result<String> {
     let profile_base = resolve_profile_dir(profile_path).await?;
-    let cf_mod = get_mod(mod_id).await?;
+    let cf_mod = cf_with_retries("get_mod", || get_mod(mod_id)).await?;
 
     let file = if let Some(fid) = file_id {
         get_file(mod_id, fid).await?
@@ -1130,6 +1160,122 @@ pub async fn install_world(
 
 /// Принимает уже разрешённый путь к папке инстанции напрямую (см. memory
 /// project_modlex_curseforge про регрессию 2026-08-31 с manifest-циклом).
+/// Скачивает мод с жёсткими зависимостями и раскладывает файлы по папкам
+/// профиля, возвращая пары (sha1, мета). Сайдкар не пишет — его мержит
+/// вызывающий: при параллельной установке пака одновременные
+/// read-modify-write теряли бы записи друг друга. `visited` общий на все
+/// задачи, чтобы одна зависимость не качалась несколько раз.
+async fn download_mod_entry(
+    profile_base: &Path,
+    mod_id: u32,
+    file_id: Option<u32>,
+    game_version: &str,
+    loader: &str,
+    visited: &Mutex<HashSet<u32>>,
+) -> crate::Result<Vec<(String, CfInstalledMeta)>> {
+    let mut entries: Vec<(String, CfInstalledMeta)> = Vec::new();
+    let mut queue: Vec<u32> = vec![mod_id];
+
+    while let Some(current_mod_id) = queue.pop() {
+        {
+            // insert() вернул false — мод уже забрала другая задача
+            let mut seen = visited.lock().unwrap_or_else(|e| e.into_inner());
+            if !seen.insert(current_mod_id) {
+                continue;
+            }
+        }
+
+        let cf_mod =
+            cf_with_retries("get_mod", || get_mod(current_mod_id)).await?;
+        let file = if current_mod_id == mod_id {
+            if let Some(fid) = file_id {
+                cf_with_retries("get_file", || get_file(current_mod_id, fid))
+                    .await?
+            } else {
+                cf_with_retries("resolve_best_file", || {
+                    resolve_best_file(current_mod_id, game_version, loader)
+                })
+                .await?
+            }
+        } else {
+            // Нет файла зависимости под версию — пропускаем зависимость,
+            // а не роняем весь мод (раньше ошибка здесь теряла и основной)
+            match cf_with_retries("resolve_best_file", || {
+                resolve_best_file(current_mod_id, game_version, loader)
+            })
+            .await
+            {
+                Ok(file) => file,
+                Err(e) => {
+                    tracing::warn!(
+                        "CF-зависимость {current_mod_id} для {mod_id} пропущена: {e}"
+                    );
+                    continue;
+                }
+            }
+        };
+
+        let dir_name = match cf_install_target(cf_mod.class_id) {
+            CfInstallTarget::Folder(name) => name,
+            CfInstallTarget::Unsupported(message) => {
+                if current_mod_id != mod_id {
+                    tracing::warn!(
+                        "CF-зависимость {current_mod_id} пропущена: {message}"
+                    );
+                    continue;
+                }
+                return Err(
+                    crate::ErrorKind::OtherError(message.to_string()).as_error(),
+                );
+            }
+        };
+
+        let bytes =
+            cf_with_retries("download", || download_cf_file(&file)).await?;
+        let hash = sha1_async(bytes.clone()).await?;
+
+        let target_dir = profile_base.join(dir_name);
+        tokio::fs::create_dir_all(&target_dir).await.map_err(|e| {
+            crate::ErrorKind::OtherError(format!("{dir_name} dir: {e}"))
+                .as_error()
+        })?;
+        let dest = target_dir.join(&file.file_name);
+        tokio::fs::write(&dest, &bytes).await.map_err(|e| {
+            crate::ErrorKind::OtherError(format!("write file: {e}")).as_error()
+        })?;
+
+        entries.push((
+            hash,
+            CfInstalledMeta {
+                mod_id: current_mod_id,
+                file_id: file.id,
+                title: cf_mod.name.clone(),
+                icon_url: cf_mod
+                    .logo
+                    .as_ref()
+                    .map(|l| l.thumbnail_url.clone().unwrap_or(l.url.clone())),
+                file_name: file.file_name.clone(),
+                version: file.display_name.clone(),
+                author: cf_mod
+                    .authors
+                    .first()
+                    .map(|a| a.name.clone())
+                    .unwrap_or_default(),
+                game_version: game_version.to_string(),
+            },
+        ));
+
+        for dep in &file.dependencies {
+            if dep.relation_type == 3 {
+                queue.push(dep.mod_id);
+            }
+        }
+    }
+
+    Ok(entries)
+}
+
+/// Прежний вход для одиночной установки: скачивание + сразу мерж в сайдкар.
 async fn install_mod_into(
     profile_base: &Path,
     mod_id: u32,
@@ -1137,79 +1283,26 @@ async fn install_mod_into(
     game_version: &str,
     loader: &str,
 ) -> crate::Result<Vec<u32>> {
-    let mut installed_ids: Vec<u32> = Vec::new();
-    let mut queue: Vec<u32> = vec![mod_id];
-    let mut visited: HashSet<u32> = HashSet::new();
+    let visited = Mutex::new(HashSet::new());
+    let entries = download_mod_entry(
+        profile_base,
+        mod_id,
+        file_id,
+        game_version,
+        loader,
+        &visited,
+    )
+    .await?;
+
+    let ids = entries.iter().map(|(_, meta)| meta.mod_id).collect();
+
     let mut sidecar = read_sidecar_at(profile_base).await;
-
-    while let Some(current_mod_id) = queue.pop() {
-        if visited.contains(&current_mod_id) {
-            continue;
-        }
-        visited.insert(current_mod_id);
-
-        let cf_mod = get_mod(current_mod_id).await?;
-        let file = if current_mod_id == mod_id {
-            if let Some(fid) = file_id {
-                get_file(current_mod_id, fid).await?
-            } else {
-                resolve_best_file(current_mod_id, game_version, loader).await?
-            }
-        } else {
-            resolve_best_file(current_mod_id, game_version, loader).await?
-        };
-
-        let dir_name = match cf_install_target(cf_mod.class_id) {
-            CfInstallTarget::Folder(name) => name,
-            CfInstallTarget::Unsupported(message) => {
-                return Err(crate::ErrorKind::OtherError(message.to_string()).as_error());
-            }
-        };
-
-        let bytes = download_cf_file(&file).await?;
-
-        let hash = sha1_async(bytes.clone()).await?;
-
-        let target_dir = profile_base.join(dir_name);
-        tokio::fs::create_dir_all(&target_dir).await.map_err(|e| {
-            crate::ErrorKind::OtherError(format!("{dir_name} dir: {e}")).as_error()
-        })?;
-        let dest = target_dir.join(&file.file_name);
-        tokio::fs::write(&dest, &bytes).await.map_err(|e| {
-            crate::ErrorKind::OtherError(format!("write file: {e}")).as_error()
-        })?;
-
-        let meta = CfInstalledMeta {
-            mod_id: current_mod_id,
-            file_id: file.id,
-            title: cf_mod.name.clone(),
-            icon_url: cf_mod
-                .logo
-                .as_ref()
-                .map(|l| l.thumbnail_url.clone().unwrap_or(l.url.clone())),
-            file_name: file.file_name.clone(),
-            version: file.display_name.clone(),
-            author: cf_mod
-                .authors
-                .first()
-                .map(|a| a.name.clone())
-                .unwrap_or_default(),
-            game_version: game_version.to_string(),
-        };
+    for (hash, meta) in entries {
         sidecar.0.insert(hash, meta);
-
-        installed_ids.push(current_mod_id);
-
-        for dep in &file.dependencies {
-            if dep.relation_type == 3 && !visited.contains(&dep.mod_id) {
-                queue.push(dep.mod_id);
-            }
-        }
     }
-
     write_sidecar_at(profile_base, &sidecar).await?;
 
-    Ok(installed_ids)
+    Ok(ids)
 }
 
 /// Безопасно резолвит путь ZIP-записи относительно `base` — построчно идёт
@@ -1250,7 +1343,7 @@ pub(crate) async fn install_modpack_with_reporter(
     instance_id: String,
     reporter: InstallProgressReporter,
 ) -> crate::Result<()> {
-    let cf_mod = get_mod(mod_id).await?;
+    let cf_mod = cf_with_retries("get_mod", || get_mod(mod_id)).await?;
     let details = InstallPhaseDetails::Modpack {
         project_id: Some(mod_id.to_string()),
         version_id: file_id.map(|f| f.to_string()),
@@ -1287,11 +1380,15 @@ pub(crate) async fn install_modpack_with_reporter(
         .await?;
 
     let file = if let Some(fid) = file_id {
-        get_file(mod_id, fid).await?
+        cf_with_retries("get_file", || get_file(mod_id, fid)).await?
     } else {
-        resolve_best_file(mod_id, game_version, loader).await?
+        cf_with_retries("resolve_best_file", || {
+            resolve_best_file(mod_id, game_version, loader)
+        })
+        .await?
     };
-    let zip_bytes = download_cf_file(&file).await?;
+    let zip_bytes =
+        cf_with_retries("modpack archive", || download_cf_file(&file)).await?;
 
     reporter
         .update(InstallPhaseId::ReadingPackManifest, None, details.clone())
@@ -1353,39 +1450,83 @@ pub(crate) async fn install_modpack_with_reporter(
                     )
                     .await?;
 
-                let mut installed = 0u64;
-                let mut failed = 0usize;
-                for mf in manifest.files {
-                    if let Err(e) = install_mod_into(
-                        &profile_base,
-                        mf.project_id,
-                        Some(mf.file_id),
-                        game_version,
-                        loader,
-                    )
-                    .await
-                    {
-                        failed += 1;
-                        tracing::error!(
-                            "Modpack install: failed to install mod {} (file {}): {}",
-                            mf.project_id,
-                            mf.file_id,
-                            e
-                        );
+                // По одному файлу пак на 200+ модов ставился десятки минут
+                // (на каждый — пара API-запросов и скачивание) и выглядел
+                // зависшим. Качаем параллельно; 8 — баланс между скоростью
+                // и рейт-лимитами CF API.
+                const CF_MODPACK_DOWNLOAD_CONCURRENCY: usize = 8;
+
+                use futures::StreamExt;
+                use std::sync::atomic::{AtomicU64, Ordering};
+
+                let visited: Arc<Mutex<HashSet<u32>>> =
+                    Arc::new(Mutex::new(HashSet::new()));
+                let done = Arc::new(AtomicU64::new(0));
+                let profile_base = &profile_base;
+
+                let results = futures::stream::iter(
+                    manifest.files.into_iter().map(|mf| {
+                        let visited = visited.clone();
+                        let done = done.clone();
+                        let reporter = reporter.clone();
+                        let details = details.clone();
+                        async move {
+                            let entries = download_mod_entry(
+                                profile_base,
+                                mf.project_id,
+                                Some(mf.file_id),
+                                game_version,
+                                loader,
+                                &visited,
+                            )
+                            .await;
+
+                            let current =
+                                done.fetch_add(1, Ordering::Relaxed) + 1;
+                            let _ = reporter
+                                .update(
+                                    InstallPhaseId::DownloadingContent,
+                                    Some(InstallProgress {
+                                        current,
+                                        total,
+                                        secondary: None,
+                                    }),
+                                    details,
+                                )
+                                .await;
+
+                            match entries {
+                                Ok(entries) => Some(entries),
+                                Err(e) => {
+                                    tracing::error!(
+                                        "Modpack install: failed to install mod {} (file {}): {}",
+                                        mf.project_id,
+                                        mf.file_id,
+                                        e
+                                    );
+                                    None
+                                }
+                            }
+                        }
+                    }),
+                )
+                .buffer_unordered(CF_MODPACK_DOWNLOAD_CONCURRENCY)
+                .collect::<Vec<_>>()
+                .await;
+
+                let failed = results.iter().filter(|r| r.is_none()).count();
+
+                // Сайдкар — один на весь пак: раньше он переписывался после
+                // каждого мода, а параллельные задачи перезаписали бы записи
+                // друг друга.
+                let mut sidecar = read_sidecar_at(profile_base).await;
+                for entries in results.into_iter().flatten() {
+                    for (hash, meta) in entries {
+                        sidecar.0.insert(hash, meta);
                     }
-                    installed += 1;
-                    reporter
-                        .update(
-                            InstallPhaseId::DownloadingContent,
-                            Some(InstallProgress {
-                                current: installed,
-                                total,
-                                secondary: None,
-                            }),
-                            details.clone(),
-                        )
-                        .await?;
                 }
+                write_sidecar_at(profile_base, &sidecar).await?;
+
                 if failed > 0 {
                     tracing::warn!(
                         "Modpack install: {failed}/{total} mods from manifest failed to install"
