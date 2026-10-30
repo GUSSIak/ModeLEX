@@ -1567,7 +1567,9 @@ provideBrowseManager({
 <template>
 	<div class="flex flex-col gap-3 p-6">
 		<!-- ===== MODLEX: переключатель платформы поиска ===== -->
-		<div v-if="showPlatformTabs" class="platform-tabs">
+		<!-- sticky-шапка установки из BrowsePageLayout поднимается на -mt-6 и без
+		     компенсации наезжает на переключатель; отступ ровно на этот подъём -->
+		<div v-if="showPlatformTabs" class="platform-tabs" :class="{ 'mb-6': !!installContext }">
 			<button
 				type="button"
 				class="platform-tab"
