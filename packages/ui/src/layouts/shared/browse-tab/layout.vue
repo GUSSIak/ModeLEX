@@ -24,6 +24,11 @@ import { injectBrowseManager } from './providers/browse-manager'
 import type { CardAction } from './types'
 
 const ctx = injectBrowseManager()
+// Шапку инстанса может рисовать сам app над своим контентом (кэп-панель
+// дисковера) — тогда sticky-блок здесь не нужен и только наезжал бы на неё.
+const props = withDefaults(defineProps<{ externalInstallHeader?: boolean }>(), {
+	externalInstallHeader: false,
+})
 const { formatMessage } = useVIntl()
 const lockedMessages = computed(() => toValue(ctx.lockedFilterMessages))
 const stickyInstallHeaderRef = ref<HTMLElement | null>(null)
@@ -127,7 +132,7 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 </script>
 
 <template>
-	<template v-if="ctx.installContext?.value && ctx.variant !== 'web'">
+	<template v-if="ctx.installContext?.value && ctx.variant !== 'web' && !props.externalInstallHeader">
 		<div
 			ref="stickyInstallHeaderRef"
 			class="sticky top-0 z-20 -mx-6 -mt-6 rounded-tl-[--radius-xl] border-0 border-b border-solid bg-surface-1 px-6 py-4 border-surface-5"

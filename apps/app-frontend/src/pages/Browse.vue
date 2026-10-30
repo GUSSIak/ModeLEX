@@ -18,6 +18,7 @@ import type {
 	Tags,
 } from '@modrinth/ui'
 import {
+	BrowseInstallHeader,
 	BrowsePageLayout,
 	BrowseSidebar,
 	Button,
@@ -1566,43 +1567,53 @@ provideBrowseManager({
 
 <template>
 	<div class="flex flex-col gap-3 p-6">
-		<!-- ===== MODLEX: переключатель платформы поиска ===== -->
-		<!-- sticky-шапка установки из BrowsePageLayout поднимается на -mt-6 и без
-		     компенсации наезжает на переключатель; отступ ровно на этот подъём -->
-		<div v-if="showPlatformTabs" class="platform-tabs" :class="{ 'mb-6': !!installContext }">
-			<button
-				type="button"
-				class="platform-tab"
-				:class="{ active: currentPlatform === 'modrinth' }"
-				@click="currentPlatform = 'modrinth'"
-			>
-				<img
-					src="https://cdn.modrinth.com/modrinth-new.png"
-					alt="Modrinth"
-					class="platform-tab__icon"
-				/>
-				Modrinth
-			</button>
-			<button
-				type="button"
-				class="platform-tab platform-tab--cf"
-				:class="{ active: currentPlatform === 'curseforge' }"
-				@click="currentPlatform = 'curseforge'"
-			>
-				<svg
-					class="platform-tab__icon"
-					viewBox="0 0 32 32"
-					fill="none"
-					xmlns="http://www.w3.org/2000/svg"
+		<!-- ===== MODLEX: кэп-панель дисковера: шапка инстанса и переключатель
+		     платформы в одной панели темы; стекло поверх обоев добавим отдельной
+		     настройкой, пока обычный raised-bg, как у карточек ===== -->
+		<div
+			v-if="installContext || showPlatformTabs"
+			class="browse-cap"
+			:class="{ 'browse-cap--panel': !!installContext }"
+		>
+			<BrowseInstallHeader v-if="installContext" :divider="false" :bottom-padding="false" />
+			<div v-if="showPlatformTabs" class="platform-tabs">
+				<button
+					type="button"
+					class="platform-tab"
+					:class="{ active: currentPlatform === 'modrinth' }"
+					@click="currentPlatform = 'modrinth'"
 				>
-					<path d="M8 6h10l-3 7h5L9 28l3-11H7L8 6z" fill="#F16436" />
-				</svg>
-				CurseForge
-			</button>
+					<img
+						src="https://cdn.modrinth.com/modrinth-new.png"
+						alt="Modrinth"
+						class="platform-tab__icon"
+					/>
+					Modrinth
+				</button>
+				<button
+					type="button"
+					class="platform-tab platform-tab--cf"
+					:class="{ active: currentPlatform === 'curseforge' }"
+					@click="currentPlatform = 'curseforge'"
+				>
+					<svg
+						class="platform-tab__icon"
+						viewBox="0 0 32 32"
+						fill="none"
+						xmlns="http://www.w3.org/2000/svg"
+					>
+						<path d="M8 6h10l-3 7h5L9 28l3-11H7L8 6z" fill="#F16436" />
+					</svg>
+					CurseForge
+				</button>
+			</div>
 		</div>
 		<!-- ===== END MODLEX ===== -->
 
-		<BrowsePageLayout v-if="currentPlatform === 'modrinth'">
+		<BrowsePageLayout
+			v-if="currentPlatform === 'modrinth'"
+			:external-install-header="!!installContext"
+		>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" @option-clicked="handleOptionsClick">
 					<template #open_link>
@@ -1729,6 +1740,26 @@ provideBrowseManager({
 </template>
 
 <style scoped>
+/* ===== MODLEX: кэп-панель дисковера (шапка инстанса + переключатель) =====
+   Обычная панель темы, без стекла: обои/стекло не обязательны, стекло добавим
+   отдельной настройкой позже. */
+.browse-cap {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.browse-cap--panel {
+	background: var(--color-raised-bg);
+	border-radius: var(--radius-xl);
+	padding: 1rem;
+}
+
+/* переключатель внутри панели — трек темнее панели, как сегмент-контрол */
+.browse-cap--panel .platform-tabs {
+	background: var(--color-bg);
+}
+
 .platform-tabs {
 	display: flex;
 	gap: 0.5rem;
