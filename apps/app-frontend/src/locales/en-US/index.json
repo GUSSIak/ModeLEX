@@ -1,4 +1,10 @@
 {
+  "action.cancel": {
+    "message": "Cancel"
+  },
+  "action.confirm": {
+    "message": "Confirm"
+  },
   "app.action-bar.downloading-java": {
     "message": "Downloading Java {version}"
   },
@@ -165,7 +171,7 @@
     "message": "Hide nametag"
   },
   "app.appearance-settings.minimize-launcher.description": {
-    "message": "Minimize Modrinth App when Minecraft starts."
+    "message": "Minimize ModLEX App when Minecraft starts."
   },
   "app.appearance-settings.minimize-launcher.title": {
     "message": "Minimize app"
@@ -513,7 +519,7 @@
     "message": "View instance"
   },
   "app.hosting.update-required.description": {
-    "message": "You need to update to use Modrinth Hosting through the Modrinth App"
+    "message": "You need to update to use Modrinth Hosting through the ModLEX App"
   },
   "app.hosting.update-required.download": {
     "message": "Download to update"
@@ -522,7 +528,10 @@
     "message": "Excited Modrinth Bot"
   },
   "app.hosting.update-required.title": {
-    "message": "Modrinth App update required"
+    "message": "ModLEX App update required"
+  },
+  "app.icon-editor.apply-icons-modal.description": {
+    "message": "Create custom icons for your instances right in the ModLEX App. Mix and match backgrounds with symbols from Minecraft and popular mods!"
   },
   "app.install.phase.downloading_content": {
     "message": "Downloading content"
@@ -742,6 +751,39 @@
   },
   "app.instance.mods.unfreeze-content": {
     "message": "Unfreeze version"
+  },
+  "app.instance.multi-launch.advanced-mode-hint": {
+    "message": "Advanced options — set custom memory and launch arguments per account."
+  },
+  "app.instance.multi-launch.advanced-options-toggle": {
+    "message": "Toggle advanced options for this account"
+  },
+  "app.instance.multi-launch.already-running": {
+    "message": "Already running this instance"
+  },
+  "app.instance.multi-launch.extra-args-placeholder": {
+    "message": "Extra JVM arguments (optional)"
+  },
+  "app.instance.multi-launch.header": {
+    "message": "Launch as multiple accounts"
+  },
+  "app.instance.multi-launch.low-ram-warning-body": {
+    "message": "Launching several accounts at once can be heavy on lower-memory devices. Launches will be spaced out more to reduce load, but consider launching fewer accounts at a time."
+  },
+  "app.instance.multi-launch.low-ram-warning-header": {
+    "message": "Your device has limited memory"
+  },
+  "app.instance.multi-launch.memory-label": {
+    "message": "Memory:"
+  },
+  "app.instance.multi-launch.memory-unit": {
+    "message": "MB"
+  },
+  "app.instance.multi-launch.no-accounts": {
+    "message": "No accounts signed in."
+  },
+  "app.instance.multi-launch.offline-account": {
+    "message": "Offline account"
   },
   "app.instance.navigation.back-to-instance": {
     "message": "Back to instance"
@@ -1448,6 +1490,9 @@
   "app.project.install-context.back-to-instance": {
     "message": "Back to instance"
   },
+  "app.project.install-context.install-content-to-instance": {
+    "message": "Install content to instance"
+  },
   "app.project.load-error": {
     "message": "Project data could not be loaded."
   },
@@ -1650,7 +1695,46 @@
     "message": "Oldest"
   },
   "app.settings.app-version": {
-    "message": "Modrinth App {version}"
+    "message": "ModLEX App {version}"
+  },
+  "app.settings.beta-channel.approved-body": {
+    "message": "Switching to the beta channel and downloading the latest beta build."
+  },
+  "app.settings.beta-channel.approved-header": {
+    "message": "Approved"
+  },
+  "app.settings.beta-channel.blocking-description": {
+    "message": "This is a beta build. Enter your tester code to continue — this is only required once."
+  },
+  "app.settings.beta-channel.blocking-header": {
+    "message": "Beta build — tester code required"
+  },
+  "app.settings.beta-channel.code-placeholder": {
+    "message": "Tester code"
+  },
+  "app.settings.beta-channel.description": {
+    "message": "Enter a tester code to switch this launcher to the beta update channel."
+  },
+  "app.settings.beta-channel.get-code-hint": {
+    "message": "Don't have a code?"
+  },
+  "app.settings.beta-channel.header": {
+    "message": "Enable beta channel"
+  },
+  "app.settings.beta-channel.invalid-body": {
+    "message": "This code was not recognized."
+  },
+  "app.settings.beta-channel.invalid-header": {
+    "message": "Invalid code"
+  },
+  "app.settings.beta-channel.pending-body": {
+    "message": "Send this ID to whoever gave you the code so they can approve this device."
+  },
+  "app.settings.beta-channel.pending-header": {
+    "message": "Code accepted — one more step"
+  },
+  "app.settings.beta-channel.submit": {
+    "message": "Check code"
   },
   "app.settings.default-instance-options.environment-variables.description": {
     "message": "Environment variables set when launching an instance."
@@ -2754,7 +2838,7 @@
     "message": "Ads make Modrinth possible and fund creator payouts. Our partners may store or access cookies in the app to personalize ads and measure performance. You can opt out or manage your preferences below."
   },
   "app.settings.privacy.discord-rich-presence.description": {
-    "message": "Show Modrinth App as your current activity on Discord. This does not affect Rich Presence added to instances by mods. Requires an app restart."
+    "message": "Show ModLEX App as your current activity on Discord. This does not affect Rich Presence added to instances by mods. Requires an app restart."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
@@ -2793,7 +2877,7 @@
     "message": "Browse for an app directory"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Where Modrinth App stores instances and other files. Changes take effect after restarting the app."
+    "message": "Where ModLEX App stores instances and other files. Changes take effect after restarting the app."
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Select a new app directory"
@@ -3116,6 +3200,9 @@
   "app.settings.tabs.launch-hooks": {
     "message": "Launch hooks"
   },
+  "app.settings.tabs.modlex": {
+    "message": "ModLEX"
+  },
   "app.settings.tabs.privacy": {
     "message": "Privacy"
   },
@@ -3206,6 +3293,30 @@
   "app.skins.edit-button": {
     "message": "Edit skin"
   },
+  "app.skins.elyby-account-notice.body": {
+    "message": "Ely.by accounts manage their skin on Ely.by's own website, not here — browse and pick a new one on the right."
+  },
+  "app.skins.elyby-account-notice.header": {
+    "message": "This skin comes from Ely.by"
+  },
+  "app.skins.elyby-account-notice.open-in-browser": {
+    "message": "Open in browser"
+  },
+  "app.skins.elyby-catalog-notice.acknowledge": {
+    "message": "Understood"
+  },
+  "app.skins.elyby-catalog-notice.body": {
+    "message": "This is a community-run catalog on Ely.by's own website — ModLEX doesn't moderate or take responsibility for what's in it. Some skins may be offensive, NSFW, or otherwise not to your taste. Browse at your own discretion."
+  },
+  "app.skins.elyby-catalog-notice.header": {
+    "message": "Ely.by skin catalog"
+  },
+  "app.skins.elyby-skin-list-blurred-notice": {
+    "message": "For now, changing your skin is only possible on the official Ely.by website."
+  },
+  "app.skins.loading-skin": {
+    "message": "Loading your one-of-a-kind skin…"
+  },
   "app.skins.modal.add-skin-button": {
     "message": "Add skin"
   },
@@ -3256,6 +3367,12 @@
   },
   "app.skins.modal.upload-skin-first-tooltip": {
     "message": "Upload a skin first!"
+  },
+  "app.skins.offline-account-notice.body": {
+    "message": "Offline accounts aren't linked to a real Minecraft skin service, so this skin is only a local preview and can't be changed here."
+  },
+  "app.skins.offline-account-notice.header": {
+    "message": "This is an offline account"
   },
   "app.skins.preview.edit-button": {
     "message": "Edit skin"
@@ -3339,7 +3456,7 @@
     "message": "Toggle on"
   },
   "app.survey.body": {
-    "message": "Would you mind answering a few questions about your experience with Modrinth App?"
+    "message": "Would you mind answering a few questions about your experience with ModLEX App?"
   },
   "app.survey.footer": {
     "message": "This feedback will go directly to the Modrinth team and help guide future updates!"
@@ -3483,13 +3600,13 @@
     "message": "Synced resource packs"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} has finished downloading. Reload to update now, or automatically when you close Modrinth App."
+    "message": "ModLEX App v{version} has finished downloading. Reload to update now, or automatically when you close ModLEX App."
   },
   "app.update-popup.body.linux": {
-    "message": "Modrinth App v{version} is available. Use your package manager to update for the latest features and fixes!"
+    "message": "ModLEX App v{version} is available. Use your package manager to update for the latest features and fixes!"
   },
   "app.update-popup.body.metered": {
-    "message": "Modrinth App v{version} is available now! Since you're on a metered network, we didn't automatically download it."
+    "message": "ModLEX App v{version} is available now! Since you're on a metered network, we didn't automatically download it."
   },
   "app.update-popup.changelog": {
     "message": "Changelog"
@@ -3534,7 +3651,7 @@
     "message": "Press <shortcut>N</shortcut> to quick create an instance"
   },
   "app.welcome-screen.title": {
-    "message": "Welcome to Modrinth"
+    "message": "Welcome to ModLEX"
   },
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
@@ -3687,7 +3804,7 @@
     "message": "Unlink shared instance"
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
-    "message": "This deletes the shared instance from Modrinth's servers. People using it in the Modrinth App will stop receiving updates, but your local instance and its content will stay on this device."
+    "message": "This deletes the shared instance from Modrinth's servers. People using it in the ModLEX App will stop receiving updates, but your local instance and its content will stay on this device."
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-header": {
     "message": "Unpublishing shared instance"
@@ -3704,6 +3821,9 @@
   "instance.action.launch-instance": {
     "message": "Launch instance"
   },
+  "instance.action.launch-multiple": {
+    "message": "Launch as multiple accounts"
+  },
   "instance.action.more-actions": {
     "message": "More actions"
   },
@@ -3712,6 +3832,9 @@
   },
   "instance.action.repair": {
     "message": "Repair"
+  },
+  "instance.action.running-accounts": {
+    "message": "{count, plural, one {# account running} other {# accounts running}}"
   },
   "instance.action.settings": {
     "message": "Instance settings"
@@ -4307,11 +4430,29 @@
   "minecraft-account.add-account": {
     "message": "Add account"
   },
+  "minecraft-account.add-offline": {
+    "message": "Add offline account"
+  },
+  "minecraft-account.elyby-label": {
+    "message": "Ely.by account"
+  },
   "minecraft-account.label": {
     "message": "Minecraft account"
   },
   "minecraft-account.not-signed-in": {
     "message": "Not signed in"
+  },
+  "minecraft-account.offline-label": {
+    "message": "Offline account"
+  },
+  "minecraft-account.offline-modal.hint": {
+    "message": "Works only on servers with online-mode=false. No Microsoft login required."
+  },
+  "minecraft-account.offline-modal.title": {
+    "message": "Offline account"
+  },
+  "minecraft-account.offline-modal.username-placeholder": {
+    "message": "Enter nickname (2–20 chars)"
   },
   "minecraft-account.remove-account": {
     "message": "Remove account"
@@ -4321,6 +4462,9 @@
   },
   "minecraft-account.sign-in": {
     "message": "Sign in to Minecraft"
+  },
+  "minecraft-account.sign-in-elyby": {
+    "message": "Sign in with Ely.by"
   },
   "minecraft-required.description": {
     "message": "You need a Microsoft account that owns Minecraft before you can launch and play."
