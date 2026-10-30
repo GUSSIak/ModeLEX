@@ -7,12 +7,14 @@ import {
 	ExternalIcon,
 	GlobeIcon,
 	PlusIcon,
+	SearchIcon,
 	ServerStackIcon,
 	SpinnerIcon,
 } from '@modrinth/assets'
 import type {
 	BrowseInstallContentType,
 	CardAction,
+	ComboboxOption,
 	ContentItem,
 	ProjectType,
 	Tags,
@@ -22,6 +24,7 @@ import {
 	BrowsePageLayout,
 	BrowseSidebar,
 	Button,
+	Combobox,
 	commonMessages,
 	CreationFlowModal,
 	defineMessages,
@@ -38,6 +41,7 @@ import {
 	resolveInstallPlan,
 	stripServerRuntimeInstallFilters,
 	stripServerRuntimeInstallOverrides,
+	StyledInput,
 	useBrowseSearch,
 	useDebugLogger,
 	useVIntl,
@@ -338,6 +342,24 @@ const currentPlatform = ref<SearchPlatform>(availablePlatforms.value[0] ?? 'modr
 const cfClassId = ref<number>(CF_CLASS_IDS.mod)
 const cfSortField = ref<CfSortField>('popularity')
 const cfSortOrder = ref<'asc' | 'desc'>('desc')
+
+// Типы CF для комбобокса; сборки в дисковере из инстанса не предлагаем:
+// модпак всегда создаёт отдельную инстанцию, «внутрь» существующей не ставится.
+const cfClassOptions = computed<ComboboxOption<number>[]>(() => [
+	{ value: CF_CLASS_IDS.mod, label: 'Моды' },
+	...(installContext.value ? [] : [{ value: CF_CLASS_IDS.modpack, label: 'Сборки' }]),
+	{ value: CF_CLASS_IDS.resourcepack, label: 'Текстур-паки' },
+	{ value: CF_CLASS_IDS.shader, label: 'Шейдеры' },
+	{ value: CF_CLASS_IDS.datapack, label: 'Датапаки' },
+])
+
+const cfSortOptions: ComboboxOption<CfSortField>[] = [
+	{ value: 'popularity', label: 'По популярности' },
+	{ value: 'totalDownloads', label: 'По скачиваниям' },
+	{ value: 'newest', label: 'По новизне' },
+	{ value: 'name', label: 'По имени' },
+	{ value: 'rating', label: 'По рейтингу' },
+]
 const cfSelectedCategoryId = ref<number | null>(null)
 
 const cfResults = ref<CfMod[]>([])
@@ -1016,6 +1038,18 @@ const installContext = computed(() => {
 	return null
 })
 
+// Зашли в дисковер из инстанса с выбранными «Сборками» — откат на моды.
+watch(
+	installContext,
+	(ctx) => {
+		if (ctx && cfClassId.value === CF_CLASS_IDS.modpack) {
+			cfClassId.value = CF_CLASS_IDS.mod
+			searchCurseForge(0)
+		}
+	},
+	{ immediate: true },
+)
+
 const installingProjectIds = ref<Set<string>>(new Set())
 
 function setProjectInstalling(projectId: string, installing: boolean) {
@@ -1628,30 +1662,55 @@ provideBrowseManager({
 
 		<!-- ===== MODLEX: секция CurseForge ===== -->
 		<div v-else-if="currentPlatform === 'curseforge'" class="cf-browse">
-			<div class="cf-browse__toolbar">
-				<input
-					v-model="searchState.query.value"
-					class="cf-browse__search-input"
-					type="text"
-					placeholder="Поиск на CurseForge..."
-					@input="debouncedCfSearch()"
-				/>
+			<StyledInput
+				v-model="searchState.query.value"
+				:icon="SearchIcon"
+				type="text"
+				autocomplete="off"
+				placeholder="Поиск на CurseForge..."
+				clearable
+				wrapper-class="w-full"
+				input-class="h-12"
+				@update:model-value="debouncedCfSearch()"
+				@clear="debouncedCfSearch()"
+			/>
 
-				<select v-model="cfClassId" class="cf-browse__select" @change="searchCurseForge(0)">
-					<option :value="6">Моды</option>
-					<option :value="4471">Сборки</option>
-					<option :value="12">Текстур-паки</option>
-					<option :value="6552">Шейдеры</option>
-					<option :value="6945">Датапаки</option>
-				</select>
-
-				<select v-model="cfSortField" class="cf-browse__select" @change="searchCurseForge(0)">
-					<option value="popularity">По популярности</option>
-					<option value="totalDownloads">По скачиваниям</option>
-					<option value="newest">По новизне</option>
-					<option value="name">По имени</option>
-					<option value="rating">По рейтингу</option>
-				</select>
+			<div class="flex flex-wrap items-center gap-2">
+				<Combobox
+					:model-value="cfClassId"
+					:options="cfClassOptions"
+					trigger-type="base"
+					class="!w-[16rem] min-w-max max-w-full"
+					@update:model-value="(val: number) => ((cfClassId = val), searchCurseForge(0))"
+				>
+					<template #prefix>
+						<span class="font-semibold text-primary">Тип:</span>
+					</template>
+				</Combobox>
+				<Combobox
+					:model-value="cfSortField"
+					:options="cfSortOptions"
+					trigger-type="base"
+					class="!w-[16rem] min-w-max max-w-full"
+					@update:model-value="(val: CfSortField) => ((cfSortField = val), searchCurseForge(0))"
+				>
+					<template #prefix>
+						<span class="font-semibold text-primary">{{ formatMessage(commonMessages.sortByLabel) }}</span>
+					</template>
+				</Combobox>
+				<div v-if="!cfLoading && cfTotalHits > 20" class="cf-browse__pagination ml-auto">
+					<button type="button" :disabled="cfPage === 0" @click="searchCurseForge(cfPage - 1)">
+						← Назад
+					</button>
+					<span>{{ cfPage + 1 }} / {{ Math.ceil(cfTotalHits / 20) }}</span>
+					<button
+						type="button"
+						:disabled="(cfPage + 1) * 20 >= cfTotalHits"
+						@click="searchCurseForge(cfPage + 1)"
+					>
+						Вперёд →
+					</button>
+				</div>
 			</div>
 
 			<div v-if="cfError" class="cf-browse__error">{{ cfError }}</div>
@@ -1697,19 +1756,6 @@ provideBrowseManager({
 				</ProjectCard>
 			</ProjectCardList>
 
-			<div v-if="!cfLoading && cfTotalHits > 20" class="cf-browse__pagination">
-				<button type="button" :disabled="cfPage === 0" @click="searchCurseForge(cfPage - 1)">
-					← Назад
-				</button>
-				<span>{{ cfPage + 1 }} / {{ Math.ceil(cfTotalHits / 20) }}</span>
-				<button
-					type="button"
-					:disabled="(cfPage + 1) * 20 >= cfTotalHits"
-					@click="searchCurseForge(cfPage + 1)"
-				>
-					Вперёд →
-				</button>
-			</div>
 		</div>
 		<!-- ===== END MODLEX ===== -->
 
@@ -1750,9 +1796,14 @@ provideBrowseManager({
 }
 
 .browse-cap--panel {
+	/* липкая, как прежняя sticky-шапка: контекст и «назад» под рукой при скролле */
+	position: sticky;
+	top: 0;
+	z-index: 20;
 	background: var(--color-raised-bg);
 	border-radius: var(--radius-xl);
 	padding: 1rem;
+	box-shadow: var(--shadow-raised);
 }
 
 /* переключатель внутри панели — трек темнее панели, как сегмент-контрол */
@@ -1811,51 +1862,6 @@ provideBrowseManager({
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
-}
-
-.cf-browse__toolbar {
-	display: flex;
-	gap: 0.5rem;
-	flex-wrap: wrap;
-}
-
-.cf-browse__search-input {
-	flex: 1;
-	min-width: 160px;
-	padding: 0.6rem 1rem;
-	border-radius: 0.5rem;
-	border: 1px solid var(--color-divider);
-	background: var(--color-raised-bg);
-	color: var(--color-contrast);
-	font-size: 0.875rem;
-	outline: none;
-}
-
-.cf-browse__search-input:focus {
-	border-color: #f16436;
-}
-
-.cf-browse__select {
-	padding: 0.55rem 0.75rem;
-	border-radius: 0.5rem;
-	border: 1px solid var(--color-divider);
-	background: var(--color-raised-bg);
-	color: var(--color-contrast);
-	font-size: 0.8rem;
-	cursor: pointer;
-	outline: none;
-}
-
-/* MODLEX: без явного стиля на <option> нативный popup списка в WebView2
-   рисовал тёмный фон с тёмным же (нечитаемым) текстом — сам <select>
-   стилизован, а вложенные <option> цвет не наследуют в открытом попапе. */
-.cf-browse__select option {
-	background: var(--color-raised-bg);
-	color: var(--color-contrast);
-}
-
-.cf-browse__select:focus {
-	border-color: #f16436;
 }
 
 .cf-browse__loading {
