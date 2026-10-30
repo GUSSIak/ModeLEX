@@ -212,7 +212,8 @@ import {
 } from '@modrinth/ui'
 import type { Ref } from 'vue'
 import { computed, onUnmounted, ref } from 'vue'
- на launcher-files.modrinth.com — этот хост не шлёт CORS
+
+// ModLEX: было ссылкой на launcher-files.modrinth.com — этот хост не шлёт CORS
 // вообще, из-за чего crossOrigin-загрузка (нужна для рендера головы в canvas)
 // надёжно падала именно в билде (более строгий tauri://-origin, чем
 // http://localhost у dev-сервера). Локальный ассет — тот же файл, что уже
