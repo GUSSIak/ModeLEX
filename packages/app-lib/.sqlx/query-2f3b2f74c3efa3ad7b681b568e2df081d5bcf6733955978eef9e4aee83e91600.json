@@ -1,10 +1,6 @@
 {
   "db_name": "SQLite",
-<<<<<<<< HEAD:packages/app-lib/.sqlx/query-71db372553e2fd23c62b33bc2d830e31a3a1d0334a6dc26c1175d3817470f070.json
-  "query": "\n            SELECT\n                max_concurrent_writes, max_concurrent_downloads,\n                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,\n                discord_rpc, developer_mode, telemetry, personalized_ads,\n                json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,\n                mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,\n                hook_pre_launch, hook_wrapper, hook_post_exit,\n                custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,\n                skipped_update, pending_update_toast_for_version, auto_download_updates,\n                modlex_vk_token, modlex_vk_user_id, modlex_soundcloud_enabled, modlex_local_music_path,\n                modlex_music_default_source, json(modlex_playlists) modlex_playlists,\n                modlex_update_channel, modlex_tester_id, modlex_beta_verified, modlex_channel_sync_done, modlex_discord_message,\n                modlex_discord_idle_message,\n                modlex_ai_api_key, modlex_ai_model, modlex_ai_provider, modlex_ai_auto_confirm, modlex_ai_max_hops,\n                modlex_experimental_offline_multiplayer_fix,\n                modlex_global_background_path, modlex_global_background_opacity,\n                modlex_global_background_blur_px, modlex_global_background_animated,\n                sync_theme_across_devices, sync_behavior_across_devices,\n                version\n            FROM settings\n            ",
-========
-  "query": "\n            SELECT\n                max_concurrent_writes, max_concurrent_downloads,\n                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,\n                discord_rpc, developer_mode, telemetry, personalized_ads,\n                json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,\n                mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,\n                hook_pre_launch, hook_wrapper, hook_post_exit,\n                custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,\n                skipped_update, pending_update_toast_for_version, auto_download_updates,\n\t\t\t\tsync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,\n\t\t\t\tshow_files_tab_in_instances, show_worlds_tab_in_instances,\n\t\t\t\tshow_screenshots_tab_in_instances, show_skin_selector_in_sidebar,\n\t\t\t\trefocus_on_game_close, compact_instance_cards, show_play_time, warn_on_unknown_modpacks, skip_non_essential_warnings,\n\t\t\t\tshow_jump_in,\n\t\t\t\talways_show_copy_details,\n\t\t\t\thide_installed_modpacks,\n\t\t\t\tadvanced_filters_collapsed,\n\t\t\t\tdismissed_photosensitivity_filter_warning,\n\t\t\t\tfriends_active_collapsed,\n\t\t\t\tfriends_online_collapsed,\n\t\t\t\tfriends_offline_collapsed,\n\t\t\t\tfriends_pending_collapsed,\n                version\n            FROM settings\n            ",
->>>>>>>> v0.22.1:packages/app-lib/.sqlx/query-73280fdb7c56d365237cbda6eafe9b137ebf2cb7af6dcaa7f62ab53f9e359ba1.json
+  "query": "\n            SELECT\n                max_concurrent_writes, max_concurrent_downloads,\n                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,\n                discord_rpc, developer_mode, telemetry, personalized_ads,\n                json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,\n                mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,\n                hook_pre_launch, hook_wrapper, hook_post_exit,\n                custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,\n                skipped_update, pending_update_toast_for_version, auto_download_updates,\n                modlex_vk_token, modlex_vk_user_id, modlex_soundcloud_enabled, modlex_local_music_path,\n                modlex_music_default_source, json(modlex_playlists) modlex_playlists,\n                modlex_update_channel, modlex_tester_id, modlex_beta_verified, modlex_channel_sync_done, modlex_discord_message,\n                modlex_discord_idle_message,\n                modlex_ai_api_key, modlex_ai_model, modlex_ai_provider, modlex_ai_auto_confirm, modlex_ai_max_hops,\n                modlex_experimental_offline_multiplayer_fix,\n                modlex_global_background_path, modlex_global_background_opacity,\n                modlex_global_background_blur_px, modlex_global_background_animated,\n\t\t\t\tsync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,\n\t\t\t\tshow_files_tab_in_instances, show_worlds_tab_in_instances,\n\t\t\t\tshow_screenshots_tab_in_instances, show_skin_selector_in_sidebar,\n\t\t\t\trefocus_on_game_close, compact_instance_cards, show_play_time, warn_on_unknown_modpacks, skip_non_essential_warnings,\n\t\t\t\tshow_jump_in,\n\t\t\t\talways_show_copy_details,\n\t\t\t\thide_installed_modpacks,\n\t\t\t\tadvanced_filters_collapsed,\n\t\t\t\tdismissed_photosensitivity_filter_warning,\n\t\t\t\tfriends_active_collapsed,\n\t\t\t\tfriends_online_collapsed,\n\t\t\t\tfriends_offline_collapsed,\n\t\t\t\tfriends_pending_collapsed,\n                version\n            FROM settings\n            ",
   "describe": {
     "columns": [
       {
@@ -173,11 +169,7 @@
         "type_info": "Integer"
       },
       {
-<<<<<<<< HEAD:packages/app-lib/.sqlx/query-71db372553e2fd23c62b33bc2d830e31a3a1d0334a6dc26c1175d3817470f070.json
         "name": "modlex_soundcloud_enabled",
-========
-        "name": "sync_features_across_devices",
->>>>>>>> v0.22.1:packages/app-lib/.sqlx/query-73280fdb7c56d365237cbda6eafe9b137ebf2cb7af6dcaa7f62ab53f9e359ba1.json
         "ordinal": 33,
         "type_info": "Bool"
       },
@@ -287,103 +279,103 @@
         "type_info": "Integer"
       },
       {
-        "name": "version",
+        "name": "sync_features_across_devices",
         "ordinal": 55,
-        "type_info": "Integer"
+        "type_info": "Bool"
       },
       {
         "name": "show_files_tab_in_instances",
-        "ordinal": 34,
+        "ordinal": 56,
         "type_info": "Integer"
       },
       {
         "name": "show_worlds_tab_in_instances",
-        "ordinal": 35,
+        "ordinal": 57,
         "type_info": "Integer"
       },
       {
         "name": "show_screenshots_tab_in_instances",
-        "ordinal": 36,
+        "ordinal": 58,
         "type_info": "Integer"
       },
       {
         "name": "show_skin_selector_in_sidebar",
-        "ordinal": 37,
+        "ordinal": 59,
         "type_info": "Integer"
       },
       {
         "name": "refocus_on_game_close",
-        "ordinal": 38,
+        "ordinal": 60,
         "type_info": "Integer"
       },
       {
         "name": "compact_instance_cards",
-        "ordinal": 39,
+        "ordinal": 61,
         "type_info": "Integer"
       },
       {
         "name": "show_play_time",
-        "ordinal": 40,
+        "ordinal": 62,
         "type_info": "Integer"
       },
       {
         "name": "warn_on_unknown_modpacks",
-        "ordinal": 41,
+        "ordinal": 63,
         "type_info": "Integer"
       },
       {
         "name": "skip_non_essential_warnings",
-        "ordinal": 42,
+        "ordinal": 64,
         "type_info": "Integer"
       },
       {
         "name": "show_jump_in",
-        "ordinal": 43,
+        "ordinal": 65,
         "type_info": "Integer"
       },
       {
         "name": "always_show_copy_details",
-        "ordinal": 44,
+        "ordinal": 66,
         "type_info": "Integer"
       },
       {
         "name": "hide_installed_modpacks",
-        "ordinal": 45,
+        "ordinal": 67,
         "type_info": "Integer"
       },
       {
         "name": "advanced_filters_collapsed",
-        "ordinal": 46,
+        "ordinal": 68,
         "type_info": "Integer"
       },
       {
         "name": "dismissed_photosensitivity_filter_warning",
-        "ordinal": 47,
+        "ordinal": 69,
         "type_info": "Integer"
       },
       {
         "name": "friends_active_collapsed",
-        "ordinal": 48,
+        "ordinal": 70,
         "type_info": "Integer"
       },
       {
         "name": "friends_online_collapsed",
-        "ordinal": 49,
+        "ordinal": 71,
         "type_info": "Integer"
       },
       {
         "name": "friends_offline_collapsed",
-        "ordinal": 50,
+        "ordinal": 72,
         "type_info": "Integer"
       },
       {
         "name": "friends_pending_collapsed",
-        "ordinal": 51,
+        "ordinal": 73,
         "type_info": "Integer"
       },
       {
         "name": "version",
-        "ordinal": 52,
+        "ordinal": 74,
         "type_info": "Integer"
       }
     ],
@@ -468,9 +460,5 @@
       false
     ]
   },
-<<<<<<<< HEAD:packages/app-lib/.sqlx/query-71db372553e2fd23c62b33bc2d830e31a3a1d0334a6dc26c1175d3817470f070.json
-  "hash": "71db372553e2fd23c62b33bc2d830e31a3a1d0334a6dc26c1175d3817470f070"
-========
-  "hash": "73280fdb7c56d365237cbda6eafe9b137ebf2cb7af6dcaa7f62ab53f9e359ba1"
->>>>>>>> v0.22.1:packages/app-lib/.sqlx/query-73280fdb7c56d365237cbda6eafe9b137ebf2cb7af6dcaa7f62ab53f9e359ba1.json
+  "hash": "2f3b2f74c3efa3ad7b681b568e2df081d5bcf6733955978eef9e4aee83e91600"
 }
