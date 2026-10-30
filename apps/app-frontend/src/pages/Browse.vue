@@ -52,6 +52,10 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { LocationQuery } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 
+// ===== MODLEX: таблетки типов CF — тот же компонент, что у Modrinth =====
+import NavTabs from '@modrinth/ui/src/components/base/NavTabs.vue'
+// ===== END MODLEX =====
+
 import BrowseSidebarCF from '@/components/ui/BrowseSidebarCF.vue'
 import ContextMenu from '@/components/ui/context-menu/index.vue'
 import { useAppServerBrowse } from '@/composables/browse/use-app-server-browse'
@@ -339,19 +343,20 @@ const showPlatformTabs = computed(
 )
 
 const currentPlatform = ref<SearchPlatform>(availablePlatforms.value[0] ?? 'modrinth')
-const cfClassId = ref<number>(CF_CLASS_IDS.mod)
+// ===== MODLEX: начальный тип сразу из роута, иначе после перезагрузки слетает =====
+const cfClassId = ref<number>(CF_CLASS_IDS[route.params.projectType as string] ?? CF_CLASS_IDS.mod)
+// ===== END MODLEX =====
 const cfSortField = ref<CfSortField>('popularity')
 const cfSortOrder = ref<'asc' | 'desc'>('desc')
 
-// Типы CF для комбобокса; сборки в дисковере из инстанса не предлагаем:
-// модпак всегда создаёт отдельную инстанцию, «внутрь» существующей не ставится.
-const cfClassOptions = computed<ComboboxOption<number>[]>(() => [
-	{ value: CF_CLASS_IDS.mod, label: 'Моды' },
-	...(installContext.value ? [] : [{ value: CF_CLASS_IDS.modpack, label: 'Сборки' }]),
-	{ value: CF_CLASS_IDS.resourcepack, label: 'Текстур-паки' },
-	{ value: CF_CLASS_IDS.shader, label: 'Шейдеры' },
-	{ value: CF_CLASS_IDS.datapack, label: 'Датапаки' },
-])
+// ===== MODLEX: типы CF — те же таблетки-вкладки, что у Modrinth (тот же
+// NavTabs, тот же роутинг /browse/{тип}), только без серверов: у CF своего
+// раздела серверов нет. Сборки в инстанс-контексте уже скрыты внутри
+// selectableProjectTypes (modpacks = false). =====
+const cfProjectTypeTabs = computed(() =>
+	selectableProjectTypes.value.filter((tab) => !tab.href.startsWith('/browse/server')),
+)
+// ===== END MODLEX =====
 
 const cfSortOptions: ComboboxOption<CfSortField>[] = [
 	{ value: 'popularity', label: 'По популярности' },
@@ -1038,17 +1043,24 @@ const installContext = computed(() => {
 	return null
 })
 
-// Зашли в дисковер из инстанса с выбранными «Сборками» — откат на моды.
+// ===== MODLEX: зашли в дисковер из инстанса со «Сборками» — откатываем роут
+// на моды (модпак всегда создаёт отдельную инстанцию, «внутрь» не ставится);
+// cfClassId и CF-поиск подтянет watch(projectType). =====
 watch(
 	installContext,
 	(ctx) => {
-		if (ctx && cfClassId.value === CF_CLASS_IDS.modpack) {
+		if (!ctx) return
+		if (projectType.value === 'modpack') {
+			projectType.value = 'mod'
+			router.replace({ path: '/browse/mod', query: route.query })
+		} else if (cfClassId.value === CF_CLASS_IDS.modpack) {
 			cfClassId.value = CF_CLASS_IDS.mod
 			searchCurseForge(0)
 		}
 	},
 	{ immediate: true },
 )
+// ===== END MODLEX =====
 
 const installingProjectIds = ref<Set<string>>(new Set())
 
@@ -1662,6 +1674,10 @@ provideBrowseManager({
 
 		<!-- ===== MODLEX: секция CurseForge ===== -->
 		<div v-else-if="currentPlatform === 'curseforge'" class="cf-browse">
+			<!-- ===== MODLEX: таблетки типов, один-в-один как у Modrinth ===== -->
+			<NavTabs v-if="cfProjectTypeTabs.length" :links="cfProjectTypeTabs" :replace="true" />
+			<!-- ===== END MODLEX ===== -->
+
 			<StyledInput
 				v-model="searchState.query.value"
 				:icon="SearchIcon"
@@ -1676,17 +1692,6 @@ provideBrowseManager({
 			/>
 
 			<div class="flex flex-wrap items-center gap-2">
-				<Combobox
-					:model-value="cfClassId"
-					:options="cfClassOptions"
-					trigger-type="base"
-					class="!w-[16rem] min-w-max max-w-full"
-					@update:model-value="(val: number) => ((cfClassId = val), searchCurseForge(0))"
-				>
-					<template #prefix>
-						<span class="font-semibold text-primary">Тип:</span>
-					</template>
-				</Combobox>
 				<Combobox
 					:model-value="cfSortField"
 					:options="cfSortOptions"
