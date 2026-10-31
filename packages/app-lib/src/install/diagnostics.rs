@@ -4,9 +4,10 @@ use super::model::{
     InstallPhaseDetails, InstallPhaseId, InstallProgress,
 };
 use super::store;
-use crate::state::{ModrinthCredentials, State};
+use crate::state::{DirectoryInfo, ModrinthCredentials, State};
+use crate::util::io::format_bytes;
 use regex::{Captures, Regex};
-use sqlx::Row;
+use sqlx::{Row, SqlitePool};
 use std::fmt::Write as _;
 use std::io::{Read, Seek, SeekFrom};
 use std::net::{Ipv4Addr, Ipv6Addr};
@@ -47,9 +48,9 @@ pub async fn build_job_support_details(
     write_content_summary(&mut details, &job.state.events);
     write_errors(&mut details, &snapshot);
     write_raw_snapshot(&mut details, &snapshot);
-    write_latest_log(&mut details, state).await;
+    write_latest_log(&mut details, &state.directories).await;
 
-    censor_support_text(details, state).await
+    censor_support_text(details, &state.pool).await
 }
 
 fn result_summary(
@@ -214,9 +215,11 @@ fn write_content_summary(details: &mut String, events: &[InstallJobEvent]) {
     let completed = events
         .iter()
         .filter_map(|event| match &event.kind {
-            InstallJobEventKind::ContentFileCompleted { path, bytes } => {
-                Some((path.as_str(), *bytes))
-            }
+            InstallJobEventKind::ContentFileCompleted {
+                path,
+                bytes,
+                reused,
+            } => Some((path.as_str(), *bytes, *reused)),
             _ => None,
         })
         .collect::<Vec<_>>();
@@ -262,8 +265,17 @@ fn write_content_summary(details: &mut String, events: &[InstallJobEvent]) {
     if !completed.is_empty() {
         let _ = writeln!(details);
         let _ = writeln!(details, "Recently completed files");
-        for (path, bytes) in completed.iter().rev().take(20) {
-            let _ = writeln!(details, "- {path} ({})", format_bytes(*bytes));
+        for (path, bytes, reused) in completed.iter().rev().take(20) {
+            if *reused {
+                let _ =
+                    writeln!(details, "- {path} (reused from shared store)");
+            } else {
+                let _ = writeln!(
+                    details,
+                    "- {path} ({} downloaded)",
+                    format_bytes(*bytes)
+                );
+            }
         }
         if completed.len() > 20 {
             let _ = writeln!(details, "- ... {} more", completed.len() - 20);
@@ -400,10 +412,13 @@ fn write_raw_snapshot(details: &mut String, snapshot: &InstallJobSnapshot) {
     }
 }
 
-async fn write_latest_log(details: &mut String, state: &State) {
+pub(crate) async fn write_latest_log(
+    details: &mut String,
+    directories: &DirectoryInfo,
+) {
     let _ = writeln!(details);
     let _ = writeln!(details, "Latest launcher log excerpt");
-    match latest_launcher_log_tail(state).await {
+    match latest_launcher_log_tail(directories).await {
         Ok(Some((path, output))) => {
             let _ = writeln!(details, "File: {}", path.display());
             details.push_str(&output);
@@ -503,25 +518,6 @@ fn progress_summary(progress: &InstallProgress) -> String {
     value
 }
 
-fn format_bytes(bytes: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
-    let mut value = bytes as f64;
-    let mut unit = UNITS[0];
-    for next_unit in UNITS.iter().skip(1) {
-        if value < 1024.0 {
-            break;
-        }
-        value /= 1024.0;
-        unit = next_unit;
-    }
-
-    if unit == "B" {
-        format!("{bytes} B")
-    } else {
-        format!("{value:.1} {unit}")
-    }
-}
-
 fn json_string<T: serde::Serialize>(value: &T) -> String {
     serde_json::to_string(value)
         .map(|value| value.trim_matches('"').to_string())
@@ -529,9 +525,9 @@ fn json_string<T: serde::Serialize>(value: &T) -> String {
 }
 
 pub(crate) async fn latest_launcher_log_tail(
-    state: &State,
+    directories: &DirectoryInfo,
 ) -> crate::Result<Option<(PathBuf, String)>> {
-    let Some(logs_dir) = state.directories.launcher_logs_dir() else {
+    let Some(logs_dir) = directories.launcher_logs_dir() else {
         return Ok(None);
     };
 
@@ -589,13 +585,9 @@ fn read_file_tail(path: &Path, max_bytes: u64) -> crate::Result<String> {
 
 pub(crate) async fn censor_support_text(
     mut text: String,
-    state: &State,
+    pool: &SqlitePool,
 ) -> crate::Result<String> {
-    for credentials in ModrinthCredentials::get_all(&state.pool)
-        .await?
-        .into_iter()
-        .map(|credentials| credentials.1)
-    {
+    for credentials in ModrinthCredentials::get_all(pool).await? {
         replace_nonempty(
             &mut text,
             &credentials.session,
@@ -603,7 +595,7 @@ pub(crate) async fn censor_support_text(
         );
     }
 
-    for token in minecraft_tokens(&state.pool).await? {
+    for token in minecraft_tokens(pool).await? {
         replace_nonempty(&mut text, &token, "{MINECRAFT_TOKEN}");
     }
 

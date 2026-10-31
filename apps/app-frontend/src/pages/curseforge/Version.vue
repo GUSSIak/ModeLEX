@@ -157,7 +157,7 @@ import { renderString } from '@modrinth/utils'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { useBreadcrumb } from '@/providers/breadcrumbs'
+import { useBreadcrumb } from '@/shared/breadcrumbs'
 
 const formatDateTime = useFormatDateTime({
 	timeStyle: 'short',

@@ -1,11 +1,14 @@
 use super::content::get_projects;
+use crate::ErrorKind;
 use crate::server_address::ServerAddress;
 use crate::state::{
     Credentials, InstanceLink, MemorySettings, ProcessMetadata, Settings,
-    State, WindowSize,
+    State, WindowSize, game_options_sync_is_enabled,
+    load_game_option_preferences,
 };
 use crate::util::fetch;
 use crate::util::io::IOError;
+use anyhow::{Context, bail};
 use serde_json::json;
 use std::collections::HashMap;
 use std::time::Duration;
@@ -43,10 +46,9 @@ pub async fn run(
     )
     .await?
     {
-        return Err(crate::ErrorKind::InputError(
-            "This instance has been quarantined".to_string(),
-        )
-        .into());
+        bail!(ErrorKind::InputError(
+            "this instance has been quarantined".to_string(),
+        ));
     }
     super::shared::check_shared_instance_availability_before_launch(
         instance_id,
@@ -56,7 +58,7 @@ pub async fn run(
 
     let default_account = Credentials::get_default_credential(&state.pool)
         .await?
-        .ok_or_else(|| crate::ErrorKind::NoCredentialsError.as_error())?;
+        .ok_or(ErrorKind::NotLoggedIn)?;
 
     run_credentials(instance_id, &default_account, quick_play_type, None).await
 }
@@ -77,10 +79,9 @@ pub async fn run_as_account(
     )
     .await?
     {
-        return Err(crate::ErrorKind::InputError(
-            "This instance has been quarantined".to_string(),
-        )
-        .into());
+        bail!(ErrorKind::InputError(
+            "this instance has been quarantined".to_string(),
+        ));
     }
     super::shared::check_shared_instance_availability_before_launch(
         instance_id,
@@ -92,7 +93,7 @@ pub async fn run_as_account(
         .await?
         .get(&account_id)
         .map(|entry| entry.value().clone())
-        .ok_or_else(|| crate::ErrorKind::NoCredentialsError.as_error())?;
+        .ok_or(ErrorKind::NotLoggedIn)?;
 
     run_credentials(instance_id, &credentials, quick_play_type, overrides)
         .await
@@ -113,21 +114,31 @@ async fn run_credentials(
             &state.pool,
         )
         .await?
-        .ok_or_else(|| {
-            crate::ErrorKind::OtherError(format!(
-                "Tried to run a nonexistent instance {instance_id}!"
-            ))
-        })?;
+        .context(format!(
+            "tried to run a nonexistent instance {instance_id}"
+        ))?;
+    let instance_sync_preferences =
+        crate::state::instances::adapters::sqlite::instance_rows::get_instance_sync_preferences(
+            instance_id,
+            &state.pool,
+        )
+        .await?;
+    let fullscreen_is_shared = game_options_sync_is_enabled(&state.pool)
+        .await?
+        && instance_sync_preferences.game_options
+        && load_game_option_preferences(&state.pool)
+            .await?
+            .get("fullscreen")
+            .is_some_and(|preference| preference.enabled);
     if crate::state::instances::adapters::sqlite::instance_rows::is_instance_quarantined(
         instance_id,
         &state.pool,
     )
     .await?
     {
-        return Err(crate::ErrorKind::InputError(
-            "This instance has been quarantined".to_string(),
-        )
-        .into());
+        bail!(ErrorKind::InputError(
+            "this instance has been quarantined".to_string(),
+        ));
     }
 
     let pre_launch_hook = context
@@ -149,10 +160,8 @@ async fn run_credentials(
         &state.launcher_version,
     ) {
         Ok(session_path) => {
-            java_args.push(format!(
-                "-Dmodlex.session={}",
-                session_path.display()
-            ));
+            java_args
+                .push(format!("-Dmodlex.session={}", session_path.display()));
             crate::state::modlex_session::schedule_cleanup(session_path);
         }
         Err(e) => {
@@ -210,7 +219,7 @@ async fn run_credentials(
             .as_ref()
             .expect("hooked launches always resolve their instance path");
         let java_version =
-            crate::launcher::resolve_java_for_launch(&context).await?;
+            crate::launcher::resolve_java_for_launch(&context, &state).await?;
 
         Some(crate::launcher::hooks::HookEnvironment::from_current_env(
             &env_args,
@@ -240,11 +249,9 @@ async fn run_credentials(
     ) {
         let expanded_hook = hook_environment.expand(hook);
         let mut cmd = shlex::split(&expanded_hook)
-            .ok_or_else(|| {
-                crate::ErrorKind::LauncherError(format!(
-                    "Invalid pre-launch command: {hook}",
-                ))
-            })?
+            .ok_or(ErrorKind::LauncherError(format!(
+                "invalid pre-launch command {hook}",
+            )))?
             .into_iter();
 
         if let Some(command) = cmd.next() {
@@ -259,11 +266,10 @@ async fn run_credentials(
                 .map_err(IOError::from)?;
 
             if !result.success() {
-                return Err(crate::ErrorKind::LauncherError(format!(
-                    "Non-zero exit code for pre-launch hook: {}",
+                bail!(ErrorKind::LauncherError(format!(
+                    "non-zero exit code for pre-launch hook ({})",
                     result.code().unwrap_or(-1)
-                ))
-                .as_error());
+                )));
             }
         }
     }
@@ -290,7 +296,7 @@ async fn run_credentials(
         .or(context.launch_overrides.force_fullscreen)
     {
         mc_set_options.push(("fullscreen".to_string(), fullscreen.to_string()));
-    } else if settings.force_fullscreen {
+    } else if settings.force_fullscreen && !fullscreen_is_shared {
         mc_set_options.push(("fullscreen".to_string(), "true".to_string()));
     }
 
@@ -355,6 +361,7 @@ async fn run_credentials(
         post_exit_hook,
         &context,
         quick_play_type,
+        &state,
     )
     .await
 }
@@ -397,11 +404,9 @@ pub async fn try_update_playtime_by_instance_id(
             &state.pool,
         )
         .await?
-        .ok_or_else(|| {
-            crate::ErrorKind::OtherError(format!(
-                "Tried to update playtime for nonexistent instance {instance_id}!"
-            ))
-        })?;
+        .context(format!(
+            "tried to update playtime for nonexistent instance {instance_id}"
+        ))?;
     let updated_recent_playtime = context.instance.recent_time_played;
     let res = if updated_recent_playtime > 0 {
         let modrinth_pack_version_id = match &context.link {

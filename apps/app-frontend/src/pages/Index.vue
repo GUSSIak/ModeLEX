@@ -1,39 +1,39 @@
 <script setup lang="ts">
 import { EyeIcon, EyeOffIcon, PlayIcon, PlusIcon } from '@modrinth/assets'
-import { Button, defineMessages, injectNotificationManager, useVIntl } from '@modrinth/ui'
+import { Button, ContextMenu, defineMessages, injectNotificationManager, useVIntl } from '@modrinth/ui'
+import { useQuery } from '@tanstack/vue-query'
 import dayjs from 'dayjs'
-import { computed, inject, onActivated, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 
-import ContextMenu from '@/components/ui/context-menu/index.vue'
 import LibrarySection from '@/components/ui/library/index.vue'
+import { libraryScrollTop } from '@/components/ui/library/view-state'
 import WelcomeScreen from '@/components/ui/WelcomeScreen.vue'
 import RecentWorldsList from '@/components/ui/world/RecentWorldsList.vue'
-import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { toError } from '@/helpers/errors'
-import { list } from '@/helpers/instance'
-import {
-	modlexHomeShowJumpInEff,
-	modlexHomeShowLibraryEff,
-} from '@/helpers/modlex-settings'
 import {
 	homeHiddenInstanceIds,
 	showInstanceOnHome,
 } from '@/helpers/modlex-home-hidden-instances'
-import type { GameInstance } from '@/helpers/types'
-import { useRootBreadcrumb } from '@/providers/breadcrumbs'
+import { modlexHomeShowJumpInEff, modlexHomeShowLibraryEff } from '@/helpers/modlex-settings'
+import { traceStartupStep } from '@/helpers/startup-debug'
+import { instanceListQueryOptions } from '@/pages/instance/query-options'
 import { injectOnboardingChecklist } from '@/providers/onboarding-checklist'
+import { useRootBreadcrumb } from '@/shared/breadcrumbs'
 
 defineOptions({
 	name: 'LibraryPage',
 })
 
-const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
+const { handleError } = injectNotificationManager()
 const { hasCreatedInstance, isReady } = injectOnboardingChecklist()
 const showCreationModal = inject<() => void>('showCreationModal')
 const pageOptions = ref<InstanceType<typeof ContextMenu>>()
 const appSettings = useAppSettings()
+onBeforeRouteLeave(() => {
+	libraryScrollTop.value = document.querySelector('.app-viewport')?.scrollTop ?? 0
+})
 
 const messages = defineMessages({
 	home: {
@@ -43,6 +43,10 @@ const messages = defineMessages({
 	newInstance: {
 		id: 'app.library.context-menu.create-instance',
 		defaultMessage: 'New instance',
+	},
+	libraryActionsLabel: {
+		id: 'app.library.actions.label',
+		defaultMessage: 'Library actions',
 	},
 	hiddenFromHomeToggle: {
 		id: 'app.home.modlex-hidden-from-home-toggle',
@@ -54,19 +58,18 @@ const messages = defineMessages({
 	},
 })
 
-const homeBreadcrumb = useRootBreadcrumb({
+useRootBreadcrumb({
 	slot: 'root',
 	id: 'home',
 	label: formatMessage(messages.home),
 	to: '/',
 	visual: { type: 'icon', component: PlayIcon },
 })
-onActivated(homeBreadcrumb.reset)
 
-const instances = ref<GameInstance[]>([])
-let latestInstanceFetch = 0
+const instancesQuery = useQuery(instanceListQueryOptions())
+const instances = computed(() => instancesQuery.data.value ?? [])
 
-// ===== MODLEX: скрытие отдельных инстансов с главной =====
+// ===== MODLEX: инстансы, скрытые с главной =====
 const homeVisibleInstances = computed(() =>
 	instances.value.filter((instance) => !homeHiddenInstanceIds.value.has(instance.id)),
 )
@@ -75,33 +78,17 @@ const homeHiddenInstancesList = computed(() =>
 )
 const showHiddenInstancesPanel = ref(false)
 // ===== /MODLEX =====
+if (hasCreatedInstance.value) {
+	await traceStartupStep('Load library instances', () => instancesQuery.suspense()).catch(
+		handleError,
+	)
+}
 
 const recentInstances = computed(() =>
 	homeVisibleInstances.value
 		.slice()
 		.sort((a, b) => dayjs(b.last_played ?? b.created).diff(dayjs(a.last_played ?? a.created))),
 )
-
-async function fetchInstances() {
-	const fetchId = ++latestInstanceFetch
-	try {
-		const nextInstances = await list()
-		if (fetchId === latestInstanceFetch) {
-			instances.value = nextInstances
-		}
-	} catch (error: unknown) {
-		if (fetchId === latestInstanceFetch) {
-			handleError(toError(error))
-		}
-	}
-}
-
-if (hasCreatedInstance.value) {
-	await fetchInstances()
-}
-
-useAppEvent('instance', fetchInstances)
-useAppEvent('instance_groups_changed', fetchInstances)
 
 function openPageContextMenu(event: MouseEvent) {
 	if (
@@ -113,13 +100,14 @@ function openPageContextMenu(event: MouseEvent) {
 
 	event.preventDefault()
 	event.stopPropagation()
-	pageOptions.value?.showMenu(event, {}, [{ name: 'new_instance' }])
-}
-
-function handlePageOption({ option }: { option: string }) {
-	if (option === 'new_instance') {
-		showCreationModal?.()
-	}
+	pageOptions.value?.open(event, [
+		{
+			id: 'new_instance',
+			label: formatMessage(messages.newInstance),
+			icon: PlusIcon,
+			action: () => showCreationModal?.(),
+		},
+	])
 }
 </script>
 
@@ -128,16 +116,11 @@ function handlePageOption({ option }: { option: string }) {
 	<div
 		v-else-if="isReady"
 		data-library-page-background
-		data-modlex-home
-		class="flex min-h-full flex-col gap-3 p-6"
+		class="flex flex-col gap-3 p-6"
 		@contextmenu="openPageContextMenu"
 	>
 		<RecentWorldsList
-			v-if="
-			modlexHomeShowJumpInEff &&
-			recentInstances?.length > 0 &&
-			appSettings.getFeatureFlag('worlds_in_home')
-		"
+			v-if="modlexHomeShowJumpInEff && recentInstances?.length > 0 && appSettings.showJumpIn"
 			:recent-instances="recentInstances"
 		/>
 		<LibrarySection v-if="modlexHomeShowLibraryEff" :instances="homeVisibleInstances" />
@@ -176,9 +159,6 @@ function handlePageOption({ option }: { option: string }) {
 			</div>
 		</div>
 		<!-- ===== /MODLEX ===== -->
-
-		<ContextMenu ref="pageOptions" @option-clicked="handlePageOption">
-			<template #new_instance> <PlusIcon /> {{ formatMessage(messages.newInstance) }} </template>
-		</ContextMenu>
+		<ContextMenu ref="pageOptions" :label="formatMessage(messages.libraryActionsLabel)" />
 	</div>
 </template>

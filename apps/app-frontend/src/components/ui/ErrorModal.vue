@@ -3,6 +3,7 @@ import {
 	CheckIcon,
 	CopyIcon,
 	DropdownIcon,
+	FolderOpenIcon,
 	GlobeIcon,
 	HammerIcon,
 	LogInIcon,
@@ -13,9 +14,11 @@ import {
 import {
 	Button,
 	Collapsible,
+	defineMessages,
 	IconButton,
 	injectNotificationManager,
 	TeleportOverflowMenu,
+	useVIntl,
 } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
@@ -28,8 +31,17 @@ import { trackEvent } from '@/helpers/analytics'
 import { login as login_flow, set_default_user } from '@/helpers/auth.js'
 import { install_existing_instance } from '@/helpers/install'
 import { cancel_directory_change } from '@/helpers/settings.ts'
+import { showAppDbBackupsFolder } from '@/helpers/utils.js'
 
 const { handleError } = injectNotificationManager()
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+	openBackupsFolder: {
+		id: 'app.error.state-init.open-backups-folder',
+		defaultMessage: 'Open backups folder',
+	},
+})
 
 const errorModal = ref()
 const error = ref()
@@ -70,34 +82,31 @@ defineExpose({
 		console.log(errorVal, context, canClose, source)
 		closable.value = canClose
 
-		if (errorVal.message && errorVal.message.includes('Minecraft authentication error:')) {
+		if (errorVal.code?.startsWith('minecraft_auth_')) {
 			title.value = 'Unable to sign in to Minecraft'
 			errorType.value = 'minecraft_auth'
 			supportLink.value =
 				'https://support.modrinth.com/en/articles/9038231-minecraft-sign-in-issues'
 
-			if (
-				errorVal.message.includes('existing connection was forcibly closed') ||
-				errorVal.message.includes('error sending request for url')
-			) {
+			if (errorVal.code === 'minecraft_auth_network') {
 				metadata.value.network = true
 			}
-			if (errorVal.message.includes('because the target machine actively refused it')) {
+			if (errorVal.code === 'minecraft_auth_connection_refused') {
 				metadata.value.hostsFile = true
 			}
-		} else if (errorVal.message && errorVal.message.includes('Move directory error:')) {
+		} else if (errorVal.code?.startsWith('directory_move_')) {
 			title.value = 'Could not change app directory'
 			errorType.value = 'directory_move'
 			supportLink.value = 'https://support.modrinth.com'
 
-			if (errorVal.message.includes('directory is not writable')) {
+			if (errorVal.code === 'directory_move_permission_denied') {
 				metadata.value.readOnly = true
 			}
 
-			if (errorVal.message.includes('Not enough space')) {
+			if (errorVal.code === 'directory_move_no_space') {
 				metadata.value.notEnoughSpace = true
 			}
-		} else if (errorVal.message && errorVal.message.includes('No loader version selected for')) {
+		} else if (errorVal.code === 'no_loader_version') {
 			title.value = 'No loader selected'
 			errorType.value = 'no_loader_version'
 			supportLink.value = 'https://support.modrinth.com'
@@ -148,6 +157,10 @@ async function cancelDirectoryChange() {
 
 function retryDirectoryChange() {
 	window.location.reload()
+}
+
+async function openDbBackupsFolder() {
+	await showAppDbBackupsFolder().catch(handleError)
 }
 
 const loadingRepair = ref(false)
@@ -349,6 +362,10 @@ async function copyToClipboard(text) {
 									class="m-0 p-0 rounded-none bg-transparent text-sm font-mono break-words overflow-auto"
 								>
 									{{ debugInfo }}
+									<button class="btn" @click="openDbBackupsFolder">
+										<FolderOpenIcon aria-hidden="true" />
+										{{ formatMessage(messages.openBackupsFolder) }}
+									</button>
 								</div>
 								<IconButton
 									v-tooltip="'Copy debug info'"

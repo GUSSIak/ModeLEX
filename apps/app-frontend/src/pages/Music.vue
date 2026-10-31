@@ -246,7 +246,7 @@ import {
 	type ModlexLocalMusicFile,
 	set,
 } from '@/helpers/settings.ts'
-import { useRootBreadcrumb } from '@/providers/breadcrumbs'
+import { useRootBreadcrumb } from '@/shared/breadcrumbs'
 
 useRootBreadcrumb({
 	slot: 'root',

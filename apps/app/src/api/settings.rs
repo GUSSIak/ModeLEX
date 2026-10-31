@@ -8,6 +8,9 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             settings_get,
             settings_set,
+            store_usage,
+            store_cleanup,
+            store_set_cache_limit,
             cancel_directory_change,
             modlex_list_local_music_files,
             modlex_can_write_hosts_file,
@@ -16,6 +19,21 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             modlex_remove_cached_global_background
         ])
         .build()
+}
+
+#[tauri::command]
+pub async fn store_usage() -> Result<settings::StoreUsage> {
+    Ok(settings::store_usage().await?)
+}
+
+#[tauri::command]
+pub async fn store_cleanup() -> Result<u64> {
+    Ok(settings::store_cleanup().await?)
+}
+
+#[tauri::command]
+pub async fn store_set_cache_limit(bytes: u64) -> Result<()> {
+    Ok(settings::store_set_cache_limit(bytes).await?)
 }
 
 // Get full settings

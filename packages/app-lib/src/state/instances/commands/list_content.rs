@@ -1,8 +1,8 @@
 use super::sync_content_files::{
     project_type_for_file, sync_instance_content_files,
 };
-use crate::State;
 use crate::pack::install_from::{PackFileHash, PackFormat};
+use crate::state::content_store::content_file_path;
 use crate::state::instances::adapters::sqlite;
 use crate::state::instances::{
     ContentEntry, ContentSet, ContentSourceKind, Instance,
@@ -15,19 +15,23 @@ use crate::state::{
     ProjectType, ReleaseChannel, TeamMember, Version, VersionEnvironment,
     VersionV3,
 };
-use crate::util::fetch::{
-    DownloadMeta, DownloadReason, FetchSemaphore, fetch_mirrors, sha1_async,
-};
-use async_zip::base::read::seek::ZipFileReader;
+use crate::util::fetch::{DownloadMeta, DownloadReason, FetchSemaphore};
+use crate::{ErrorKind, State};
+use anyhow::{Context, bail};
 use dashmap::DashMap;
 use sqlx::SqlitePool;
 use std::collections::{HashMap, HashSet};
-use std::io::Cursor;
 
 #[derive(Clone, Debug)]
 struct ResolvedContentScope {
     instance: Instance,
     content_set: ContentSet,
+}
+
+#[derive(Clone, Copy)]
+enum ContentReadMode {
+    Indexed,
+    Reconcile,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -51,9 +55,7 @@ pub(crate) async fn list_content_sets(
 ) -> crate::Result<Vec<ContentSet>> {
     let instance = sqlite::instance_rows::get_instance_by_id(instance_id, pool)
         .await?
-        .ok_or_else(|| {
-            crate::ErrorKind::InputError("Unknown instance".to_string())
-        })?;
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
 
     sqlite::content_rows::get_content_sets_for_instance(&instance.id, pool)
         .await
@@ -197,6 +199,56 @@ pub(crate) async fn list_content(
     cache_behaviour: Option<CacheBehaviour>,
     state: &State,
 ) -> crate::Result<Vec<ContentItem>> {
+    list_content_inner(
+        instance_id,
+        content_set_id,
+        cache_behaviour,
+        false,
+        ContentReadMode::Reconcile,
+        state,
+    )
+    .await
+}
+
+pub(crate) async fn list_indexed_content(
+    instance_id: &str,
+    cache_behaviour: Option<CacheBehaviour>,
+    state: &State,
+) -> crate::Result<Vec<ContentItem>> {
+    list_content_inner(
+        instance_id,
+        None,
+        cache_behaviour,
+        false,
+        ContentReadMode::Indexed,
+        state,
+    )
+    .await
+}
+
+pub(crate) async fn list_pack_content(
+    instance_id: &str,
+    state: &State,
+) -> crate::Result<Vec<ContentItem>> {
+    list_content_inner(
+        instance_id,
+        None,
+        None,
+        true,
+        ContentReadMode::Reconcile,
+        state,
+    )
+    .await
+}
+
+async fn list_content_inner(
+    instance_id: &str,
+    content_set_id: Option<&str>,
+    cache_behaviour: Option<CacheBehaviour>,
+    packs_only: bool,
+    read_mode: ContentReadMode,
+    state: &State,
+) -> crate::Result<Vec<ContentItem>> {
     let resolved = resolve_content_scope_with_instance(
         instance_id,
         content_set_id,
@@ -241,9 +293,15 @@ pub(crate) async fn list_content(
     } else {
         ContentFilter::All
     };
-    let files =
-        content_projects_for_scope(&resolved, cache_behaviour, state, filter)
-            .await?;
+    let files = content_projects_for_scope_inner(
+        &resolved,
+        cache_behaviour,
+        state,
+        filter,
+        packs_only,
+        read_mode,
+    )
+    .await?;
     let files = files.into_iter().collect::<Vec<_>>();
 
     content_files_to_content_items(
@@ -274,7 +332,7 @@ pub(crate) async fn list_linked_modpack_content(
     )
     .await?;
     if is_imported_modpack_scope(&link) {
-        let files = content_projects_for_scope(
+        let files = content_projects_for_scope_inner(
             &resolved,
             cache_behaviour,
             state,
@@ -283,6 +341,8 @@ pub(crate) async fn list_linked_modpack_content(
                 include_untracked: resolved.instance.install_stage
                     != crate::state::InstanceInstallStage::Installed,
             },
+            false,
+            ContentReadMode::Indexed,
         )
         .await?;
         let files = files.into_iter().collect::<Vec<_>>();
@@ -303,6 +363,7 @@ pub(crate) async fn list_linked_modpack_content(
     let modpack_ids = match get_modpack_identifiers(
         &version_id,
         &resolved.content_set,
+        state,
         &state.pool,
         &state.api_semaphore,
     )
@@ -324,9 +385,15 @@ pub(crate) async fn list_linked_modpack_content(
     } else {
         return Ok(Vec::new());
     };
-    let files =
-        content_projects_for_scope(&resolved, cache_behaviour, state, filter)
-            .await?;
+    let files = content_projects_for_scope_inner(
+        &resolved,
+        cache_behaviour,
+        state,
+        filter,
+        false,
+        ContentReadMode::Indexed,
+    )
+    .await?;
     let files = files.into_iter().collect::<Vec<_>>();
 
     content_files_to_content_items(
@@ -401,11 +468,9 @@ pub(crate) async fn get_linked_modpack_info(
         } else {
             (project, all_versions)
         };
-    let project = project.ok_or_else(|| {
-        crate::ErrorKind::InputError(format!(
-            "Linked modpack project {project_id} not found"
-        ))
-    })?;
+    let project = project.ok_or(ErrorKind::InputError(format!(
+        "linked modpack project {project_id} not found"
+    )))?;
     let owner = if let Some(org_id) = &project.organization {
         let org = CachedEntry::get_organization(
             org_id,
@@ -506,6 +571,7 @@ pub(crate) async fn dependencies_to_content_items(
                 project_type_from_api_name(&project.project_type);
 
             Some(ContentItem {
+                synced_pack: None,
                 file_name: version
                     .and_then(|version| version.files.first())
                     .map(|file| file.filename.clone())
@@ -564,26 +630,21 @@ async fn resolve_content_scope_with_instance(
 ) -> crate::Result<ResolvedContentScope> {
     let instance = sqlite::instance_rows::get_instance_by_id(instance_id, pool)
         .await?
-        .ok_or_else(|| {
-            crate::ErrorKind::InputError("Unknown instance".to_string())
-        })?;
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
     let content_set = match content_set_id {
         Some(content_set_id) => {
             let content_set =
                 sqlite::content_rows::get_content_set(content_set_id, pool)
                     .await?
-                    .ok_or_else(|| {
-                        crate::ErrorKind::InputError(format!(
-                            "Unknown content set {content_set_id}"
-                        ))
-                    })?;
+                    .ok_or(ErrorKind::InputError(format!(
+                        "unknown content set {content_set_id}"
+                    )))?;
 
             if content_set.instance_id != instance.id {
-                return Err(crate::ErrorKind::InputError(format!(
-					"Content set {content_set_id} does not belong to instance {}",
-					instance.id
-				))
-				.into());
+                bail!(ErrorKind::InputError(format!(
+                    "content set {content_set_id} does not belong to instance {}",
+                    instance.id
+                )));
             }
 
             content_set
@@ -591,12 +652,10 @@ async fn resolve_content_scope_with_instance(
         None => {
             sqlite::content_rows::get_applied_content_set(&instance.id, pool)
                 .await?
-                .ok_or_else(|| {
-                    crate::ErrorKind::InputError(format!(
-                        "Instance {} has no applied content set",
-                        instance.id
-                    ))
-                })?
+                .ok_or(ErrorKind::InputError(format!(
+                    "instance {} has no applied content set",
+                    instance.id
+                )))?
         }
     };
 
@@ -612,7 +671,45 @@ async fn content_projects_for_scope(
     state: &State,
     filter: ContentFilter<'_>,
 ) -> crate::Result<DashMap<String, ContentFile>> {
-    let files = sync_instance_content_files(&resolved.instance, state).await?;
+    content_projects_for_scope_inner(
+        resolved,
+        cache_behaviour,
+        state,
+        filter,
+        false,
+        ContentReadMode::Reconcile,
+    )
+    .await
+}
+
+async fn content_projects_for_scope_inner(
+    resolved: &ResolvedContentScope,
+    cache_behaviour: Option<CacheBehaviour>,
+    state: &State,
+    filter: ContentFilter<'_>,
+    packs_only: bool,
+    read_mode: ContentReadMode,
+) -> crate::Result<DashMap<String, ContentFile>> {
+    let mut files = match read_mode {
+        ContentReadMode::Indexed => {
+            sqlite::content_rows::get_instance_files(
+                &resolved.instance.id,
+                &state.pool,
+            )
+            .await?
+        }
+        ContentReadMode::Reconcile => {
+            sync_instance_content_files(&resolved.instance, state).await?
+        }
+    };
+    if packs_only {
+        files.retain(|file| {
+            matches!(
+                project_type_for_file(file),
+                Some(ProjectType::ResourcePack | ProjectType::DataPack),
+            )
+        });
+    }
     let entries = sqlite::content_rows::get_content_entries(
         &resolved.content_set.id,
         &state.pool,
@@ -644,15 +741,20 @@ async fn content_projects_for_scope(
         .into_iter()
         .map(|file| (file.hash.clone(), file))
         .collect::<HashMap<_, _>>();
-    let installed_channels = get_installed_update_channels(
-        &file_info_by_hash,
-        cache_behaviour,
-        &state.pool,
-        &state.api_semaphore,
-    )
-    .await?;
+    let installed_channels = if packs_only {
+        HashMap::new()
+    } else {
+        get_installed_update_channels(
+            &file_info_by_hash,
+            cache_behaviour,
+            &state.pool,
+            &state.api_semaphore,
+        )
+        .await?
+    };
     let update_keys = files
         .iter()
+        .filter(|_| !packs_only)
         .filter(|file| file_info_by_hash.contains_key(&file.sha1))
         .filter_map(|file| {
             let project_type = project_type_for_file(file)?;
@@ -679,13 +781,13 @@ async fn content_projects_for_scope(
         &state.api_semaphore,
     )
     .await?;
-    let mut updates_by_hash: HashMap<String, Vec<String>> = HashMap::new();
-    for update in file_updates {
-        updates_by_hash
-            .entry(update.hash)
-            .or_default()
-            .push(update.update_version_id);
-    }
+    let mut updates_by_hash =
+        super::check_content_updates::resolve_update_versions(
+            file_updates,
+            cache_behaviour,
+            state,
+        )
+        .await?;
     let output = DashMap::new();
 
     for file in files {
@@ -743,18 +845,30 @@ async fn content_projects_for_scope(
         }
 
         let update_version_id = metadata.as_ref().and_then(|metadata| {
-            let update_ids =
-                updates_by_hash.remove(&file.sha1).unwrap_or_default();
-            if !update_ids.contains(&metadata.version_id) {
-                update_ids.into_iter().next()
-            } else {
-                None
+            let project_id = entry
+                .and_then(|entry| entry.project_id.as_deref())
+                .unwrap_or(&metadata.project_id);
+            if metadata.project_id != project_id {
+                return None;
             }
+            let versions =
+                updates_by_hash.remove(&file.sha1).unwrap_or_default();
+            if versions
+                .iter()
+                .any(|version| version.id == metadata.version_id)
+            {
+                return None;
+            }
+            versions
+                .into_iter()
+                .find(|version| version.project_id == project_id)
+                .map(|version| version.id)
         });
 
         output.insert(
             file.relative_path.clone(),
             ContentFile {
+                on_disk_path: content_file_path(&file),
                 update_version_id,
                 hash: file.sha1,
                 file_name: file.file_name,
@@ -875,7 +989,7 @@ async fn content_files_to_content_items(
     let instance_path = state.directories.instances_dir().join(&instance.path);
     let paths = files
         .iter()
-        .map(|(path, _)| instance_path.join(path))
+        .map(|(_, file)| instance_path.join(&file.on_disk_path))
         .collect::<Vec<_>>();
     let modification_times: Vec<Option<String>> =
         tokio::task::spawn_blocking(move || {
@@ -912,6 +1026,7 @@ async fn content_files_to_content_items(
             });
 
             ContentItem {
+                synced_pack: None,
                 file_name: file.file_name.clone(),
                 file_path: path.clone(),
                 id: file.hash.clone(),
@@ -1319,6 +1434,7 @@ async fn get_cached_modpack_identifiers(
 async fn get_modpack_identifiers(
     version_id: &str,
     content_set: &ContentSet,
+    state: &State,
     pool: &SqlitePool,
     fetch_semaphore: &FetchSemaphore,
 ) -> crate::Result<ModpackIdentifiers> {
@@ -1364,98 +1480,134 @@ async fn get_modpack_identifiers(
     let version =
         CachedEntry::get_version(version_id, None, pool, fetch_semaphore)
             .await?
-            .ok_or_else(|| {
-                crate::ErrorKind::InputError(format!(
-                    "Modpack version {version_id} not found"
-                ))
-            })?;
+            .ok_or(ErrorKind::InputError(format!(
+                "modpack version {version_id} not found"
+            )))?;
     let primary_file = version
         .files
         .iter()
         .find(|file| file.primary)
         .or_else(|| version.files.first())
-        .ok_or_else(|| {
-            crate::ErrorKind::InputError(format!(
-                "No files found for modpack version {version_id}"
-            ))
-        })?;
+        .ok_or(ErrorKind::InputError(format!(
+            "no files found for modpack version {version_id}"
+        )))?;
     let download_meta = DownloadMeta {
         reason: DownloadReason::Modpack,
         game_version: content_set.game_version.clone(),
         loader: content_set.loader.as_str().to_string(),
         dependent_on: Some(version_id.to_string()),
     };
-    let mrpack_bytes = fetch_mirrors(
+    let mrpack_file = crate::util::fetch::fetch_content_file(
+        state,
         &[&primary_file.url],
-        primary_file.hashes.get("sha1").map(String::as_str),
+        primary_file.hashes.get("sha512").map(String::as_str),
+        Some(u64::from(primary_file.size)),
         Some(&download_meta),
         None,
-        fetch_semaphore,
-        pool,
     )
     .await?;
-    let reader = Cursor::new(&mrpack_bytes);
-    let mut zip_reader =
-        ZipFileReader::with_tokio(reader).await.map_err(|_| {
-            crate::ErrorKind::InputError(
-                "Failed to read modpack zip".to_string(),
-            )
-        })?;
-    let manifest_idx = zip_reader
-        .file()
-        .entries()
-        .iter()
-        .position(|file| {
-            matches!(file.filename().as_str(), Ok("modrinth.index.json"))
-        })
-        .ok_or_else(|| {
-            crate::ErrorKind::InputError(
-                "No modrinth.index.json found in mrpack".to_string(),
-            )
-        })?;
-    let mut manifest = String::new();
-    let mut entry_reader = zip_reader.reader_with_entry(manifest_idx).await?;
-    entry_reader.read_to_string_checked(&mut manifest).await?;
-    let pack: PackFormat = serde_json::from_str(&manifest)?;
-    let mut hashes = pack
-        .files
-        .iter()
-        .filter_map(|file| file.hashes.get(&PackFileHash::Sha1).cloned())
-        .collect::<Vec<_>>();
-    let project_ids = pack
-        .files
-        .iter()
-        .filter_map(|file| {
-            file.downloads.iter().find_map(|url| {
-                let parts = url.split('/').collect::<Vec<_>>();
-                let data_idx = parts.iter().position(|part| *part == "data")?;
-                parts.get(data_idx + 1).map(|part| part.to_string())
-            })
-        })
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect::<Vec<_>>();
-    let override_entries = zip_reader
-        .file()
-        .entries()
-        .iter()
-        .enumerate()
-        .filter_map(|(index, entry)| {
-            let filename = entry.filename().as_str().ok()?;
-            let is_override = (filename.starts_with("overrides/")
-                || filename.starts_with("client-overrides/")
-                || filename.starts_with("server-overrides/"))
-                && !filename.ends_with('/');
-            is_override.then_some(index)
-        })
-        .collect::<Vec<_>>();
+    let mrpack_path = mrpack_file.path().to_path_buf();
+    let cancel = tokio_util::sync::CancellationToken::new();
+    let _cancel_guard = cancel.clone().drop_guard();
+    let (hashes, project_ids) =
+        tokio::task::spawn_blocking(move || -> crate::Result<_> {
+            use std::io::{BufReader, Read};
 
-    for index in override_entries {
-        let mut file_bytes = Vec::new();
-        let mut entry_reader = zip_reader.reader_with_entry(index).await?;
-        entry_reader.read_to_end_checked(&mut file_bytes).await?;
-        hashes.push(sha1_async(bytes::Bytes::from(file_bytes)).await?);
-    }
+            let mut archive = zip::ZipArchive::new(BufReader::new(
+                std::fs::File::open(mrpack_path)?,
+            ))
+            .context(ErrorKind::InputError(
+                "failed to read modpack zip".to_string(),
+            ))?;
+            let mut manifest_idx = None;
+            for index in 0..archive.len() {
+                if cancel.is_cancelled() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::Interrupted,
+                        "modpack hashing cancelled",
+                    )
+                    .into());
+                }
+                if archive
+                    .by_index_raw(index)?
+                    .name()
+                    .is_ok_and(|name| name == "modrinth.index.json")
+                {
+                    manifest_idx = Some(index);
+                    break;
+                }
+            }
+            let manifest_idx = manifest_idx.ok_or(ErrorKind::InputError(
+                "no modrinth.index.json found in mrpack".to_string(),
+            ))?;
+            let mut manifest = String::new();
+            archive
+                .by_index(manifest_idx)?
+                .read_to_string(&mut manifest)?;
+            let pack: PackFormat = serde_json::from_str(&manifest)?;
+            let mut hashes = pack
+                .files
+                .iter()
+                .filter_map(|file| {
+                    file.hashes.get(&PackFileHash::Sha1).cloned()
+                })
+                .collect::<Vec<_>>();
+            let project_ids = pack
+                .files
+                .iter()
+                .filter_map(|file| {
+                    file.downloads.iter().find_map(|url| {
+                        let parts = url.split('/').collect::<Vec<_>>();
+                        let data_idx =
+                            parts.iter().position(|part| *part == "data")?;
+                        parts.get(data_idx + 1).map(|part| part.to_string())
+                    })
+                })
+                .collect::<HashSet<_>>()
+                .into_iter()
+                .collect::<Vec<_>>();
+            let mut buffer = vec![0_u8; 256 * 1024];
+            for index in 0..archive.len() {
+                if cancel.is_cancelled() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::Interrupted,
+                        "modpack hashing cancelled",
+                    )
+                    .into());
+                }
+                let is_override = {
+                    let entry = archive.by_index_raw(index)?;
+                    entry.name().is_ok_and(|filename| {
+                        (filename.starts_with("overrides/")
+                            || filename.starts_with("client-overrides/")
+                            || filename.starts_with("server-overrides/"))
+                            && !filename.ends_with('/')
+                    })
+                };
+                if !is_override {
+                    continue;
+                }
+                let mut reader = archive.by_index(index)?;
+                let mut hasher = sha1_smol::Sha1::new();
+                loop {
+                    if cancel.is_cancelled() {
+                        return Err(std::io::Error::new(
+                            std::io::ErrorKind::Interrupted,
+                            "modpack hashing cancelled",
+                        )
+                        .into());
+                    }
+                    let read = reader.read(&mut buffer)?;
+                    if read == 0 {
+                        break;
+                    }
+                    hasher.update(&buffer[..read]);
+                }
+                hashes.push(hasher.hexdigest());
+            }
+            Ok((hashes, project_ids))
+        })
+        .await??;
 
     CachedEntry::cache_modpack_files(
         version_id,

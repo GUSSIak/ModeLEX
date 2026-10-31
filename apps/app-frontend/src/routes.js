@@ -1,13 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-
-import * as Pages from '@/pages'
-import * as CurseForge from '@/pages/curseforge'
-import * as Hosting from '@/pages/hosting/manage'
-import * as Instance from '@/pages/instance'
-import * as Project from '@/pages/project'
-
 /**
- * Configures application routing. Add page to pages/index and then add to route table here.
+ * Loads each page when its route is visited.
  */
 export default new createRouter({
 	history: createWebHistory(),
@@ -15,64 +8,75 @@ export default new createRouter({
 		{
 			path: '/',
 			name: 'Home',
-			component: Pages.Index,
+			component: () => import('@/pages/Index.vue'),
+			meta: {
+				manualScroll: true,
+			},
 		},
 		{
 			path: '/hosting/manage/',
 			name: 'Servers',
-			component: Pages.Servers,
+			component: () => import('@/platform/adapters/hosting/servers-page.vue'),
 		},
 		{
 			path: '/hosting/manage/:id',
 			name: 'ServerManage',
-			component: Hosting.Index,
+			component: () => import('@/platform/adapters/hosting/manage/layout.vue'),
 			children: [
 				{
 					path: '',
 					name: 'ServerManageOverview',
-					component: Hosting.Overview,
+					component: () => import('@/platform/adapters/hosting/manage/overview-page.vue'),
 				},
 				{
 					path: 'content',
 					name: 'ServerManageContent',
-					component: Hosting.Content,
+					component: () => import('@/platform/adapters/hosting/manage/content-page.vue'),
 				},
 				{
 					path: 'files',
 					name: 'ServerManageFiles',
-					component: Hosting.Files,
+					component: () => import('@/platform/adapters/hosting/manage/files-page.vue'),
 				},
 				{
 					path: 'backups',
 					name: 'ServerManageBackups',
-					component: Hosting.Backups,
+					component: () => import('@/platform/adapters/hosting/manage/backups-page.vue'),
 				},
 				{
 					path: 'access',
 					name: 'ServerManageAccess',
-					component: Hosting.Access,
+					component: () => import('@/platform/adapters/hosting/manage/access-page.vue'),
 				},
 			],
 		},
 		{
 			path: '/browse/:projectType',
 			name: 'Discover content',
-			component: Pages.Browse,
+			component: () => import('@/platform/adapters/browse/browse-page.vue'),
+			meta: {
+				saveScroll: true,
+			},
 		},
 		{
 			path: '/skins',
 			name: 'Skin selector',
-			component: Pages.Skins,
+			component: () => import('@/pages/Skins.vue'),
+		},
+		{
+			path: '/screenshots',
+			name: 'Screenshots',
+			component: () => import('@/pages/Screenshots.vue'),
 		},
 		{
 			path: '/music',
 			name: 'Music',
-			component: Pages.Music,
+			component: () => import('@/pages/Music.vue'),
 		},
 		{
 			path: '/user/:user/:projectType?',
 			name: 'User',
-			component: Pages.User,
+			component: () => import('@/pages/User.vue'),
 		},
 		{
 			path: '/:projectType(mod|plugin|datapack|resourcepack|shader|modpack)/:id/:rest(.*)*',
@@ -84,95 +88,106 @@ export default new createRouter({
 		{
 			path: '/project/:id',
 			name: 'Project',
-			component: Project.Index,
+			component: () => import('@/pages/project/Index.vue'),
 			props: true,
 			children: [
 				{
 					path: '',
 					name: 'Description',
-					component: Project.Description,
+					component: () => import('@/pages/project/Description.vue'),
 				},
 				{
 					path: 'versions',
 					name: 'Versions',
-					component: Project.Versions,
+					component: () => import('@/pages/project/Versions.vue'),
 				},
 				{
 					path: 'version/:version',
 					name: 'Version',
-					component: Project.Version,
+					component: () => import('@/pages/project/Version.vue'),
 					props: true,
 				},
 				{
 					path: 'gallery',
 					name: 'Gallery',
-					component: Project.Gallery,
+					component: () => import('@/pages/project/Gallery.vue'),
 				},
 			],
 		},
 		{
 			path: '/curseforge/:id',
 			name: 'CurseForgeProject',
-			component: CurseForge.Index,
+			component: () => import('@/pages/curseforge/Index.vue'),
 			props: true,
 			children: [
 				{
 					path: '',
 					name: 'CurseForgeDescription',
-					component: CurseForge.Description,
+					component: () => import('@/pages/curseforge/Description.vue'),
 				},
 				{
 					path: 'versions',
 					name: 'CurseForgeVersions',
-					component: CurseForge.Versions,
+					component: () => import('@/pages/curseforge/Versions.vue'),
 				},
 				{
 					path: 'version/:version',
 					name: 'CurseForgeVersion',
-					component: CurseForge.Version,
+					component: () => import('@/pages/curseforge/Version.vue'),
 					props: true,
 				},
 				{
 					path: 'gallery',
 					name: 'CurseForgeGallery',
-					component: CurseForge.Gallery,
+					component: () => import('@/pages/curseforge/Gallery.vue'),
 				},
 			],
 		},
 		{
 			path: '/instance/:id',
 			name: 'Instance',
-			component: Instance.Index,
+			component: () => import('@/pages/instance/layout.vue'),
 			children: [
 				{
 					path: 'worlds',
 					name: 'InstanceWorlds',
-					component: Instance.Worlds,
+					component: () => import('@/pages/instance/worlds/index.vue'),
 				},
 				{
 					path: 'share',
 					name: 'InstanceShare',
-					component: Instance.Share,
+					component: () => import('@/pages/instance/share/index.vue'),
 				},
 				{
 					path: '',
 					name: 'InstanceContent',
-					component: Instance.Content,
+					component: () => import('@/pages/instance/content/index.vue'),
+					meta: {
+						saveScroll: true,
+					},
 				},
 				{
 					path: 'projects/:type',
 					name: 'InstanceContentFilter',
-					component: Instance.Content,
+					component: () => import('@/pages/instance/content/index.vue'),
+					meta: {
+						saveScroll: true,
+					},
 				},
 				{
 					path: 'files',
 					name: 'InstanceFiles',
-					component: Instance.Files,
+					component: () => import('@/pages/instance/files/index.vue'),
+				},
+				{
+					path: 'screenshots',
+					name: 'InstanceScreenshots',
+					component: () => import('@/pages/instance/screenshots/index.vue'),
 				},
 				{
 					path: 'logs',
 					name: 'InstanceLogs',
-					component: Instance.Logs,
+					component: () => import('@/pages/instance/logs/index.vue'),
 					meta: {
 						renderMode: 'fixed',
 					},
@@ -182,12 +197,4 @@ export default new createRouter({
 	],
 	linkActiveClass: 'router-link-active',
 	linkExactActiveClass: 'router-link-exact-active',
-	scrollBehavior(to, from) {
-		if (to.path === from.path) return
-		document.querySelector('.app-viewport')?.scrollTo(0, 0)
-		return {
-			el: '.app-viewport',
-			top: 0,
-		}
-	},
 })

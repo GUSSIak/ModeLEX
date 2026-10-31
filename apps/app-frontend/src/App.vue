@@ -1,83 +1,80 @@
 <script setup>
+import { ModrinthApiError } from '@modrinth/api-client'
 import {
-	AuthFeature,
-	ModrinthApiError,
-	NodeAuthFeature,
-	nodeAuthState,
-	PanelVersionFeature,
-	TauriModrinthClient,
-	VerboseLoggingFeature,
-} from '@modrinth/api-client'
-import {
-	ChevronLeftIcon,
-	ChevronRightIcon,
+	ArrowBigUpDashIcon,
+	ArrowLeftRightIcon,
 	CompassIcon,
+	ImageIcon,
 	LogInIcon,
 	LogOutIcon,
-	NewspaperIcon,
 	PlayIcon,
 	PlusIcon,
 	RefreshCwIcon,
-	RightArrowIcon,
 	ServerStackIcon,
 	SettingsIcon,
 	ShirtIcon,
+	SpinnerIcon,
 	TagCategoryAudioIcon as AudioIcon,
+	ToggleRightIcon,
 	UserIcon,
+	UserPlusIcon,
+	XIcon,
 } from '@modrinth/assets'
 import {
+	AccountSwitchOverlay,
 	Admonition,
 	Avatar,
-	ButtonLink,
 	commonMessages,
+	commonSettingsMessages,
 	ContentInstallModal,
 	ContentUpdaterModal,
 	CreationFlowModal,
 	defineMessages,
 	I18nDebugPanel,
 	IconButton,
-	IntlFormatted,
 	LoadingBar,
-	NewsArticleCard,
 	NotificationPanel,
 	PopupNotificationPanel,
+	provideFileDownload,
+	provideLoadingState,
 	provideModalBehavior,
 	provideModrinthClient,
 	provideNotificationManager,
 	providePageContext,
 	providePopupNotificationManager,
 	TeleportOverflowMenu,
+	TooltipDirective,
 	useDebugLogger,
 	useFormatBytes,
 	useHostingIntercom,
+	UserRoleIcon,
 	useVIntl,
 } from '@modrinth/ui'
-import { renderString } from '@modrinth/utils'
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { renderString } from '@modrinth/utils/parse'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { getVersion } from '@tauri-apps/api/app'
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { type } from '@tauri-apps/plugin-os'
 import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
-import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
-import ModLEXAppLogo from '@/assets/modlex_app.svg?component'
-import AccountsCard from '@/components/ui/AccountsCard.vue'
-import AppActionBar from '@/components/ui/AppActionBar.vue'
-import Breadcrumbs from '@/components/ui/Breadcrumbs.vue'
+import { useRouteLoading } from '@/app/runtime/use-route-loading'
+import AppSidebar from '@/app/shell/sidebar/index.vue'
+import AppTitleBar from '@/app/shell/title-bar/index.vue'
+import { trackExternalFileDownload } from '@/components/ui/download-manager/external-file-downloads'
 import ErrorModal from '@/components/ui/ErrorModal.vue'
 import FloatingAccountWidget from '@/components/ui/FloatingAccountWidget.vue'
-import FriendsList from '@/components/ui/friends/FriendsList.vue'
 import HostingUpdateRequired from '@/components/ui/HostingUpdateRequired.vue'
 import AddServerToInstanceModal from '@/components/ui/install_flow/AddServerToInstanceModal.vue'
 import UnknownPackWarningModal from '@/components/ui/install_flow/UnknownPackWarningModal.vue'
-import IconEditorModal from '@/components/ui/instance_settings/icon-editor-modal/index.vue'
+import IconEditorModal from '@/components/ui/instance_settings/InstanceIconEditorModal.vue'
 import MinecraftAuthErrorModal from '@/components/ui/minecraft-auth-error-modal/MinecraftAuthErrorModal.vue'
 import MinecraftRequiredModal from '@/components/ui/minecraft-required-modal/MinecraftRequiredModal.vue'
-import AppSettingsModal from '@/components/ui/modal/AppSettingsModal.vue'
 import BetaChannelModal from '@/components/ui/modal/BetaChannelModal.vue'
 import InstallToPlayModal from '@/components/ui/modal/InstallToPlayModal.vue'
 import ModpackAlreadyInstalledModal from '@/components/ui/modal/ModpackAlreadyInstalledModal.vue'
@@ -85,15 +82,10 @@ import ModrinthAccountRequiredModal from '@/components/ui/modal/ModrinthAccountR
 import UpdateToPlayModal from '@/components/ui/modal/UpdateToPlayModal.vue'
 import ModlexAiAgent from '@/components/ui/ModlexAiAgent.vue'
 import NavButton from '@/components/ui/NavButton.vue'
-import NewIconEditorNotification from '@/components/ui/new-icon-editor-notification/index.vue'
-import { shouldShowNewIconEditorNotification } from '@/components/ui/new-icon-editor-notification/show-notification'
-import OnboardingChecklist from '@/components/ui/onboarding-checklist/index.vue'
-import PrideFundraiserBanner from '@/components/ui/PrideFundraiserBanner.vue'
 import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
 import SharedInstanceInviteHandler from '@/components/ui/shared-instances/shared-instance-invite-handler/index.vue'
 import SplashScreen from '@/components/ui/SplashScreen.vue'
 import SurveyPopup from '@/components/ui/SurveyPopup.vue'
-import WindowControls from '@/components/ui/WindowControls.vue'
 import { useCheckDisableMouseover } from '@/composables/macCssFix.js'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useVideoPauseWatchdog } from '@/composables/use-video-pause-watchdog'
@@ -110,19 +102,37 @@ import HtmlWallpaper from '@/components/ui/HtmlWallpaper.vue'
 import { deriveThemeFromAccent, extractWallpaperAccent } from '@/helpers/wallpaper-palette'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { useError } from '@/composables/use-error.js'
-import { useTheme } from '@/composables/use-theme.ts'
+import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-refresh'
+import { useQuickInstanceLimit } from '@/composables/use-quick-instance-limit.ts'
+import { isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { config } from '@/config'
+import { provideMinecraftAccounts } from '@/features/minecraft-accounts/context'
+import AppSettingsModal from '@/features/settings/app-settings-modal/index.vue'
+import { provideSettingsActions } from '@/features/settings/settings-actions'
+import NewUpdateModal from '@/features/updates/new-update-modal/index.vue'
+import { getAccountAppearance, rememberAccountAppearance } from '@/helpers/account-appearance.ts'
 import { debugAnalytics, initAnalytics, trackEvent } from '@/helpers/analytics'
 import { check_reachable } from '@/helpers/auth.js'
-import { get_user, get_version } from '@/helpers/cache.js'
+import { get_user, get_user_many, get_version } from '@/helpers/cache.js'
 import { useFeatureFlag } from '@/helpers/feature-flags'
+import { gameSettingsQueryOptions } from '@/helpers/game-options'
 import { install_create_modpack_instance, install_get_modpack_preview } from '@/helpers/install'
 import {
 	apply_customization_icon,
 	can_current_user_use_shared_instances,
 	get as getInstance,
 	run,
+	set_global_synced_option,
 } from '@/helpers/instance'
+import { maxMemoryQueryOptions } from '@/helpers/jre.js'
+import {
+	get as getCreds,
+	getAll as getAllCreds,
+	login,
+	logout,
+	removeUser,
+	setActive,
+} from '@/helpers/mr_auth.ts'
 import {
 	refreshFeatureFlags,
 	startFeatureFlagPolling,
@@ -142,7 +152,6 @@ import {
 	globalBackgroundTrimStart as modlexGlobalBackgroundTrimStart,
 	refreshGlobalBackground,
 } from '@/helpers/global-background'
-import { fetchModlexNews } from '@/helpers/modlex-github-news'
 import { startPing, stopPing } from '@/helpers/modlex-ping'
 // ===== ModLEX IMPORTS =====
 import {
@@ -165,11 +174,25 @@ import {
 	modlexHideServers,
 	modlexNewsSource,
 } from '@/helpers/modlex-settings'
-import { get as getCreds, login, logout } from '@/helpers/mr_auth.ts'
 import { mergeUrlQuery, parseModrinthLink } from '@/helpers/project-links.ts'
-import { get as getSettings, set as setSettings } from '@/helpers/settings.ts'
+import {
+	appSettingsKeys,
+	appSettingsQueryOptions,
+	get as getSettings,
+	set as setSettings,
+} from '@/helpers/settings.ts'
+import { debugStartup, traceStartupStep } from '@/helpers/startup-debug'
 import { get_opening_command, initialize_state } from '@/helpers/state'
+import {
+	gameOptionsSyncSourcesQueryOptions,
+	globalSyncedOptionsQueryOptions,
+	initializedSyncedOptionsQueryOptions,
+	syncedOptionsKeys,
+	syncedServersQueryOptions,
+} from '@/helpers/synced-options'
+import { syncedPackQueryOptions } from '@/helpers/synced-packs'
 import { hasActivePride26Midas, hasMidasBadge } from '@/helpers/user-campaigns.ts'
+import { get_user_preferences } from '@/helpers/user-preferences.ts'
 import { parse_modrinth_user_link } from '@/helpers/users'
 import {
 	areUpdatesEnabled,
@@ -182,8 +205,14 @@ import {
 	setRestartAfterPendingUpdate,
 } from '@/helpers/utils.js'
 import { start_join_server, start_join_singleplayer_world } from '@/helpers/worlds.ts'
-import i18n from '@/i18n.config'
-import { instanceKeys } from '@/pages/instance/query-options'
+import i18n, { setLocale } from '@/i18n.config'
+import {
+	instanceKeys,
+	instanceListQueryOptions,
+	screenshotKeys,
+} from '@/pages/instance/query-options'
+import { createFileDownload } from '@/platform/adapters/file-download'
+import { createAppClient } from '@/platform/modrinth-client'
 import {
 	appUpdateState,
 	downloadAvailableAppUpdate,
@@ -194,7 +223,6 @@ import {
 	openAppUpdateChangelog,
 	setAppUpdateActions,
 } from '@/providers/app-update.ts'
-import { createBreadcrumbManager, provideBreadcrumbManager } from '@/providers/breadcrumbs'
 import { createCfContentInstall, provideCfContentInstall } from '@/providers/cf-content-install'
 import { createContentInstall, provideContentInstall } from '@/providers/content-install'
 import {
@@ -205,8 +233,8 @@ import { createServerInstall, provideServerInstall } from '@/providers/server-in
 import { setupProviders } from '@/providers/setup'
 import { setupAppEventsProvider } from '@/providers/setup/app-events'
 import { setupAuthProvider } from '@/providers/setup/auth'
-import { setupLoadingStateProvider } from '@/providers/setup/loading-state'
 import { setupAppUserPreferencesProvider } from '@/providers/setup/user-preferences.ts'
+import { createBreadcrumbManager, provideBreadcrumbManager } from '@/shared/breadcrumbs'
 import { appMessages } from '@/utils/app-messages'
 
 // ===== END ModLEX IMPORTS =====
@@ -214,31 +242,23 @@ import { generateSkinPreviews } from './helpers/rendering/batch-skin-renderer'
 import { get_available_capes, get_available_skins } from './helpers/skins'
 import { AppNotificationManager } from './providers/app-notifications'
 import { AppPopupNotificationManager } from './providers/app-popup-notifications'
-import { appSettingsModalOpenProfileKey } from './providers/app-settings-modal'
 
+debugStartup('App setup entered')
 const appSettings = useAppSettings()
 const appTheme = useTheme()
+const quickInstances = useQuickInstanceLimit()
 const router = useRouter()
 const route = useRoute()
 const { channel: appEventChannel, events: appEvents } = setupAppEventsProvider()
+useInstanceMetadataRefresh(appEvents)
 const breadcrumbManager = createBreadcrumbManager()
 provideBreadcrumbManager(breadcrumbManager)
-const canNavigateBack = ref(false)
-const canNavigateForward = ref(false)
-
-function updateHistoryNavigationState() {
-	const historyState = window.history.state
-	canNavigateBack.value = historyState?.back != null
-	canNavigateForward.value = historyState?.forward != null
-}
-
-updateHistoryNavigationState()
 
 const APP_LEFT_NAV_WIDTH = '4rem'
 const APP_SIDEBAR_WIDTH = 300
 const INTERCOM_BUBBLE_DEFAULT_PADDING = 20
-const PRIDE_FUNDRAISER_END_DATE = new Date('2026-07-01T00:00:00Z').getTime()
 const credentials = ref()
+const storedModrinthAccounts = ref([])
 let credentialsRefreshId = 0
 const sidebarToggled = ref(true)
 watch(
@@ -444,10 +464,8 @@ watch(modlexGlobalBackgroundGifFrozen, (frozen) => {
 //   панель "подглядывает" узкой полоской и выезжает целиком при наведении;
 // — на всех остальных роутах — панель просто полностью уезжает за край без
 //   намёка и без реакции на наведение, вместо неё — плавающая плашка аккаунта.
-const sidebarAutoHideHovered = ref(false)
 const sidebarPeekMode = computed(() => modlexHideRightSidebar.value && forceSidebar.value)
 const sidebarFullyHideMode = computed(() => modlexHideRightSidebar.value && !forceSidebar.value)
-const sidebarRevealed = computed(() => !sidebarPeekMode.value || sidebarAutoHideHovered.value)
 // Реально резервирует ли панель место в раскладке (грид-колонка --right-bar-width) —
 // то же условие, что у класса .sidebar-enabled ниже. При modlexHideRightSidebar
 // панель либо полностью уезжает за край, либо "подглядывает" position:fixed
@@ -460,9 +478,6 @@ const hostingUpdateRequired = computed(
 		hostingRouteActive.value &&
 		!!appUpdateState.availableUpdate.value &&
 		appUpdateState.updatesEnabled.value,
-)
-const prideFundraiserEnabled = computed(
-	() => appSettings.getFeatureFlag('pride_fundraiser') && Date.now() < PRIDE_FUNDRAISER_END_DATE,
 )
 const hostingIntercomIdentityKey = computed(() => {
 	const rawServerId = route.params.id
@@ -503,29 +518,9 @@ const popupNotificationManager = new AppPopupNotificationManager()
 providePopupNotificationManager(popupNotificationManager)
 const { addPopupNotification } = popupNotificationManager
 
-const appVersion = getVersion()
-const tauriApiClient = new TauriModrinthClient({
-	userAgent: async () => `modrinth/theseus/${await appVersion} (support@modrinth.com)`,
-	labrinthBaseUrl: config.labrinthBaseUrl,
-	archonBaseUrl: config.archonBaseUrl,
-	sharedInstancesBaseUrl: config.sharedInstancesBaseUrl,
-	features: [
-		new NodeAuthFeature({
-			getAuth: () => nodeAuthState.getAuth?.() ?? null,
-			refreshAuth: async () => {
-				if (nodeAuthState.refreshAuth) {
-					await nodeAuthState.refreshAuth()
-				}
-			},
-		}),
-		new AuthFeature({
-			token: async () => (await getCreds())?.session,
-		}),
-		new PanelVersionFeature(),
-		new VerboseLoggingFeature(),
-	],
-})
+const tauriApiClient = createAppClient()
 provideModrinthClient(tauriApiClient)
+provideFileDownload(createFileDownload(tauriApiClient, trackExternalFileDownload))
 const { data: authenticatedModrinthUser } = useQuery({
 	queryKey: computed(() => ['authenticated-user', 'campaigns', credentials.value?.user?.id]),
 	queryFn: () => tauriApiClient.labrinth.users_v3.getAuthenticated(),
@@ -587,6 +582,7 @@ const {
 	handleModpackDuplicateCreateAnyway,
 	handleModpackDuplicateGoToInstance,
 	onboardingChecklist,
+	tags,
 } = setupProviders(
 	tauriApiClient,
 	notificationManager,
@@ -595,8 +591,6 @@ const {
 	(iconPath) =>
 		creationGeneratedIcon.value?.path === iconPath ? creationGeneratedIcon.value.config : null,
 )
-const { hasLoggedIntoModrinth, showChecklist } = onboardingChecklist
-const showFriendsList = computed(() => !showChecklist.value || hasLoggedIntoModrinth.value)
 
 async function randomizeCreationIcon() {
 	const generated = await creationIconEditorModal.value?.randomizeAndSave()
@@ -634,69 +628,6 @@ function onCreationIconSaved(iconPath, config) {
 	context.instanceIconPath.value = iconPath
 }
 
-// ===== MODLEX NEWS SYSTEM =====
-const news = ref([])
-const newsLoading = ref(false)
-
-async function loadNews() {
-	const source = modlexNewsSource.value
-
-	// Если выключено — сразу очищаем и выходим
-	if (source === 'off') {
-		news.value = []
-		newsLoading.value = false
-		return
-	}
-
-	news.value = []
-	newsLoading.value = true
-
-	try {
-		if (source === 'github') {
-			const items = await fetchModlexNews()
-			news.value = items.map((item) => ({
-				path: item.url || '#',
-				thumbnail: item.image || '',
-				title: item.title || 'Без названия',
-				summary: item.summary || '',
-				date: item.date || '',
-			}))
-		} else {
-			const response = await fetch('https://modrinth.com/news/feed/articles.json')
-			const res = await response.json()
-			if (res && res.articles) {
-				news.value = res.articles
-					.map((article) => ({
-						...article,
-						path: article.link,
-					}))
-					.slice(0, 4)
-			}
-		}
-	} catch (error) {
-		console.error('Failed to fetch news:', error)
-		try {
-			const cached = localStorage.getItem('modlex_news_fallback')
-			if (cached) {
-				// Кэш мог лечь до сортировки; <script setup> тут без lang="ts"
-				const parsed = JSON.parse(cached)
-				if (Array.isArray(parsed)) {
-					const timeOf = (item) => new Date(item?.date ?? 0).getTime() || 0
-					news.value = [...parsed].sort((a, b) => timeOf(b) - timeOf(a))
-				} else {
-					news.value = parsed
-				}
-			}
-		} catch {
-			// ignore corrupted cache
-		}
-	} finally {
-		await new Promise((resolve) => setTimeout(resolve, 300))
-		newsLoading.value = false
-	}
-}
-// ===== END MODLEX NEWS SYSTEM =====
-
 const displayedServerInviteNotifications = new Set()
 const serverInvitePopupNotificationIds = new Set()
 let liveNotificationGeneration = 0
@@ -710,16 +641,41 @@ window.addEventListener('online', () => {
 	offline.value = false
 })
 
-const nativeDecorations = ref(false)
-
 const os = ref('')
 const isDevEnvironment = ref(false)
 
 const stateInitialized = ref(false)
+const globalSyncedOptionsQuery = useQuery({
+	...globalSyncedOptionsQueryOptions(),
+	enabled: computed(() => stateInitialized.value),
+})
+useQueries({
+	queries: computed(() =>
+		[
+			appSettingsQueryOptions(),
+			instanceListQueryOptions(),
+			maxMemoryQueryOptions(),
+			gameSettingsQueryOptions(),
+			initializedSyncedOptionsQueryOptions(),
+			gameOptionsSyncSourcesQueryOptions(),
+			syncedServersQueryOptions(),
+			syncedPackQueryOptions('resourcepack'),
+			syncedPackQueryOptions('datapack'),
+		].map((options) => ({
+			...options,
+			enabled: stateInitialized.value && options.enabled !== false,
+		})),
+	),
+})
 
 const criticalErrorMessage = ref()
 
 const isMaximized = ref(false)
+const isFullscreen = ref(false)
+
+watch([os, isFullscreen], ([osName, fullscreen]) => {
+	document.documentElement.classList.toggle('mac-traffic-lights', osName === 'MacOS' && !fullscreen)
+})
 
 const authUnreachableDebug = useDebugLogger('AuthReachableChecker')
 const authServerQuery = useQuery({
@@ -742,6 +698,25 @@ const authUnreachable = computed(() => {
 		return true
 	}
 	return false
+})
+
+let unlistenEditMenu
+
+function handleEditMenuAction(action) {
+	const event = new CustomEvent(`edit-menu:${action}`, { cancelable: true })
+	if (document.dispatchEvent(event)) document.execCommand(action)
+}
+
+onMounted(async () => {
+	try {
+		const listeners = await Promise.all([
+			listen('edit-menu://undo', () => handleEditMenuAction('undo')),
+			listen('edit-menu://redo', () => handleEditMenuAction('redo')),
+		])
+		unlistenEditMenu = () => listeners.forEach((unlisten) => unlisten())
+	} catch (error) {
+		handleError(error)
+	}
 })
 
 // ===== MODLEX: скрытие кнопки серверов =====
@@ -896,20 +871,19 @@ onMounted(async () => {
 
 	document.querySelector('body').addEventListener('click', handleClick)
 	document.querySelector('body').addEventListener('auxclick', handleAuxClick)
+	document.querySelector('body').addEventListener('contextmenu', handleContextMenu)
 
 	checkUpdates()
 
 	// ===== MODLEX: загружаем настройки и новости =====
 	hideServersTab.value = modlexHideServers.value
 	hideMusicTab.value = modlexHideMusicTab.value
-	await loadNews()
 	startPing()
 
 	// Слушаем изменения настроек
 	window.addEventListener('modlex-settings-changed', () => {
 		hideServersTab.value = modlexHideServers.value
 		hideMusicTab.value = modlexHideMusicTab.value
-		loadNews()
 	})
 	// ===== END MODLEX =====
 })
@@ -918,6 +892,8 @@ onUnmounted(async () => {
 	document.querySelector('body').removeEventListener('click', handleClick)
 	document.querySelector('body').removeEventListener('auxclick', handleAuxClick)
 	window.removeEventListener('keydown', handleDevModeSecretKeydown)
+	document.querySelector('body').removeEventListener('contextmenu', handleContextMenu)
+	unlistenEditMenu?.()
 	clearDelayedUpdatePopup()
 	stopFeatureFlagPolling()
 	stopPing()
@@ -930,10 +906,6 @@ const formatBytes = useFormatBytes()
 
 const messages = defineMessages({
 	warning: { id: 'app.notification.warning', defaultMessage: 'Warning' },
-	moreOptions: { id: 'app.navigation.more-options', defaultMessage: 'More options' },
-	goBack: { id: 'app.navigation.go-back', defaultMessage: 'Go back' },
-	goForward: { id: 'app.navigation.go-forward', defaultMessage: 'Go forward' },
-	nextImage: { id: 'app.navigation.next-image', defaultMessage: 'Next image' },
 	updateDownloadMissingVersion: {
 		id: 'app.update.download-error.missing-version',
 		defaultMessage: 'Failed to download update: no version available',
@@ -963,6 +935,10 @@ const messages = defineMessages({
 		id: 'app.nav.modrinth-hosting',
 		defaultMessage: 'Modrinth Hosting',
 	},
+	screenshots: {
+		id: 'app.nav.screenshots',
+		defaultMessage: 'Screenshots',
+	},
 	createNewInstance: {
 		id: 'app.nav.create-new-instance',
 		defaultMessage: 'Create new instance',
@@ -971,13 +947,33 @@ const messages = defineMessages({
 		id: 'app.nav.modrinth-account',
 		defaultMessage: 'Modrinth account',
 	},
-	signedInAs: {
-		id: 'app.nav.signed-in-as',
-		defaultMessage: 'Signed in as <user>{username}</user>',
+	viewProfile: {
+		id: 'app.nav.view-profile',
+		defaultMessage: 'View profile',
+	},
+	addFriend: {
+		id: 'friends.action.add-friend',
+		defaultMessage: 'Add a friend',
 	},
 	signInToModrinthAccount: {
 		id: 'app.nav.sign-in-to-modrinth-account',
-		defaultMessage: 'Sign in to a Modrinth account',
+		defaultMessage: 'Sign into Modrinth',
+	},
+	loadingProfile: {
+		id: 'app.nav.loading-profile',
+		defaultMessage: 'Loading profile...',
+	},
+	switchAccount: {
+		id: 'app.nav.switch-account',
+		defaultMessage: 'Switch account',
+	},
+	addAccount: {
+		id: 'app.nav.add-account',
+		defaultMessage: 'Add account',
+	},
+	removeAccount: {
+		id: 'app.nav.remove-account',
+		defaultMessage: 'Remove account',
 	},
 	restarting: {
 		id: 'app.restarting',
@@ -987,30 +983,11 @@ const messages = defineMessages({
 		id: 'app.nav.upgrade-to-modrinth-plus',
 		defaultMessage: 'Upgrade to Modrinth+',
 	},
-	news: {
-		id: 'app.news.title',
-		defaultMessage: 'News',
-	},
-	viewAllNews: {
-		id: 'app.news.view-all',
-		defaultMessage: 'View all news',
-	},
-	playingAs: {
-		id: 'app.sidebar.playing-as',
-		defaultMessage: 'Playing as',
-	},
 })
 
 async function setupApp() {
-	await onboardingChecklist.initialize()
-
-	if (shouldShowNewIconEditorNotification(showChecklist.value)) {
-		addPopupNotification({
-			contentType: 'custom',
-			component: NewIconEditorNotification,
-			autoCloseMs: null,
-		})
-	}
+	tags.initialize()
+	await traceStartupStep('Initialize onboarding checklist', () => onboardingChecklist.initialize())
 
 	const {
 		native_decorations,
@@ -1022,38 +999,90 @@ async function setupApp() {
 		toggle_sidebar,
 		sync_theme_across_devices,
 		sync_behavior_across_devices,
+		sync_features_across_devices,
+		show_files_tab_in_instances,
+		show_worlds_tab_in_instances,
+		show_screenshots_tab_in_instances,
+		show_skin_selector_in_sidebar,
+		refocus_on_game_close,
+		compact_instance_cards,
+		show_play_time,
+		warn_on_unknown_modpacks,
+		skip_non_essential_warnings,
+		show_jump_in,
+		always_show_copy_details,
+		hide_installed_modpacks,
+		advanced_filters_collapsed,
+		dismissed_photosensitivity_filter_warning,
+		friends_active_collapsed,
+		friends_online_collapsed,
+		friends_offline_collapsed,
+		friends_pending_collapsed,
 		developer_mode,
 		feature_flags,
 		pending_update_toast_for_version,
-	} = await getSettings()
+	} = await traceStartupStep('Read startup settings', getSettings)
 
 	// Initialize locale from saved settings
 	if (locale) {
-		i18n.global.locale.value = locale
+		await traceStartupStep('Apply startup locale', () => setLocale(locale))
 	}
 
-	os.value = await getOS()
-	const dev = await isDev()
+	Object.assign(appSettings.featureFlags, feature_flags)
+	isMaximized.value = await traceStartupStep('Read window maximized state', () =>
+		getCurrentWindow().isMaximized(),
+	)
+	isFullscreen.value = await traceStartupStep('Read window fullscreen state', () =>
+		getCurrentWindow().isFullscreen(),
+	)
+	os.value = await traceStartupStep('Read operating system', getOS)
+	const dev = await traceStartupStep('Read development mode', isDev)
 	isDevEnvironment.value = dev
-	const version = await getVersion()
-	nativeDecorations.value = native_decorations
-	if (os.value !== 'MacOS') await getCurrentWindow().setDecorations(native_decorations)
+	const version = await traceStartupStep('Read app version', getVersion)
+	appSettings.nativeDecorations = native_decorations
+	if (os.value !== 'MacOS') {
+		await traceStartupStep('Apply window decorations', () =>
+			getCurrentWindow().setDecorations(native_decorations),
+		)
+	}
 
 	appTheme.preferred = theme
 	appTheme.advancedRendering = advanced_rendering
 	appTheme.syncAcrossDevices = sync_theme_across_devices
 	appSettings.syncBehaviorAcrossDevices = sync_behavior_across_devices
+	appSettings.syncFeaturesAcrossDevices = sync_features_across_devices
 	appSettings.hideNametagSkinsPage = hide_nametag_skins_page
 	appSettings.toggleSidebar = toggle_sidebar
+	appSettings.showFilesTabInInstances = show_files_tab_in_instances
+	appSettings.showWorldsTabInInstances = show_worlds_tab_in_instances
+	appSettings.showScreenshotsTabInInstances = show_screenshots_tab_in_instances
+	appSettings.showSkinSelectorInSidebar = show_skin_selector_in_sidebar
+	appSettings.refocusOnGameClose = refocus_on_game_close
+	appSettings.compactInstanceCards = compact_instance_cards
+	appSettings.showPlayTime = show_play_time
+	appSettings.warnOnUnknownModpacks = warn_on_unknown_modpacks
+	appSettings.skipNonEssentialWarnings = skip_non_essential_warnings
+	appSettings.showJumpIn = show_jump_in
+	appSettings.alwaysShowCopyDetails = always_show_copy_details
+	appSettings.hideInstalledModpacks = hide_installed_modpacks
+	appSettings.advancedFiltersCollapsed = advanced_filters_collapsed
+	appSettings.dismissedPhotosensitivityFilterWarning = dismissed_photosensitivity_filter_warning
+	appSettings.friendsActiveCollapsed = friends_active_collapsed
+	appSettings.friendsOnlineCollapsed = friends_online_collapsed
+	appSettings.friendsOfflineCollapsed = friends_offline_collapsed
+	appSettings.friendsPendingCollapsed = friends_pending_collapsed
 	appSettings.devMode = developer_mode
-	Object.assign(appSettings.featureFlags, feature_flags)
 	stateInitialized.value = true
+	debugStartup('App state initialized')
+	await traceStartupStep('Render initialized app', nextTick)
+	await newUpdateModal.value?.notifyForVersion(version, pending_update_toast_for_version)
 
-	isMaximized.value = await getCurrentWindow().isMaximized()
-
-	await getCurrentWindow().onResized(async () => {
-		isMaximized.value = await getCurrentWindow().isMaximized()
-	})
+	await traceStartupStep('Register window resize listener', () =>
+		getCurrentWindow().onResized(async () => {
+			isMaximized.value = await getCurrentWindow().isMaximized()
+			isFullscreen.value = await getCurrentWindow().isFullscreen()
+		}),
+	)
 
 	if (telemetry) {
 		initAnalytics()
@@ -1061,9 +1090,7 @@ async function setupApp() {
 		trackEvent('Launched', { version, dev })
 	}
 
-	if (!dev) document.addEventListener('contextmenu', (event) => event.preventDefault())
-
-	const osType = await type()
+	const osType = await traceStartupStep('Read operating system type', async () => type())
 	if (osType === 'macos') {
 		document.getElementsByTagName('html')[0].classList.add('mac')
 	} else {
@@ -1083,10 +1110,8 @@ async function setupApp() {
 			)
 		})
 
-	// Оригинальный fetch новостей УДАЛЁН — теперь используется loadNews()
-
-	get_opening_command().then(handleCommand)
-	fetchCredentials()
+	traceStartupStep('Read opening command', get_opening_command).then(handleCommand)
+	traceStartupStep('Refresh startup credentials', fetchCredentials)
 	refreshGlobalBackground().catch((error) => {
 		console.warn('Failed to load global background settings.', error)
 	})
@@ -1100,16 +1125,23 @@ async function setupApp() {
 	}
 
 	if (pending_update_toast_for_version !== null) {
-		const settings = await getSettings()
+		const settings = await traceStartupStep(
+			'Read settings to clear update notification',
+			getSettings,
+		)
 		settings.pending_update_toast_for_version = null
-		await setSettings(settings)
+		await traceStartupStep('Clear update notification', () => setSettings(settings))
 	}
 }
 
 const stateFailed = ref(false)
-initialize_state(appEventChannel)
+const { loading, canNavigateBack, canNavigateForward, onSuspensePending, onSuspenseResolve } =
+	useRouteLoading({ stateInitialized, stateFailed })
+provideLoadingState(loading)
+
+traceStartupStep('Initialize backend state', () => initialize_state(appEventChannel))
 	.then(() => {
-		setupApp().catch((err) => {
+		traceStartupStep('Initialize frontend state', setupApp).catch((err) => {
 			stateFailed.value = true
 			console.error(err)
 			error.showError(err, null, false, 'state_init')
@@ -1124,64 +1156,6 @@ initialize_state(appEventChannel)
 const handleClose = async () => {
 	await saveWindowState(StateFlags.ALL)
 	await getCurrentWindow().close()
-}
-
-const loading = setupLoadingStateProvider()
-loading.setEnabled(false)
-let initialLoadToken = loading.begin()
-let routerToken = null
-let suspenseToken = null
-
-let suspensePending = false
-
-const sidebarOverlayScrollbarsOptions = Object.freeze({
-	overflow: {
-		x: 'hidden',
-		y: 'scroll',
-	},
-})
-
-router.beforeEach(() => {
-	suspensePending = false
-	if (routerToken) loading.end(routerToken)
-	routerToken = loading.begin()
-})
-router.afterEach((to, from, failure) => {
-	updateHistoryNavigationState()
-	trackEvent('PageView', {
-		path: to.path,
-		fromPath: from.path,
-		failed: failure,
-	})
-	setTimeout(() => {
-		if (!suspensePending && stateInitialized.value) {
-			if (initialLoadToken) {
-				loading.end(initialLoadToken)
-				initialLoadToken = null
-			}
-			if (routerToken) {
-				loading.end(routerToken)
-				routerToken = null
-			}
-		}
-	}, 100)
-})
-
-function onSuspensePending() {
-	suspensePending = true
-	if (suspenseToken) loading.end(suspenseToken)
-	suspenseToken = loading.begin()
-}
-
-function onSuspenseResolve() {
-	if (suspenseToken) {
-		loading.end(suspenseToken)
-		suspenseToken = null
-	}
-	if (routerToken) {
-		loading.end(routerToken)
-		routerToken = null
-	}
 }
 
 const queryClient = useQueryClient()
@@ -1204,15 +1178,6 @@ watch(shouldShowBetaGate, (show) => {
 
 watch(stateInitialized, (ready) => {
 	if (ready) {
-		if (initialLoadToken) {
-			loading.end(initialLoadToken)
-			initialLoadToken = null
-		}
-		if (routerToken) {
-			loading.end(routerToken)
-			routerToken = null
-		}
-
 		queryClient.prefetchQuery({
 			queryKey: ['servers'],
 			queryFn: async () => {
@@ -1361,7 +1326,15 @@ const updateToPlayModal = ref()
 
 const modrinthLoginModal = ref()
 const appSettingsModal = ref()
-provide(appSettingsModalOpenProfileKey, () => appSettingsModal.value?.showProfile())
+const newUpdateModal = ref()
+
+const settingsActions = provideSettingsActions({
+	openSettings: () => appSettingsModal.value?.show(),
+	openProfile: () => appSettingsModal.value?.showProfile(),
+	openFeatureFlags: () => appSettingsModal.value?.showFeatureFlags(),
+	openSyncedOptions: () => appSettingsModal.value?.showSyncedOptions(),
+	openInstanceDefaults: (tab) => appSettingsModal.value?.showInstanceDefaults(tab),
+})
 
 watch(incompatibilityWarningModal, (modal) => {
 	if (modal) {
@@ -1389,6 +1362,13 @@ watch(
 			.then(async () => {
 				const settings = await getSettings()
 				const selectedTheme = preferences.appearance.auto ? 'system' : preferences.appearance.theme
+				const userId = credentials.value?.user_id ?? credentials.value?.user?.id
+				if (userId) {
+					rememberAccountAppearance(userId, preferences.appearance)
+				}
+				if (appTheme.syncAcrossDevices && isDarkTheme(preferences.appearance.theme)) {
+					appTheme.preferredDark = preferences.appearance.theme
+				}
 				const locale = preferences.localization.locale
 				const behavior = preferences.behavior
 				let settingsChanged = false
@@ -1397,7 +1377,7 @@ watch(
 					appTheme.preferred = selectedTheme
 				}
 				if (i18n.global.locale.value !== locale) {
-					i18n.global.locale.value = locale
+					await setLocale(locale)
 				}
 
 				if (appTheme.syncAcrossDevices && settings.theme !== selectedTheme) {
@@ -1410,17 +1390,24 @@ watch(
 				}
 
 				if (behavior && appSettings.syncBehaviorAcrossDevices) {
-					const behaviorFeatureFlags = {
-						worlds_in_home: behavior.show_jump_in,
-						compact_instance_cards: behavior.compact_instance_cards,
-						show_instance_play_time: behavior.show_play_time,
-						skip_unknown_pack_warning: !behavior.warn_on_unknown_modpacks,
-						skip_non_essential_warnings: behavior.skip_non_essential_warnings,
+					const behaviorSettings = {
+						refocus_on_game_close: 'refocusOnGameClose',
+						compact_instance_cards: 'compactInstanceCards',
+						show_play_time: 'showPlayTime',
+						warn_on_unknown_modpacks: 'warnOnUnknownModpacks',
+						skip_non_essential_warnings: 'skipNonEssentialWarnings',
+					}
+					for (const [key, stateKey] of Object.entries(behaviorSettings)) {
+						const value = behavior[key] ?? settings[key]
+						appSettings[stateKey] = value
+						if (settings[key] !== value) {
+							settings[key] = value
+							settingsChanged = true
+						}
 					}
 
 					appSettings.toggleSidebar = behavior.hide_right_sidebar
 					appSettings.hideNametagSkinsPage = behavior.hide_nametag
-					Object.assign(appSettings.featureFlags, behaviorFeatureFlags)
 
 					if (settings.hide_on_process_start !== behavior.minimize_app) {
 						settings.hide_on_process_start = behavior.minimize_app
@@ -1434,16 +1421,47 @@ watch(
 						settings.hide_nametag_skins_page = behavior.hide_nametag
 						settingsChanged = true
 					}
-					for (const [flag, value] of Object.entries(behaviorFeatureFlags)) {
-						if (settings.feature_flags[flag] !== value) {
-							settings.feature_flags[flag] = value
+				}
+
+				if (behavior && appSettings.syncFeaturesAcrossDevices) {
+					const featureSettings = {
+						show_jump_in: 'showJumpIn',
+						show_files_tab_in_instances: 'showFilesTabInInstances',
+						show_worlds_tab_in_instances: 'showWorldsTabInInstances',
+						show_screenshots_tab_in_instances: 'showScreenshotsTabInInstances',
+						show_skin_selector_in_sidebar: 'showSkinSelectorInSidebar',
+					}
+					for (const [key, stateKey] of Object.entries(featureSettings)) {
+						const value = behavior[key] ?? settings[key]
+						appSettings[stateKey] = value
+						if (settings[key] !== value) {
+							settings[key] = value
 							settingsChanged = true
+						}
+					}
+					if (typeof behavior.quick_instance_count === 'number') {
+						quickInstances.setLimit(behavior.quick_instance_count)
+					}
+
+					const showAllScreenshots = behavior.show_all_screenshots
+					if (typeof showAllScreenshots === 'boolean') {
+						const globalSyncedOptions =
+							globalSyncedOptionsQuery.data.value ??
+							(await queryClient.fetchQuery(globalSyncedOptionsQueryOptions()))
+						if (globalSyncedOptions.screenshots !== showAllScreenshots) {
+							const updatedGlobalSyncedOptions = await set_global_synced_option(
+								'screenshots',
+								showAllScreenshots,
+							)
+							queryClient.setQueryData(syncedOptionsKeys.global, updatedGlobalSyncedOptions)
+							await queryClient.invalidateQueries({ queryKey: screenshotKeys.all })
 						}
 					}
 				}
 
 				if (settingsChanged) {
 					await setSettings(settings)
+					queryClient.setQueryData(appSettingsKeys.all, settings)
 				}
 			})
 			.catch(handleError)
@@ -1469,66 +1487,225 @@ async function fetchCredentials() {
 	const refreshId = ++credentialsRefreshId
 	credentials.value = undefined
 
-	const creds = await getCreds().catch(handleError)
+	const creds = await traceStartupStep('Read stored credentials', getCreds).catch(handleError)
 	if (refreshId !== credentialsRefreshId) return
 	if (!creds && hadSession) clearLiveNotifications()
 
 	if (creds && creds.user_id) {
-		if (creds.session && !(await validateSession(creds.session))) {
+		if (
+			creds.session &&
+			!(await traceStartupStep('Validate stored session', () => validateSession(creds.session)))
+		) {
 			if (refreshId !== credentialsRefreshId) return
 
 			clearLiveNotifications()
-			await logout().catch(handleError)
+			await removeUser(creds.user_id).catch(handleError)
 			if (refreshId !== credentialsRefreshId) return
 
 			credentials.value = null
+			liveNotificationsEnabled = false
+			await fetchStoredModrinthAccounts()
 			return
 		}
-		creds.user = await get_user(creds.user_id, 'bypass').catch(handleError)
+		creds.user = await traceStartupStep('Fetch signed-in user', () =>
+			get_user(creds.user_id, 'bypass'),
+		).catch(handleError)
 		if (refreshId !== credentialsRefreshId) return
 	}
 	credentials.value = creds ?? null
 	liveNotificationsEnabled = !!creds?.session
+	await traceStartupStep('Load stored account profiles', fetchStoredModrinthAccounts)
 }
 
-async function signIn(flow = 'sign-in') {
+async function signIn(flow = 'sign-in', addAccount = false) {
 	try {
-		await login(flow)
+		await login(flow, addAccount)
 		await fetchCredentials()
 	} catch (error) {
-		if (
-			typeof error === 'object' &&
-			typeof error['message'] === 'string' &&
-			error.message.includes('Login canceled')
-		) {
-			// Not really an error due to being a result of user interaction, show nothing
+		if (error?.code === 'login_canceled') {
+			// user closed the login window
 		} else {
 			handleError(error)
 		}
 	}
 }
 
-async function requestSignIn(flow = 'sign-in') {
-	await modrinthLoginModal.value?.showSigningIn(flow)
+async function requestSignIn(flow = 'sign-in', addAccount = false) {
+	await modrinthLoginModal.value?.showSigningIn(flow, addAccount)
 }
 
-async function requestModrinthAuth(flow = 'sign-in') {
-	await signIn(flow)
+async function requestModrinthAuth(flow = 'sign-in', addAccount = false) {
+	await signIn(flow, addAccount)
 	return !!credentials.value?.session
 }
 
 async function logOut() {
-	await performLogOut()
+	if (!credentials.value?.user) return
+	await completeAccountSwitch(() => logout())
 }
 
-async function performLogOut() {
-	credentialsRefreshId++
-	credentials.value = undefined
-	clearLiveNotifications()
+async function fetchStoredModrinthAccounts() {
+	const all = (await getAllCreds().catch(handleError)) ?? []
+	const ids = all.map((account) => account.user_id)
+	const users = ids.length ? ((await get_user_many(ids).catch(handleError)) ?? []) : []
+	const usersById = new Map(users.map((user) => [user.id, user]))
 
-	await logout().catch(handleError)
-	await fetchCredentials()
+	storedModrinthAccounts.value = all.map((account) => ({
+		...account,
+		user: usersById.get(account.user_id) ?? {
+			id: account.user_id,
+			username: account.user_id,
+			avatar_url: null,
+			role: 'developer',
+		},
+	}))
 }
+
+const accountSwitcherAccounts = computed(() => {
+	const currentId = credentials.value?.session ? credentials.value.user_id : null
+
+	return storedModrinthAccounts.value.map((account) => ({
+		...account,
+		optionId: `account-${account.user_id}`,
+		current: account.user_id === currentId,
+	}))
+})
+
+const profileButtonTooltip = computed(() => {
+	if (credentials.value === undefined) return formatMessage(messages.loadingProfile)
+	if (credentials.value?.user) return formatMessage(messages.modrinthAccount)
+	return formatMessage(messages.signInToModrinthAccount)
+})
+
+const accountSwitcherOptions = computed(() => [
+	...accountSwitcherAccounts.value.map((account) => ({
+		id: account.optionId,
+		label: account.user.username,
+		selected: account.current,
+		action: () => switchModrinthAccount(account),
+		trailingAction: {
+			label: formatMessage(messages.removeAccount),
+			icon: XIcon,
+			color: 'red',
+			action: () => forgetModrinthAccount(account.user_id),
+		},
+	})),
+	{
+		type: 'divider',
+	},
+	{
+		id: 'add-account',
+		label: formatMessage(messages.addAccount),
+		icon: PlusIcon,
+		action: () => requestSignIn('sign-in', true),
+	},
+])
+
+const isSwitchingAccount = ref(false)
+
+async function persistAppearanceTheme(appearance) {
+	const selectedTheme = appearance.auto ? 'system' : appearance.theme
+	appTheme.applyAccountAppearance(appearance)
+	const settings = await getSettings()
+	if (settings.theme !== selectedTheme) {
+		settings.theme = selectedTheme
+		await setSettings(settings)
+	}
+}
+
+async function completeAccountSwitch(task) {
+	isSwitchingAccount.value = true
+	await nextTick()
+	try {
+		await task()
+		window.location.reload()
+	} catch (error) {
+		isSwitchingAccount.value = false
+		handleError(error)
+	}
+}
+
+async function switchModrinthAccount(account) {
+	if (account.current) return
+
+	const cached = getAccountAppearance(account.user_id)
+	if (cached) await persistAppearanceTheme(cached)
+	await nextTick()
+
+	await completeAccountSwitch(async () => {
+		await setActive(account.user_id)
+		if (cached) return
+
+		try {
+			const preferences = await get_user_preferences(account.user_id)
+			rememberAccountAppearance(account.user_id, preferences.appearance)
+			await persistAppearanceTheme(preferences.appearance)
+			await nextTick()
+		} catch {
+			// no saved appearance for this account
+		}
+	})
+}
+
+async function forgetModrinthAccount(userId) {
+	const isCurrent = credentials.value?.user_id === userId && !!credentials.value?.session
+	if (isCurrent) {
+		await completeAccountSwitch(() => removeUser(userId))
+		return
+	}
+
+	await removeUser(userId).catch(handleError)
+	await fetchStoredModrinthAccounts()
+}
+
+const modrinthAccountMenuOptions = computed(() => [
+	{
+		id: 'view-profile',
+		label: formatMessage(messages.viewProfile),
+		icon: UserIcon,
+		action: () => router.push(`/user/${encodeURIComponent(credentials.value.user.username)}`),
+	},
+	{
+		id: 'plus',
+		label: formatMessage(messages.upgradeToModrinthPlus),
+		icon: ArrowBigUpDashIcon,
+		type: 'link',
+		href: 'https://modrinth.plus?app',
+		target: '_blank',
+		tone: 'purple',
+		shown: !hasPlus.value,
+	},
+	{
+		id: 'add-friend',
+		label: formatMessage(messages.addFriend),
+		icon: UserPlusIcon,
+		action: () => sidebar.value?.showAddFriendModal(),
+	},
+	{
+		id: 'flags',
+		label: formatMessage(commonSettingsMessages.featureFlags),
+		icon: ToggleRightIcon,
+		shown: appSettings.devMode,
+		action: settingsActions.openFeatureFlags,
+	},
+	{
+		type: 'divider',
+	},
+	{
+		id: 'switch-account',
+		label: formatMessage(messages.switchAccount),
+		icon: ArrowLeftRightIcon,
+		type: 'submenu',
+		options: accountSwitcherOptions.value,
+	},
+	{
+		id: 'sign-out',
+		label: formatMessage(commonMessages.signOutButton),
+		icon: LogOutIcon,
+		tone: 'red',
+		action: () => logOut(),
+	},
+])
 
 async function fetchIntercomToken() {
 	const creds = await getCreds()
@@ -1573,8 +1750,8 @@ onMounted(() => {
 	setServerUpdateToPlayModal(updateToPlayModal.value)
 })
 
-const accounts = ref(null)
-provide('accountsCard', accounts)
+const sidebar = ref(null)
+provideMinecraftAccounts(computed(() => sidebar.value?.minecraftAccounts ?? null))
 
 useAppEvent('command', handleCommand, appEvents)
 // Оформление инстанса от автора: установка сборки распаковывает папку modlex/ уже после появления
@@ -2174,12 +2351,40 @@ function handleAuxClick(e) {
 	}
 }
 
+function handleContextMenu(event) {
+	const target = event.target
+	if (target instanceof Element) {
+		if (target.closest('img, textarea, [contenteditable="true"]')) return
+		const input = target.closest('input')
+		if (
+			input &&
+			!['button', 'checkbox', 'radio', 'submit', 'reset', 'file', 'range'].includes(input.type)
+		) {
+			return
+		}
+	}
+
+	const selection = window.getSelection()
+	if (
+		target instanceof Node &&
+		selection &&
+		!selection.isCollapsed &&
+		selection.containsNode(target, true)
+	) {
+		return
+	}
+
+	event.preventDefault()
+}
+
 provideAppUpdateDownloadProgress(appUpdateDownload)
 </script>
 
 <template>
+	<TooltipDirective />
 	<SplashScreen v-if="!stateFailed" ref="splashScreen" data-tauri-drag-region />
 	<div id="teleports"></div>
+	<AccountSwitchOverlay :show="isSwitchingAccount" />
 	<div
 		v-if="stateInitialized"
 		class="app-grid-layout relative"
@@ -2200,9 +2405,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				</span>
 			</div>
 		</Transition>
-		<Suspense>
-			<AppSettingsModal ref="appSettingsModal" />
-		</Suspense>
+		<AppSettingsModal ref="appSettingsModal" />
+		<NewUpdateModal ref="newUpdateModal" />
 		<BetaChannelModal
 			ref="betaGateModal"
 			:blocking="betaGateBlocking"
@@ -2315,7 +2519,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 							route.query.i)
 				"
 			>
-				<PlayIcon />
+				<PlayIcon class="ml-0.5" />
 			</NavButton>
 			<NavButton
 				v-tooltip.right="formatMessage(commonMessages.discoverContentLabel)"
@@ -2327,11 +2531,22 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			>
 				<CompassIcon />
 			</NavButton>
-			<NavButton v-tooltip.right="formatMessage(appMessages.skinSelectorLabel)" to="/skins">
+			<NavButton
+				v-if="appSettings.showSkinSelectorInSidebar"
+				v-tooltip.right="formatMessage(appMessages.skinSelectorLabel)"
+				to="/skins"
+			>
 				<ShirtIcon />
 			</NavButton>
 			<NavButton v-if="!hideMusicTab && musicFeatureEnabled" v-tooltip.right="'Музыка'" to="/music">
 				<AudioIcon />
+			</NavButton>
+			<NavButton
+				v-if="globalSyncedOptionsQuery.data.value?.screenshots"
+				v-tooltip.right="formatMessage(messages.screenshots)"
+				to="/screenshots"
+			>
+				<ImageIcon />
 			</NavButton>
 			<NavButton
 				v-if="!hideServersTab"
@@ -2347,136 +2562,95 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<ServerStackIcon />
 			</NavButton>
 			<suspense>
-				<QuickInstanceSwitcher />
+				<QuickInstanceSwitcher>
+					<NavButton
+						v-tooltip.right="formatMessage(messages.createNewInstance)"
+						:to="() => installationModal?.show()"
+						:disabled="offline"
+					>
+						<PlusIcon />
+					</NavButton>
+				</QuickInstanceSwitcher>
 			</suspense>
 			<NavButton
-				v-tooltip.right="formatMessage(messages.createNewInstance)"
-				:to="() => installationModal?.show()"
-				:disabled="offline"
-			>
-				<PlusIcon />
-			</NavButton>
-			<div class="flex flex-grow"></div>
-			<NavButton
 				v-tooltip.right="formatMessage(commonMessages.settingsLabel)"
-				:to="() => appSettingsModal?.show()"
+				:to="settingsActions.openSettings"
 			>
 				<SettingsIcon />
 			</NavButton>
-			<TeleportOverflowMenu
-				v-if="credentials?.user"
-				v-tooltip.right="formatMessage(messages.modrinthAccount)"
+			<IconButton
+				v-if="credentials === undefined"
+				v-tooltip.right="profileButtonTooltip"
 				type="quiet"
 				size="xl"
-				:label="formatMessage(messages.moreOptions)"
-				:options="[
-					{
-						id: 'view-profile',
-						label: formatMessage(messages.signedInAs, {
-							username: credentials.user.username,
-						}),
-						action: () => router.push(`/user/${encodeURIComponent(credentials.user.username)}`),
-					},
-					{
-						id: 'sign-out',
-						label: formatMessage(commonMessages.signOutButton),
-						tone: 'red',
-						action: () => logOut(),
-					},
-				]"
+				disabled
+				class="pointer-events-none"
+				:label="formatMessage(messages.loadingProfile)"
+			>
+				<SpinnerIcon class="animate-spin" />
+			</IconButton>
+			<TeleportOverflowMenu
+				v-else-if="credentials?.user"
+				v-tooltip.right="profileButtonTooltip"
+				type="quiet"
+				size="xl"
+				:label="formatMessage(messages.modrinthAccount)"
+				:options="modrinthAccountMenuOptions"
+				placement="right-end"
+				:distance="4"
+				class="brightness-100 hover:!brightness-100 focus-visible:!brightness-100"
+			>
+				<Avatar
+					:src="credentials?.user?.avatar_url"
+					alt=""
+					size="32px"
+					circle
+					no-shadow
+					class="pointer-events-none !size-8"
+				/>
+				<template
+					v-for="account in accountSwitcherAccounts"
+					:key="account.user_id"
+					#[account.optionId]
+				>
+					<Avatar :src="account.user.avatar_url" size="1.25rem" aria-hidden="true" circle />
+					{{ account.user.username }}
+					<UserRoleIcon :role="account.user.role" />
+				</template>
+			</TeleportOverflowMenu>
+			<TeleportOverflowMenu
+				v-else-if="accountSwitcherAccounts.length > 0"
+				v-tooltip.right="profileButtonTooltip"
+				type="quiet"
+				size="xl"
+				:label="formatMessage(messages.signInToModrinthAccount)"
+				:options="accountSwitcherOptions"
 				placement="right-end"
 				:distance="4"
 			>
-				<Avatar :src="credentials?.user?.avatar_url" alt="" size="32px" circle />
-				<template #view-profile>
-					<UserIcon />
-					<span class="inline-flex items-center gap-1">
-						<IntlFormatted
-							:message-id="messages.signedInAs"
-							:values="{ username: credentials?.user?.username }"
-						>
-							<template #user="{ children }">
-								<span class="inline-flex items-center gap-1 text-contrast font-semibold">
-									<Avatar :src="credentials?.user?.avatar_url" alt="" size="20px" circle />
-									<component :is="() => children" />
-								</span>
-							</template>
-						</IntlFormatted>
-					</span>
-				</template>
-				<template #sign-out>
-					<LogOutIcon />
-					{{ formatMessage(commonMessages.signOutButton) }}
+				<LogInIcon class="!text-brand" />
+				<template
+					v-for="account in accountSwitcherAccounts"
+					:key="account.user_id"
+					#[account.optionId]
+				>
+					<Avatar :src="account.user.avatar_url" size="1.25rem" aria-hidden="true" circle />
+					{{ account.user.username }}
+					<UserRoleIcon :role="account.user.role" />
 				</template>
 			</TeleportOverflowMenu>
-			<NavButton
-				v-else
-				v-tooltip.right="formatMessage(messages.signInToModrinthAccount)"
-				:to="() => requestSignIn()"
-			>
+			<NavButton v-else v-tooltip.right="profileButtonTooltip" :to="() => requestSignIn()">
 				<LogInIcon class="text-brand" />
 			</NavButton>
 		</div>
-		<div
-			data-tauri-drag-region
-			class="app-grid-statusbar bg-bg-raised h-[--top-bar-height] flex"
-			:style="modlexNavGlassStyle"
-		>
-			<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-				<ModLEXAppLogo class="h-7 w-auto shrink-0 text-contrast pointer-events-none" />
-				<span
-					v-if="isBetaBuild"
-					data-tauri-drag-region
-					class="ml-1.5 shrink-0 rounded-full bg-orange-highlight px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide text-orange pointer-events-none select-none"
-					>BETA</span
-				>
-				<div data-tauri-drag-region class="ml-2 flex shrink-0 items-center gap-2">
-					<IconButton
-						type="outlined"
-						:label="formatMessage(messages.goBack)"
-						class="!h-7 !min-w-7 !w-7 !border !border-surface-4 !p-0 !opacity-100"
-						:disabled="!canNavigateBack"
-						@click="router.back()"
-					>
-						<ChevronLeftIcon
-							class="!size-4 !text-primary"
-							:class="{ 'opacity-20': !canNavigateBack }"
-						/>
-					</IconButton>
-					<IconButton
-						type="outlined"
-						:label="formatMessage(messages.goForward)"
-						class="!h-7 !min-w-7 !w-7 !border !border-surface-4 !p-0 !opacity-100"
-						:disabled="!canNavigateForward"
-						@click="router.forward()"
-					>
-						<ChevronRightIcon
-							class="!size-4 !text-primary"
-							:class="{ 'opacity-20': !canNavigateForward }"
-						/>
-					</IconButton>
-				</div>
-				<Breadcrumbs />
-			</div>
-			<section data-tauri-drag-region class="flex shrink-0 ml-auto items-center">
-				<IconButton
-					v-if="!forceSidebar && appSettings.toggleSidebar && !modlexHideRightSidebar"
-					:type="sidebarToggled ? 'base' : 'quiet'"
-					:label="formatMessage(messages.nextImage)"
-					class="mr-3 transition-transform"
-					:class="{ 'rotate-180': !sidebarToggled }"
-					@click="sidebarToggled = !sidebarToggled"
-				>
-					<RightArrowIcon />
-				</IconButton>
-				<div class="flex mr-3">
-					<Suspense>
-						<AppActionBar />
-					</Suspense>
-				</div>
-				<WindowControls />
-			</section>
-		</div>
+		<AppTitleBar
+			:can-navigate-back="canNavigateBack"
+			:can-navigate-forward="canNavigateForward"
+			:show-sidebar-toggle="!forceSidebar && appSettings.toggleSidebar && !modlexHideRightSidebar"
+			:sidebar-toggled="sidebarToggled"
+			:beta-badge="isBetaBuild"
+			@toggle-sidebar="sidebarToggled = !sidebarToggled"
+		/>
 	</div>
 	<div
 		v-if="stateInitialized"
@@ -2538,111 +2712,24 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			<RouterView v-else v-slot="{ Component }">
 				<template v-if="Component">
 					<Suspense @pending="onSuspensePending" @resolve="onSuspenseResolve">
-						<KeepAlive include="LibraryPage">
-							<component :is="Component"></component>
-						</KeepAlive>
+						<component :is="Component"></component>
 					</Suspense>
 				</template>
 			</RouterView>
 		</div>
-		<div
-			class="app-sidebar mt-px shrink-0 flex flex-col border-0 border-l-[1px] border-[--brand-gradient-border] border-solid"
-			:class="{
-				'has-plus': hasPlus,
-				'app-sidebar--peek': sidebarPeekMode,
-				'app-sidebar--revealed': sidebarRevealed,
-				'app-sidebar--fully-hidden': sidebarFullyHideMode,
-				'app-sidebar--glass': sidebarPeekMode && modlexFloatingGlassEffect,
-			}"
-			@mouseenter="sidebarPeekMode && (sidebarAutoHideHovered = true)"
-			@mouseleave="sidebarAutoHideHovered = false"
-		>
-			<div
-				v-overlay-scrollbars="sidebarOverlayScrollbarsOptions"
-				class="app-sidebar-scrollable flex-grow shrink relative"
-				:class="{ 'pb-12': !hasPlus }"
-				data-overlayscrollbars-initialize
-			>
-				<OnboardingChecklist
-					@create-instance="installationModal?.show()"
-					@login-minecraft="accounts?.login()"
-					@login-modrinth="signIn"
-				/>
-				<div id="sidebar-teleport-target" class="sidebar-teleport-content"></div>
-				<div class="sidebar-default-content" :class="{ 'sidebar-enabled': sidebarVisible }">
-					<div class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid">
-						<h3 class="text-base text-primary font-medium m-0">
-							{{ formatMessage(messages.playingAs) }}
-						</h3>
-						<suspense>
-							<AccountsCard ref="accounts" />
-						</suspense>
-					</div>
-					<div
-						v-show="showFriendsList && !modlexHideFriends"
-						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
-					>
-						<suspense>
-							<FriendsList :credentials="credentials" :sign-in="() => requestSignIn()" />
-						</suspense>
-					</div>
-					<PrideFundraiserBanner
-						v-if="prideFundraiserEnabled"
-						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
-					/>
-					<!-- ===== MODLEX NEWS ===== -->
-					<div v-if="modlexNewsSource !== 'off'" class="p-4 flex flex-col items-center">
-						<!-- Заголовок -->
-						<h3 class="text-base mb-4 text-primary font-medium m-0 text-left w-full">News</h3>
-
-						<!-- Состояние загрузки -->
-						<div v-if="newsLoading" class="w-full flex flex-col items-center justify-center py-8">
-							<div
-								class="w-8 h-8 border-4 border-brand/30 border-t-brand rounded-full animate-spin"
-							></div>
-							<p class="text-secondary text-sm mt-3">Загрузка новостей...</p>
-						</div>
-
-						<!-- Новости -->
-						<div
-							v-else-if="news && news.length > 0"
-							class="space-y-4 flex flex-col items-center w-full"
-						>
-							<NewsArticleCard
-								v-for="(item, index) in news"
-								:key="`news-${index}`"
-								:article="item"
-							/>
-							<ButtonLink
-								type="colored"
-								color="brand"
-								size="xl"
-								:href="
-									modlexNewsSource === 'github'
-										? 'https://github.com/gussiak/ModeLEX/releases'
-										: 'https://modrinth.com/news'
-								"
-								target="_blank"
-								class="my-4"
-							>
-								<NewspaperIcon />
-								{{
-									modlexNewsSource === 'github'
-										? 'View all releases'
-										: formatMessage(messages.viewAllNews)
-								}}
-							</ButtonLink>
-						</div>
-
-						<!-- Нет новостей (только если не off) -->
-						<div v-else class="text-secondary text-sm py-4 text-center w-full">
-							Нет доступных новостей
-						</div>
-					</div>
-					<!-- ===== END MODLEX NEWS ===== -->
-				</div>
-			</div>
-		</div>
+		<AppSidebar
+			ref="sidebar"
+			:credentials="credentials"
+			:has-plus="hasPlus"
+			:show-ad="showAd"
+			:visible="sidebarVisible"
+			:peek-mode="sidebarPeekMode"
+			:fully-hidden="sidebarFullyHideMode"
+			:glass="modlexFloatingGlassEffect"
+			:request-sign-in="() => requestSignIn()"
+			@create-instance="installationModal?.show()"
+			@login-modrinth="signIn"
+		/>
 		<FloatingAccountWidget v-if="sidebarFullyHideMode" />
 	</div>
 	<ModlexAiAgent v-if="!modlexHideAiAgent" />
@@ -2727,7 +2814,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	display: grid;
 	grid-template: 'status status' 'nav dummy';
 	grid-template-columns: auto 1fr;
-	grid-template-rows: auto 1fr;
+	grid-template-rows: auto minmax(0, 1fr);
 	position: relative;
 	//z-index: 0;
 	background-color: var(--color-raised-bg);
@@ -2736,15 +2823,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 .app-grid-navbar {
 	grid-area: nav;
+	min-height: 0;
 	position: relative;
 	z-index: 2;
-}
 
-.app-grid-statusbar {
-	grid-area: status;
-	padding-right: var(--window-controls-width, 0px);
-	position: relative;
-	z-index: 2;
+	> :deep(*) {
+		flex-shrink: 0;
+	}
 }
 
 [data-tauri-drag-region-exclude] {
@@ -2788,80 +2873,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	overflow: hidden;
 }
 
-.app-sidebar {
-	overflow: visible;
-	width: 300px;
-	position: relative;
-	height: calc(100vh - var(--top-bar-height));
-	background: var(--brand-gradient-bg);
-
-	--color-button-bg: var(--brand-gradient-button);
-	--color-button-bg-hover: var(--brand-gradient-border);
-	--color-divider: var(--brand-gradient-border);
-	--color-divider-dark: var(--brand-gradient-border);
-}
-
-.app-sidebar::after {
-	content: '';
-	position: absolute;
-	bottom: 0px;
-	left: 0;
-	right: 0;
-	height: 15rem;
-	background: var(--brand-gradient-fade-out-color);
-	pointer-events: none;
-}
-
-.app-sidebar.has-plus::after {
-	display: none;
-}
-
-/* ===== MODLEX: скрытие правой панели =====
-   Панель остаётся в потоке DOM (нужно для #sidebar-teleport-target — иначе
-   Discover/страница проекта роняют Vue при навигации, когда их телепорт
-   внезапно теряет цель). Два режима:
-   — "peek": узкая полоска-подглядывание, выезжает целиком при наведении
-     (только на Discover/проекте/пользователе — там нужны фильтры категорий);
-   — "fully-hidden": полностью за краем экрана, без намёка и без наведения
-     (везде остальное) — вместо неё показывается FloatingAccountWidget.vue. */
-.app-sidebar--peek {
-	position: fixed;
-	top: var(--top-bar-height);
-	right: 0;
-	z-index: 35;
-	transform: translateX(calc(100% - 0.875rem));
-	transition: transform 0.25s ease-out;
-	box-shadow: -4px 0 24px rgba(0, 0, 0, 0.35);
-}
-
-.app-sidebar--peek.app-sidebar--revealed {
-	transform: translateX(0);
-}
-
-.app-sidebar--fully-hidden {
-	position: fixed;
-	top: var(--top-bar-height);
-	right: 0;
-	transform: translateX(100%);
-	pointer-events: none;
-}
-
-.app-sidebar--glass {
-	/* --brand-gradient-bg — это linear-gradient(...), color-mix() с ним не
-	   работает, поэтому для стекла берём сплошной surface-цвет вместо него. */
-	background: color-mix(in srgb, var(--surface-3) 55%, transparent);
-	/* ModLEX: сборка минифицирует соседние backdrop-filter/-webkit-backdrop-filter
-	   с одинаковым значением так, что стандартное свойство пропадает — не пишем
-	   -webkit-, WebView2 в нём не нуждается. */
-	backdrop-filter: blur(20px) saturate(160%);
-}
-/* ===== END MODLEX ===== */
-
 .disable-advanced-rendering {
-	.app-sidebar::before {
-		box-shadow: none;
-	}
-
 	&.app-contents::before {
 		box-shadow: none;
 	}
@@ -2871,17 +2883,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		box-shadow: none !important;
 		--tw-drop-shadow:;
 	}
-}
-
-.app-sidebar::before {
-	content: '';
-	box-shadow: -15px 0 15px -15px rgba(0, 0, 0, 0.1) inset;
-	top: 0;
-	bottom: 0;
-	left: -2rem;
-	width: 2rem;
-	position: absolute;
-	pointer-events: none;
 }
 
 .app-viewport {
@@ -2906,18 +2907,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	border-width: 1px;
 	border-style: solid;
 	pointer-events: none;
-}
-
-.sidebar-teleport-content {
-	display: contents;
-}
-
-.sidebar-default-content {
-	display: none;
-}
-
-.sidebar-teleport-content:empty + .sidebar-default-content.sidebar-enabled {
-	display: contents;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2981,12 +2970,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	--os-handle-bg: var(--color-scrollbar) !important;
 	--os-handle-bg-hover: var(--color-scrollbar) !important;
 	--os-handle-bg-active: var(--color-scrollbar) !important;
-}
-
-.mac {
-	.app-grid-statusbar {
-		padding-left: 5rem;
-	}
 }
 
 .windows {

@@ -1,6 +1,7 @@
 //! API for interacting with Theseus
 //packages\app-lib\src\api\mod.rs
 pub mod cache;
+pub mod debug_info;
 pub mod friends;
 pub mod handler;
 pub mod instance;
@@ -18,6 +19,7 @@ pub mod reports;
 pub mod server_address;
 pub mod settings;
 pub mod tags;
+pub mod upload;
 pub mod users;
 pub mod worlds;
 //modlex
@@ -35,6 +37,7 @@ pub mod data {
         Hooks, InstanceIconBackground, InstanceIconConfig,
         InstanceInstallCandidate, InstanceInstallTarget,
         InstanceLaunchOverridesPatch, InstanceLink, InstanceMetadata,
+        InstanceSyncedOption, InstanceSyncedOptions, InstanceTabVisibility,
         JavaVersion, LinkedModpackInfo, MemorySettings, ModLoader,
         ModrinthCredentials, OnboardingChecklist, Organization, OwnerType,
         ProcessMetadata, Project, ProjectType, ProjectV3, SearchResult,
