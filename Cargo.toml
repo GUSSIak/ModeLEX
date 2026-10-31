@@ -2,7 +2,6 @@
 resolver = "2"
 members = [
   "apps/app",
-  "apps/app-playground",
   "apps/meta-generator",
   "packages/app-lib",
   "packages/ariadne",
@@ -10,7 +9,6 @@ members = [
   "packages/minecraft-meta-model",
   "packages/modrinth-content-management",
   "packages/modrinth-log",
-  "packages/modrinth-maxmind",
   "packages/modrinth-util",
   "packages/path-util",
   "packages/serde-binhum",
@@ -134,7 +132,6 @@ lz4_flex = { version = "0.14.0", default-features = false, features = [
   "safe-encode",
   "std",
 ] }
-maxminddb = "0.32.0"
 minecraft-meta-manifest = { path = "packages/minecraft-meta-manifest" }
 minecraft-meta-model = { path = "packages/minecraft-meta-model" }
 modrinth-content-management = { path = "packages/modrinth-content-management" }
