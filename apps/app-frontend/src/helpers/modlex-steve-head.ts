@@ -1,6 +1,6 @@
 import { arrayBufferToBase64 } from '@modrinth/utils'
 
-import { getPlayerHeadUrl } from './rendering/batch-skin-renderer'
+import { getPlayerHeadUrl } from './rendering/player-head'
 import steveSkinAsset from '@/assets/skins/steve.png'
 import type { Skin } from './skins'
 

@@ -216,7 +216,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import steveSkinAsset from '@/assets/skins/steve.png'
 import { get_account_skin_texture_url } from '@/helpers/auth'
 import { getSteveHeadUrl } from '@/helpers/modlex-steve-head'
-import { getPlayerHeadUrl } from '@/helpers/rendering/batch-skin-renderer.ts'
+import { getPlayerHeadUrl } from '@/helpers/rendering/player-head'
 import type { Skin } from '@/helpers/skins'
 
 export interface MultiLaunchAccount {
