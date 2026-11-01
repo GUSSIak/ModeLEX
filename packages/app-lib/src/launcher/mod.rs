@@ -1052,7 +1052,7 @@ pub async fn launch_minecraft(
     // Check if this account already has this instance running, and reject running the
     // command if it does. Different accounts may run the same instance concurrently.
     // Done late so a quick double call doesn't launch two instances
-    let existing_processes = process::get_by_instance_id(&instance.id).await?;
+    let existing_processes = crate::process::get_by_instance_id(&instance.id).await?;
     if let Some(process) = existing_processes
         .iter()
         .find(|process| process.account_id == credentials.offline_profile.id)

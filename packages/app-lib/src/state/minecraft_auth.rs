@@ -1,4 +1,3 @@
-use crate::ErrorKind;
 use crate::util::fetch::INSECURE_REQWEST_CLIENT;
 use anyhow::Context;
 use base64::Engine;

@@ -6,9 +6,7 @@
 //! toggle, local music folder). See `ModLEX Core/docs/EXCLUSIVE.md` for the mod-side
 //! protocol this mirrors; `SHARED_SECRET` must match the value baked into the mod.
 
-use hmac::{Hmac, Mac};
-use rand::Rng;
-use rand::rngs::OsRng;
+use hmac::{Hmac, KeyInit, Mac};
 use serde::Serialize;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -71,7 +69,7 @@ pub fn write_session_file(
         .unwrap_or_default()
         .as_millis() as i64;
 
-    let nonce_bytes: [u8; 16] = OsRng.r#gen();
+    let nonce_bytes: [u8; 16] = rand::random();
     let nonce = hex::encode(nonce_bytes);
 
     let vk_token = settings.modlex_vk_token.clone().unwrap_or_default();

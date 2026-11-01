@@ -1863,6 +1863,8 @@ async fn update_backup_scope(
             CreatePackLocation::FromFile { path } => {
                 generate_pack_from_file(path, instance_id.clone()).await?
             }
+            // ModLEX: CF-пак — не mrpack, резервных mrpack-путей у него нет
+            CreatePackLocation::FromCurseForge { .. } => continue,
         };
         paths.extend(mrpack_instance_paths(&pack.file).await?);
     }

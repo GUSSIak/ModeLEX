@@ -160,6 +160,11 @@ pub enum ErrorKind {
     #[error("error stripping prefix: {0}")]
     StripPrefixError(#[from] std::path::StripPrefixError),
 
+    // ModLEX: универсальная ошибка форка — апстрим убрал её вместе со
+    // старым Error, но на ней держится ~60 форковых call-site'ов.
+    #[error("Error: {0}")]
+    OtherError(String),
+
     #[cfg(feature = "tauri")]
     #[error("Tauri error: {0}")]
     TauriError(#[from] tauri::Error),
@@ -282,6 +287,11 @@ fn format_duration(duration: Duration) -> String {
 pub type Error = anyhow::Error;
 
 impl ErrorKind {
+    // ModLEX: форк строил crate::Error через as_error(); теперь Error = anyhow
+    pub fn as_error(self) -> Error {
+        Error::new(self)
+    }
+
     fn code(&self) -> &'static str {
         match self {
             Self::SharedInstanceUnavailable(reason) => match reason {

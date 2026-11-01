@@ -1615,10 +1615,12 @@ pub(crate) async fn install_modpack_with_reporter(
     // Дальше — установка подходящих Minecraft+Java, тот же самый шаг с тем
     // же прогрессом (ResolvingMinecraft/DownloadingMinecraft/PreparingJava/
     // RunningLoaderProcessors), которым уже пользуются Modrinth-модпаки.
+    let state = State::get().await?;
     crate::launcher::install_minecraft_for_instance_id_with_reporter(
         &instance_id,
         false,
         Some(reporter),
+        &state,
     )
     .await?;
 

@@ -680,7 +680,7 @@ async fn chat_raw(
 ) -> crate::Result<AiChatMessage> {
     if wants_provider(provider, "zai") {
         let mut pool = zai_key_pool();
-        pool.shuffle(&mut rand::thread_rng());
+        pool.shuffle(&mut rand::rng());
         for key in &pool {
             match try_openai_compatible_call(
                 ZAI_CHAT_URL,
@@ -709,7 +709,7 @@ async fn chat_raw(
 
     if wants_provider(provider, "cloudflare") {
         let mut pool = cloudflare_key_pool();
-        pool.shuffle(&mut rand::thread_rng());
+        pool.shuffle(&mut rand::rng());
         for (account_id, token) in &pool {
             let url = format!(
                 "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1/chat/completions"
@@ -732,7 +732,7 @@ async fn chat_raw(
 
     if wants_provider(provider, "groq") {
         let mut pool = groq_key_pool();
-        pool.shuffle(&mut rand::thread_rng());
+        pool.shuffle(&mut rand::rng());
         for key in &pool {
             match try_openai_compatible_call(GROQ_CHAT_URL, key, model, messages, tools).await {
                 Ok(Some(message)) => return Ok(message),
@@ -1807,14 +1807,14 @@ async fn tool_get_last_crash_report(arguments: &str) -> crate::Result<String> {
 async fn tool_get_launcher_log() -> crate::Result<String> {
     let state = crate::state::State::get().await?;
     let Some((path, tail)) =
-        crate::install::diagnostics::latest_launcher_log_tail(&state).await?
+        crate::install::diagnostics::latest_launcher_log_tail(&state.directories).await?
     else {
         return Ok(
             serde_json::json!({"note": "лог лаунчера не найден"}).to_string(),
         );
     };
     let censored =
-        crate::install::diagnostics::censor_support_text(tail, &state).await?;
+        crate::install::diagnostics::censor_support_text(tail, &state.pool).await?;
     let summary = serde_json::json!({
         "filename": path.file_name().map(|f| f.to_string_lossy().to_string()),
         "output": truncate_log(&censored),
@@ -2532,7 +2532,39 @@ async fn tool_rename_instance(arguments: &str) -> crate::Result<String> {
 /// такого отдельного пути на сейчас нет, здесь именно про отдельные моды.
 async fn tool_update_instance_content(arguments: &str) -> crate::Result<String> {
     let args: InstanceIdArgs = parse_args(arguments)?;
-    let updated = crate::api::instance::update_all_projects(&args.instance_id).await?;
+    // После синка update_all_projects больше нет: обновляем кэш апдейтов,
+    // собираем устаревшее и отдаём в bulk_update_content — тот же путь,
+    // которым ходит кнопка «Обновить всё».
+    crate::api::instance::refresh_content_updates(&args.instance_id).await?;
+    let items =
+        crate::api::instance::get_content_items(&args.instance_id, None)
+            .await?;
+    let updates: Vec<crate::install::ContentUpdateSelection> = items
+        .iter()
+        .filter(|item| !item.locked && !item.file_path.is_empty())
+        .filter_map(|item| {
+            item.update_version_id.as_ref().map(|version_id| {
+                crate::install::ContentUpdateSelection {
+                    project_path: item.file_path.clone(),
+                    version_id: version_id.clone(),
+                }
+            })
+        })
+        .collect();
+    if updates.is_empty() {
+        return Ok(serde_json::json!({ "updated": 0 }).to_string());
+    }
+    let updated = updates.len();
+    let state = crate::state::State::get().await?;
+    let job =
+        crate::install::bulk_update_content(args.instance_id, updates).await?;
+    let job_id = uuid::Uuid::parse_str(&job.job_id).map_err(|e| {
+        crate::ErrorKind::OtherError(format!(
+            "не удалось разобрать id задачи обновления: {e}"
+        ))
+        .as_error()
+    })?;
+    crate::install::runner::wait_for_job(job_id, &state.pool).await?;
     Ok(serde_json::json!({ "updated": updated }).to_string())
 }
 
@@ -3070,10 +3102,10 @@ async fn tool_report_bug(arguments: &str) -> crate::Result<String> {
 
     if let Ok(state) = crate::state::State::get().await {
         if let Ok(Some((_, log_tail))) =
-            crate::install::diagnostics::latest_launcher_log_tail(&state).await
+            crate::install::diagnostics::latest_launcher_log_tail(&state.directories).await
         {
             if let Ok(censored) =
-                crate::install::diagnostics::censor_support_text(log_tail, &state).await
+                crate::install::diagnostics::censor_support_text(log_tail, &state.pool).await
             {
                 let tail: String = censored.chars().rev().take(1000).collect();
                 let tail: String = tail.chars().rev().collect();

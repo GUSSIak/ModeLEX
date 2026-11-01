@@ -281,7 +281,7 @@
       {
         "name": "sync_features_across_devices",
         "ordinal": 55,
-        "type_info": "Bool"
+        "type_info": "Integer"
       },
       {
         "name": "show_files_tab_in_instances",

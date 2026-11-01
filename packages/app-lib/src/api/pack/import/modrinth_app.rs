@@ -193,6 +193,7 @@ pub async fn import_modrinth_app_instance(
         }
     }
 
+    let state = State::get().await?;
     install_from::set_instance_information(
         instance_id.to_string(),
         &description,
@@ -200,18 +201,12 @@ pub async fn import_modrinth_app_instance(
         None,
         &dependencies,
         false,
+        &state.directories,
     )
     .await?;
 
-    let state = State::get().await?;
-    finish_import(
-        instance_id,
-        instance_folder,
-        &state.io_semaphore,
-        reporter,
-        details,
-    )
-    .await?;
+    finish_import(instance_id, instance_folder, &state, reporter, details)
+        .await?;
 
     Ok(())
 }
