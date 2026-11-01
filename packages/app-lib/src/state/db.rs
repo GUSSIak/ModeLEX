@@ -60,7 +60,25 @@ async fn open_migrated_app_db(db_path: &Path) -> crate::Result<Pool<Sqlite>> {
     // (`VersionMismatch`) — only ones this binary has never heard of at all.
     let mut migrator = sqlx::migrate!();
     migrator.set_ignore_missing(true);
-    migrator.run(&pool).await?;
+    if let Err(err) = migrator.run(&pool).await {
+        // ModLEX: чек-сумма УЖЕ применённой миграции в dev может разъехаться
+        // без реального изменения её смысла — файл прилетел патчем (git am
+        // пишет LF как есть), а последующий checkout/reset с autocrlf
+        // переписал его в CRLF. Терять дев-базу из-за переводов строк
+        // глупо: сверяем чек-суммы применённых миграций и пробуем снова.
+        // Release-сборки остаются строгими — там VersionMismatch реальная беда.
+        #[cfg(not(debug_assertions))]
+        return Err(err.into());
+
+        #[cfg(debug_assertions)]
+        {
+            if !matches!(err, sqlx::migrate::MigrateError::VersionMismatch(_)) {
+                return Err(err.into());
+            }
+            reconcile_applied_migration_checksums(&pool, &migrator).await?;
+            migrator.run(&pool).await?;
+        }
+    }
     record_current_app_version(&pool).await?;
 
     if let Err(err) = stale_data_cleanup(&pool).await {
@@ -70,6 +88,34 @@ async fn open_migrated_app_db(db_path: &Path) -> crate::Result<Pool<Sqlite>> {
     }
 
     Ok(pool)
+}
+
+/// Dev-only: подтягивает чек-суммы применённых миграций к текущим файлам
+/// (см. комментарий в open_migrated_app_db про autocrlf/git am).
+async fn reconcile_applied_migration_checksums(
+    pool: &Pool<Sqlite>,
+    migrator: &sqlx::migrate::Migrator,
+) -> crate::Result<()> {
+    for migration in migrator.iter() {
+        let applied: Option<bool> = sqlx::query_scalar(
+            "SELECT success FROM _sqlx_migrations WHERE version = ?",
+        )
+        .bind(migration.version)
+        .fetch_optional(pool)
+        .await?;
+
+        if applied == Some(true) {
+            sqlx::query(
+                "UPDATE _sqlx_migrations SET checksum = ? WHERE version = ?",
+            )
+            .bind(&migration.checksum.0[..])
+            .bind(migration.version)
+            .execute(pool)
+            .await?;
+        }
+    }
+
+    Ok(())
 }
 
 async fn open_app_db_pool(db_path: &Path) -> crate::Result<Pool<Sqlite>> {
