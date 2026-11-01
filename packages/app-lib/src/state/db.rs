@@ -108,7 +108,7 @@ async fn reconcile_applied_migration_checksums(
             sqlx::query(
                 "UPDATE _sqlx_migrations SET checksum = ? WHERE version = ?",
             )
-            .bind(&migration.checksum.0[..])
+            .bind(migration.checksum.to_vec())
             .bind(migration.version)
             .execute(pool)
             .await?;
