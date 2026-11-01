@@ -66,17 +66,32 @@ async fn open_migrated_app_db(db_path: &Path) -> crate::Result<Pool<Sqlite>> {
         // пишет LF как есть), а последующий checkout/reset с autocrlf
         // переписал его в CRLF. Терять дев-базу из-за переводов строк
         // глупо: сверяем чек-суммы применённых миграций и пробуем снова.
-        // Release-сборки остаются строгими — там VersionMismatch реальная беда.
+        // Release-сборки остаются строгими — там изменённая применённая
+        // миграция реальная беда. В dev не_gate-имся по варианту ошибки:
+        // дешевле залогировать и перечитать, чем гадать о формулировках.
         #[cfg(not(debug_assertions))]
         return Err(err.into());
 
         #[cfg(debug_assertions)]
         {
-            if !matches!(err, sqlx::migrate::MigrateError::VersionMismatch(_)) {
+            tracing::warn!(
+                "🔍 migrations: first run failed: {err}; reconciling applied checksums (dev-only)"
+            );
+            if let Err(rec_err) =
+                reconcile_applied_migration_checksums(&pool, &migrator).await
+            {
+                tracing::error!("🔍 migrations: reconcile failed: {rec_err}");
                 return Err(err.into());
             }
-            reconcile_applied_migration_checksums(&pool, &migrator).await?;
-            migrator.run(&pool).await?;
+            match migrator.run(&pool).await {
+                Ok(()) => tracing::info!(
+                    "🔍 migrations: second run OK after checksum reconcile"
+                ),
+                Err(second) => {
+                    tracing::error!("🔍 migrations: second run failed: {second}");
+                    return Err(second.into());
+                }
+            }
         }
     }
     record_current_app_version(&pool).await?;
@@ -97,14 +112,32 @@ async fn reconcile_applied_migration_checksums(
     migrator: &sqlx::migrate::Migrator,
 ) -> crate::Result<()> {
     for migration in migrator.iter() {
-        let applied: Option<bool> = sqlx::query_scalar(
-            "SELECT success FROM _sqlx_migrations WHERE version = ?",
+        let row: Option<(bool, Vec<u8>)> = sqlx::query_as(
+            "SELECT success, checksum FROM _sqlx_migrations WHERE version = ?",
         )
         .bind(migration.version)
         .fetch_optional(pool)
         .await?;
 
-        if applied == Some(true) {
+        let Some((success, db_checksum)) = row else { continue };
+        if !success {
+            continue;
+        }
+
+        if db_checksum[..] != migration.checksum[..] {
+            let hex = |bytes: &[u8]| {
+                bytes
+                    .iter()
+                    .take(8)
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<String>()
+            };
+            tracing::warn!(
+                "🔍 migrations: checksum drift v{}: db {}.. embedded {}..; updating",
+                migration.version,
+                hex(&db_checksum),
+                hex(&migration.checksum),
+            );
             sqlx::query(
                 "UPDATE _sqlx_migrations SET checksum = ? WHERE version = ?",
             )
