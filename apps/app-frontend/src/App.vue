@@ -238,8 +238,6 @@ import { createBreadcrumbManager, provideBreadcrumbManager } from '@/shared/brea
 import { appMessages } from '@/utils/app-messages'
 
 // ===== END ModLEX IMPORTS =====
-import { generateSkinPreviews } from './helpers/rendering/batch-skin-renderer'
-import { get_available_capes, get_available_skins } from './helpers/skins'
 import { AppNotificationManager } from './providers/app-notifications'
 import { AppPopupNotificationManager } from './providers/app-popup-notifications'
 
@@ -1115,14 +1113,6 @@ async function setupApp() {
 	refreshGlobalBackground().catch((error) => {
 		console.warn('Failed to load global background settings.', error)
 	})
-
-	try {
-		const skins = (await get_available_skins()) ?? []
-		const capes = (await get_available_capes()) ?? []
-		generateSkinPreviews(skins, capes)
-	} catch (error) {
-		console.warn('Failed to generate skin previews in app setup.', error)
-	}
 
 	if (pending_update_toast_for_version !== null) {
 		const settings = await traceStartupStep(
