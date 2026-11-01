@@ -1085,7 +1085,7 @@ pub async fn install_world(
             let Ok(zf) = archive.by_index(i) else {
                 continue;
             };
-            let name = zf.name().to_string();
+            let name = zf.name()?.to_string();
             drop(zf);
             if name.ends_with('/') {
                 continue;
@@ -1131,7 +1131,7 @@ pub async fn install_world(
         let Ok(mut zf) = archive.by_index(i) else {
             continue;
         };
-        let name = zf.name().to_string();
+        let name = zf.name()?.to_string();
         if name.ends_with('/') {
             continue;
         }
@@ -1575,7 +1575,7 @@ pub(crate) async fn install_modpack_with_reporter(
 
     for i in 0..archive.len() {
         if let Ok(mut zf) = archive.by_index(i) {
-            let name = zf.name().to_string();
+            let name = zf.name()?.to_string();
             if (name.starts_with("overrides/")
                 || name.starts_with("client-overrides/"))
                 && !name.ends_with('/')
