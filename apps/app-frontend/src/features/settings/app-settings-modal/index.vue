@@ -7,7 +7,6 @@ import {
 	HeartHandshakeIcon,
 	LanguagesIcon,
 	LightBulbIcon,
-	ModrinthIcon,
 	PaintbrushIcon,
 	RefreshCwIcon,
 	Settings2Icon,
@@ -23,13 +22,12 @@ import {
 	commonSettingsMessages,
 	defineMessage,
 	defineMessages,
-	injectNotificationManager,
 	ProgressBar,
 	TabbedModal,
 	UnsavedChangesPopup,
 	useVIntl,
 } from '@modrinth/ui'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useQuery } from '@tanstack/vue-query'
 import { getVersion } from '@tauri-apps/api/app'
 import { platform as getOsPlatform, version as getOsVersion } from '@tauri-apps/plugin-os'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -53,23 +51,14 @@ import SyncingSettings from '@/features/settings/syncing/syncing-settings.vue'
 import ResourceManagementSettings from '@/features/settings/system/resource-management-settings/index.vue'
 import TroubleshootingSettings from '@/features/settings/system/troubleshooting-settings.vue'
 import { modlexExperiencedModeUnlocked } from '@/helpers/modlex-settings'
-import { appSettingsKeys, appSettingsQueryOptions, set } from '@/helpers/settings.ts'
 import { injectAppUpdateDownloadProgress } from '@/providers/download-progress.ts'
 
 import { provideAppSettingsModal, type UnsavedChangesController } from './context'
 
 // TODO: Apply COMPONENT_STRUCTURE.md here and extract out common setting option components
 const appSettings = useAppSettings()
-const devModeCounter = ref(0)
 
 const { formatMessage } = useVIntl()
-const { handleError } = injectNotificationManager()
-const queryClient = useQueryClient()
-
-const developerModeEnabled = defineMessage({
-	id: 'app.settings.developer-mode-enabled',
-	defaultMessage: 'Developer mode enabled.',
-})
 
 const tabCategories = defineMessages({
 	display: {
@@ -363,49 +352,16 @@ const { data: appInfo } = useQuery({
 // обновляется вручную после синхронизации с апстримом.
 const MODRINTH_BASE_VERSION = '0.22.1'
 
-const developerModeMutation = useMutation({
-	mutationKey: appSettingsKeys.update,
-	scope: { id: 'app-settings' },
-	mutationFn: async (enabled: boolean) => {
-		const settings = await queryClient.fetchQuery(appSettingsQueryOptions())
-		const nextSettings = { ...settings, developer_mode: enabled }
-		await set(nextSettings)
-		return nextSettings
-	},
-	onMutate: () => queryClient.cancelQueries({ queryKey: appSettingsKeys.all }),
-	onSuccess: (settings) => {
-		const selectedTab = modal.value ? availableTabs.value[modal.value.selectedTab] : undefined
-
-		queryClient.setQueryData(appSettingsKeys.all, settings)
-		appSettings.devMode = settings.developer_mode
-
-		if (modal.value) {
-			const selectedTabIndex = selectedTab ? availableTabs.value.indexOf(selectedTab) : -1
-			modal.value.setTab(selectedTabIndex >= 0 ? selectedTabIndex : 0)
-		}
-	},
-	onError: handleError,
-	onSettled: () => queryClient.invalidateQueries({ queryKey: appSettingsKeys.all }),
-})
-
-// ModLEX: как и devMode — вкладка «Для опытных» может появиться/исчезнуть
-// прямо во время открытого модального окна (тумблер живёт на другой вкладке).
-watch(modlexExperiencedModeUnlocked, async () => {
+// ModLEX: dev-вкладки и вкладка «Для опытных» могут появиться/исчезнуть прямо
+// при открытом окне (devMode — секретной фразой, тумблер «Для опытных» — на
+// другой вкладке). Держим текущую вкладку, если список пересчитался.
+watch([modlexExperiencedModeUnlocked, () => appSettings.devMode], async () => {
 	await nextTick()
 	if (!modal.value) return
 	const currentTab = availableTabs.value[modal.value.selectedTab]
 	const newIndex = currentTab ? availableTabs.value.indexOf(currentTab) : -1
 	modal.value.setTab(newIndex >= 0 ? newIndex : 0)
 })
-
-function devModeCount() {
-	if (developerModeMutation.isPending.value) return
-	devModeCounter.value++
-	if (devModeCounter.value > 5) {
-		devModeCounter.value = 0
-		developerModeMutation.mutate(!appSettings.devMode)
-	}
-}
 
 const messages = defineMessages({
 	downloading: {
@@ -419,10 +375,6 @@ const messages = defineMessages({
 	macos: {
 		id: 'app.settings.operating-system.macos',
 		defaultMessage: 'macOS',
-	},
-	developerModeButtonLabel: {
-		id: 'app.settings.developer-mode-button.label',
-		defaultMessage: 'Toggle developer mode',
 	},
 })
 </script>
@@ -463,22 +415,7 @@ const messages = defineMessages({
 						<ProgressBar :progress="progress" />
 					</template>
 				</div>
-				<p v-if="appSettings.devMode" class="text-brand font-semibold m-0 mb-2">
-					{{ formatMessage(developerModeEnabled) }}
-				</p>
 				<div class="flex items-center gap-3">
-					<button
-						:aria-label="formatMessage(messages.developerModeButtonLabel)"
-						:disabled="developerModeMutation.isPending.value"
-						class="p-0 m-0 bg-transparent border-none cursor-pointer button-animation"
-						:class="{
-							'text-brand': appSettings.devMode,
-							'text-secondary': !appSettings.devMode,
-						}"
-						@click="devModeCount"
-					>
-						<ModrinthIcon aria-hidden="true" class="w-6 h-6" />
-					</button>
 					<div v-if="appInfo" class="max-w-[200px]">
 						<p class="m-0">
 							{{ formatMessage(messages.appVersion, { version: appInfo.version }) }}
