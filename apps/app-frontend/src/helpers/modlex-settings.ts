@@ -13,6 +13,7 @@ const STORAGE_KEYS = {
 	hideAiAgent: 'modlex_hide_ai_agent',
 	hideMultiLaunch: 'modlex_hide_multi_launch',
 	hideFriends: 'modlex_hide_friends',
+	classicSettings: 'modlex_classic_settings',
 	hideRightSidebar: 'modlex_hide_right_sidebar',
 	hideFloatingAccountWidget: 'modlex_hide_floating_account_widget',
 	floatingGlassEffect: 'modlex_floating_glass_effect',
@@ -105,6 +106,11 @@ export const modlexHideFloatingAccountWidget = ref(
 // Полупрозрачный фон + блюр вместо сплошного — для плавающей плашки аккаунта
 // и "подглядывающей" правой панели на Discover.
 export const modlexFloatingGlassEffect = ref(readBool(STORAGE_KEYS.floatingGlassEffect, true))
+
+// ── Окно настроек ──────────────────────────────────────────────────────────
+// «Классика»: скин окна настроек как до синка с 0.22.1 (см. classic-settings.css).
+// Вкладки и их содержимое не меняются — только оформление поверх новых компонентов.
+export const modlexClassicSettings = ref(readBool(STORAGE_KEYS.classicSettings, false))
 
 /** ТЕСТ: акцент берётся из обоев (картинка/GIF/видео), пока включено */
 export const modlexAutoAccentFromWallpaper = ref(
@@ -775,6 +781,10 @@ watch(modlexHideMultiLaunch, (v) => {
 })
 watch(modlexHideFriends, (v) => {
 	localStorage.setItem(STORAGE_KEYS.hideFriends, String(v))
+	broadcast()
+})
+watch(modlexClassicSettings, (v) => {
+	localStorage.setItem(STORAGE_KEYS.classicSettings, String(v))
 	broadcast()
 })
 watch(modlexHideRightSidebar, (v) => {

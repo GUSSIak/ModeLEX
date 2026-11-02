@@ -50,7 +50,10 @@ import type { InstanceDefaultsTab } from '@/features/settings/settings-actions'
 import SyncingSettings from '@/features/settings/syncing/syncing-settings.vue'
 import ResourceManagementSettings from '@/features/settings/system/resource-management-settings/index.vue'
 import TroubleshootingSettings from '@/features/settings/system/troubleshooting-settings.vue'
-import { modlexExperiencedModeUnlocked } from '@/helpers/modlex-settings'
+import { modlexClassicSettings, modlexExperiencedModeUnlocked } from '@/helpers/modlex-settings'
+
+// ModLEX: скин «Классика» — надстройка поверх новых вкладок, апстрим не правим
+import './classic-settings.css'
 import { injectAppUpdateDownloadProgress } from '@/providers/download-progress.ts'
 
 import { provideAppSettingsModal, type UnsavedChangesController } from './context'
@@ -384,6 +387,7 @@ const messages = defineMessages({
 		:tabs="availableTabs"
 		width="928px"
 		max-width="928px"
+		:class="{ 'modlex-classic-settings': modlexClassicSettings }"
 		:before-hide="canLeaveCurrentTab"
 		:before-tab-change="canLeaveCurrentTab"
 		:floating-action-bar-shown="hasUnsavedChanges"

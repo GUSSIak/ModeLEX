@@ -41,7 +41,7 @@
 		</Transition>
 
 		<!-- Внешний вид -->
-		<div class="settings-section" data-settings-anchor="appearance" data-settings-keywords="внешний вид интерфейс оформление панель панели стекло стеклянный прозрачность прозрачные размытие блюр скрыть убрать вкладка серверы сервера музыка агент ии друзья правая панель плашка аккаунт боковое меню сайдбар" data-settings-label="Внешний вид">
+		<div class="settings-section" data-settings-anchor="appearance" data-settings-keywords="внешний вид интерфейс оформление панель панели стекло стеклянный прозрачность прозрачные размытие блюр скрыть убрать вкладка серверы сервера музыка агент ии друзья правая панель плашка аккаунт боковое меню сайдбар старый дизайн классика классический окно настроек плюш" data-settings-label="Внешний вид">
 			<h2 class="settings-section__title">Внешний вид</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
@@ -129,6 +129,16 @@
 				<div class="modlex-slider">
 					<Slider v-model="modlexNavGlassBlur" :min="0" :max="40" :step="1" unit="px" />
 				</div>
+			</div>
+			<div class="setting-row">
+				<div class="setting-row__info">
+					<h3 class="setting-row__label">Старый дизайн окна настроек</h3>
+					<p class="setting-row__desc">
+						Оформление как до синка с 0.22.1: прежний сайдбар, пилюля выбранной
+						вкладки и рамки без «плюша». Вкладки и их содержимое не меняются.
+					</p>
+				</div>
+				<Toggle v-model="modlexClassicSettings" />
 			</div>
 		</div>
 
@@ -1137,6 +1147,7 @@ import {
 	modlexHideMusicTab,
 	modlexHideRightSidebar,
 	modlexHideServers,
+	modlexClassicSettings,
 	modlexIconColor,
 	modlexNewsSource,
 	modlexPanelColor,
