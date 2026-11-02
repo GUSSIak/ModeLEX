@@ -2711,7 +2711,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			ref="sidebar"
 			:credentials="credentials"
 			:has-plus="hasPlus"
-			:show-ad="showAd"
 			:visible="sidebarVisible"
 			:peek-mode="sidebarPeekMode"
 			:fully-hidden="sidebarFullyHideMode"
