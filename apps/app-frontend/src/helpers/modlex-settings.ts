@@ -110,7 +110,8 @@ export const modlexFloatingGlassEffect = ref(readBool(STORAGE_KEYS.floatingGlass
 // ── Окно настроек ──────────────────────────────────────────────────────────
 // «Классика»: скин окна настроек как до синка с 0.22.1 (см. classic-settings.css).
 // Вкладки и их содержимое не меняются — только оформление поверх новых компонентов.
-export const modlexClassicSettings = ref(readBool(STORAGE_KEYS.classicSettings, false))
+// По умолчанию включён: старый вид — основной, новый остаётся доступным выключением.
+export const modlexClassicSettings = ref(readBool(STORAGE_KEYS.classicSettings, true))
 
 /** ТЕСТ: акцент берётся из обоев (картинка/GIF/видео), пока включено */
 export const modlexAutoAccentFromWallpaper = ref(

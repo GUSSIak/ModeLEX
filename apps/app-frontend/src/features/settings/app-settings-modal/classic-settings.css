@@ -9,12 +9,11 @@
  * если апстрим переименует классы — правится только этот файл.
  */
 
-/* Каркас: раньше rounded-2xl (16px) на bg-raised, а не «плюшевые» 20px + surface-3.
-   Двойной класс + !important — чтобы перебить !rounded-[20px]/!bg-surface-3
-   независимо от порядка css-бандлов. */
+/* Каркас: раньше rounded-2xl (16px), а не «плюшевые» 20px.
+   Фон НЕ трогаем: bg-bg-raised (0.18.2) и bg-surface-3 (0.22.1) — один и тот же
+   var(--surface-3); несуществующий var в background делает модал прозрачным. */
 .modlex-classic-settings.modlex-classic-settings {
 	border-radius: 1rem !important;
-	background-color: var(--color-bg-raised) !important;
 }
 
 /* Сетка: сайдбар гибкий как раньше + поля вокруг, которых лишил новый фикс 250px */
@@ -64,7 +63,7 @@
 /* Наведение на пункт: прежний button-bg вместо surface-4 */
 .modlex-classic-settings [class*='hover:bg-surface-4']:hover {
 	background-color: var(--color-button-bg);
-	color: var(--color-contrast);
+	color: var(--color-text-primary);
 }
 
 /* Контент: без отдельной подложки surface-2 — фон общий с модалом */
@@ -72,10 +71,10 @@
 	background: transparent;
 }
 
-/* Градиенты затухания скролла: под общий фон, а не под surface-2/3 */
+/* Градиенты затухания скролла: под общий фон каркаса, а не под surface-2/3 панели */
 .modlex-classic-settings [class*='from-surface-2'],
 .modlex-classic-settings [class*='from-surface-3'] {
-	--tw-gradient-from: var(--color-bg-raised);
+	--tw-gradient-from: var(--surface-3);
 	--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, transparent);
 }
 
