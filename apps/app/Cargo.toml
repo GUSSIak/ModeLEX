@@ -39,6 +39,7 @@ tauri-plugin-single-instance = { workspace = true }
 tauri-plugin-updater = { workspace = true }
 tauri-plugin-window-state = { workspace = true }
 tempfile = { workspace = true }
+time = { version = "0.3", features = ["formatting"] }
 theseus = { workspace = true, features = ["tauri"] }
 tokio = { workspace = true, features = ["time", "rt-multi-thread"] }
 tokio-util = { workspace = true, features = ["rt"] }

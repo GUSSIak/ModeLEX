@@ -88,6 +88,7 @@ export interface FileUploadRequestOptions extends BaseUploadRequestOptions {
 export interface FormDataUploadRequestOptions extends BaseUploadRequestOptions {
 	/** FormData containing files and metadata */
 	formData: FormData
+	multipartField?: never
 	file?: never
 }
 
@@ -115,6 +116,7 @@ export interface FileUploadMetadata extends Record<string, unknown> {
 export interface FormDataUploadMetadata extends Record<string, unknown> {
 	isUpload: true
 	formData: FormData
+	multipartField?: never
 	file?: never
 	onProgress?: (progress: UploadProgress) => void
 }
