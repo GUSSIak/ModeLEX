@@ -1,10 +1,21 @@
 name: ModLEX App release
 on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: Release tag
+        required: true
+        type: string
+      build_run_id:
+        description: Successful build run ID
+        required: true
+        type: string
   workflow_run:
     workflows: ['ModLEX App build']
     types: [completed]
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -15,26 +26,31 @@ jobs:
   release:
     name: Release ModLEX App
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      startsWith(github.event.workflow_run.head_branch, 'v')
+      startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: windows-latest
     env:
-      VERSION_TAG: ${{ github.event.workflow_run.head_branch }}
+      VERSION_TAG: ${{ inputs.version_tag || github.event.workflow_run.head_branch }}
       WINDOWS_X64_BUNDLE_ARTIFACT_NAME: App bundle (x86_64-pc-windows-msvc)
 
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ inputs.version_tag || github.event.workflow_run.head_sha }}
 
       - name: Verify ref is a tag
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id || github.event.workflow_run.id }}
         run: |
+          build=$(gh api "repos/${{ github.repository }}/actions/runs/${BUILD_RUN_ID}")
+          HEAD_SHA=$(echo "$build" | jq -r '.head_sha')
+          echo "$build" | jq -e '.conclusion == "success" and .event == "push" and .path == ".github/workflows/theseus-build.yml"'
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           tag_sha=$(gh api "repos/${{ github.repository }}/git/refs/tags/${VERSION_TAG}" --jq '.object.sha' 2>/dev/null || true)
           if [ -z "$tag_sha" ]; then
             echo "::error::${VERSION_TAG} is not a git tag in this repo"
@@ -64,11 +80,8 @@ jobs:
       - name: Download ModLEX App artifacts
         uses: dawidd6/action-download-artifact@b6e2e70617bc3265edd6dab6c906732b2f1ae151 # v21
         with:
-          workflow: theseus-build.yml
-          workflow_conclusion: success
-          event: push
-          branch: ${{ env.VERSION_TAG }}
-          use_unzip: true
+          run_id: ${{ inputs.build_run_id || github.event.workflow_run.id }}
+          use_unzip: false
 
       - name: Extract app changelog
         shell: bash
