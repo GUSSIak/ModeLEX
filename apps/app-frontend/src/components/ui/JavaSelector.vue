@@ -62,19 +62,24 @@
 		</div>
 		<span class="installation-buttons">
 			<Button
-				v-if="props.version"
+				v-if="installingJava"
+				:disabled="props.disabled"
+				color="red"
+				@click="cancelJavaInstall"
+			>
+				<XIcon />
+				{{ formatMessage(commonMessages.cancelButton) }}
+			</Button>
+			<Button
+				v-else-if="props.version"
 				v-tooltip="
 					testingJavaSuccess === true ? formatMessage(messages.alreadyInstalled) : undefined
 				"
-				:disabled="props.disabled || installingJava || testingJavaSuccess === true"
+				:disabled="props.disabled || testingJavaSuccess === true"
 				@click="reinstallJava"
 			>
 				<DownloadIcon />
-				{{
-					installingJava
-						? formatMessage(messages.installing)
-						: formatMessage(messages.installRecommended)
-				}}
+				{{ formatMessage(messages.installRecommended) }}
 			</Button>
 			<Button :disabled="props.disabled" @click="autoDetect">
 				<SearchIcon />
@@ -85,6 +90,17 @@
 				{{ formatMessage(messages.browse) }}
 			</Button>
 		</span>
+		<div v-if="installingJava" class="w-full flex flex-col gap-1" role="status">
+			<span class="text-sm text-secondary"
+				>{{
+					javaBar?.message
+						? localizeLauncherMessage(javaBar.message)
+						: formatMessage(messages.preparing)
+				}}
+				· {{ javaProgress }}%</span
+			>
+			<progress class="w-full h-2 accent-[var(--color-brand)]" :value="javaProgress" max="100" />
+		</div>
 	</div>
 </template>
 
@@ -97,15 +113,32 @@ import {
 	SearchIcon,
 	SpinnerIcon,
 	XCircleIcon,
+	XIcon,
 } from '@modrinth/assets'
-import { Button, defineMessages, injectNotificationManager, Input, useVIntl } from '@modrinth/ui'
+import {
+	Button,
+	commonMessages,
+	defineMessages,
+	injectNotificationManager,
+	Input,
+	useVIntl,
+} from '@modrinth/ui'
 import { open } from '@tauri-apps/plugin-dialog'
 import { ref, watch } from 'vue'
 
 import JavaDetectionModal from '@/components/ui/JavaDetectionModal.vue'
+import { useModlexJavaInstall } from '@/composables/modlex-java-install'
 import useJavaTest from '@/composables/useJavaTest'
 import { trackEvent } from '@/helpers/analytics'
-import { auto_install_java, find_filtered_jres, get_jre } from '@/helpers/jre.js'
+import {
+	auto_install_java,
+	cancel_java_install,
+	find_filtered_jres,
+	get_java_versions,
+	get_jre,
+	is_java_install_canceled,
+} from '@/helpers/jre.js'
+import { localizeLauncherMessage } from '@/helpers/localize-launcher-message'
 
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
@@ -127,6 +160,7 @@ const messages = defineMessages({
 		id: 'app.java-selector.installing',
 		defaultMessage: 'Installing...',
 	},
+	preparing: { id: 'app.java.preparing', defaultMessage: 'Preparing Java installation…' },
 	installRecommended: {
 		id: 'app.java-selector.install-recommended',
 		defaultMessage: 'Install recommended',
@@ -184,9 +218,21 @@ const {
 	testJavaInstallation,
 } = useJavaTest()
 
-const installingJava = ref(false)
+const {
+	installing: installingJava,
+	bar: javaBar,
+	progress: javaProgress,
+} = useModlexJavaInstall(() => props.version)
 const hoveringTest = ref(false)
 let hasInitialized = false
+
+watch(installingJava, async (installing, wasInstalling) => {
+	if (!installing && wasInstalling) {
+		const versions = await get_java_versions().catch(handleError)
+		const java = versions?.[props.version]
+		if (java) emit('update:modelValue', java)
+	}
+})
 
 async function runTest(path) {
 	await testJavaInstallation(path, props.version, true)
@@ -243,7 +289,18 @@ async function autoDetect() {
 
 async function reinstallJava() {
 	installingJava.value = true
-	const path = await auto_install_java(props.version).catch(handleError)
+	const path = await auto_install_java(props.version).catch((error) => {
+		if (!is_java_install_canceled(error)) {
+			handleError(error)
+		}
+		return null
+	})
+
+	if (!path) {
+		installingJava.value = false
+		return
+	}
+
 	let result = await get_jre(path)
 
 	if (!result) {
@@ -263,6 +320,10 @@ async function reinstallJava() {
 	emit('update:modelValue', result)
 	installingJava.value = false
 	runTest(result.path)
+}
+
+async function cancelJavaInstall() {
+	await cancel_java_install(props.version).catch(handleError)
 }
 </script>
 

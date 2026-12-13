@@ -7,17 +7,55 @@ import {
 	MessagesSquareIcon,
 	WrenchIcon,
 } from '@modrinth/assets'
-import { Admonition, Button, ButtonLink, Collapsible, IconButton, NewModal } from '@modrinth/ui'
+import {
+	Admonition,
+	Button,
+	ButtonLink,
+	Collapsible,
+	defineMessages,
+	IconButton,
+	NewModal,
+	useVIntl,
+} from '@modrinth/ui'
 import { computed, ref } from 'vue'
 
 import { handleSevereError } from '@/composables/use-error.js'
 import { login as login_flow, set_default_user } from '@/helpers/auth.js'
 
 import { type MinecraftAuthError, minecraftAuthErrors } from './minecraft-auth-errors'
+import { minecraftAuthMessages } from './minecraft-auth-messages'
 
 const modal = ref<InstanceType<typeof NewModal>>()
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+	title: { id: 'app.auth-error.title', defaultMessage: 'Sign-in failed' },
+	warning: {
+		id: 'app.auth-error.warning',
+		defaultMessage:
+			'We could not sign you into your Microsoft account. This may be due to account restrictions or regional limitations.',
+	},
+	what: { id: 'app.auth-error.what', defaultMessage: 'What we think happened' },
+	fix: { id: 'app.auth-error.fix', defaultMessage: 'How to fix it' },
+	unknown: { id: 'app.auth-error.unknown', defaultMessage: 'Unknown error' },
+	unknownBody: {
+		id: 'app.auth-error.unknown-body',
+		defaultMessage:
+			'We do not recognize this error and cannot recommend specific steps to resolve it.',
+	},
+	unknownHelp: {
+		id: 'app.auth-error.unknown-help',
+		defaultMessage:
+			'Try signing in on the Minecraft website and complete any prompts shown there. You can also contact support.',
+	},
+	support: { id: 'app.auth-error.support', defaultMessage: 'Contact support' },
+	retry: { id: 'app.auth-error.retry', defaultMessage: 'Sign in again' },
+	debug: { id: 'app.error.debug', defaultMessage: 'Debug information' },
+	copy: { id: 'app.error.copy-debug', defaultMessage: 'Copy debug info' },
+	noMessage: { id: 'app.error.no-message', defaultMessage: 'No error message.' },
+})
 const rawError = ref<string>('')
 const matchedError = ref<MinecraftAuthError | null>(null)
+const matchedCode = ref('')
 const debugCollapsed = ref(true)
 const copied = ref(false)
 const loadingSignIn = ref(false)
@@ -26,6 +64,7 @@ function show(errorVal: { message?: string; code?: string }) {
 	rawError.value = errorVal?.message ?? String(errorVal)
 
 	matchedError.value = (errorVal?.code && minecraftAuthErrors[errorVal.code]) || null
+	matchedCode.value = errorVal?.code ?? ''
 
 	debugCollapsed.value = true
 	modal.value?.show()
@@ -55,7 +94,7 @@ async function signInAgain() {
 	}
 }
 
-const debugInfo = computed(() => rawError.value || 'No error message.')
+const debugInfo = computed(() => rawError.value || formatMessage(messages.noMessage))
 
 async function copyToClipboard(text: string) {
 	await navigator.clipboard.writeText(text)
@@ -67,27 +106,26 @@ async function copyToClipboard(text: string) {
 </script>
 
 <template>
-	<NewModal ref="modal" header="Sign in Failed" :max-width="'548px'">
+	<NewModal ref="modal" :header="formatMessage(messages.title)" :max-width="'548px'">
 		<div class="flex flex-col gap-6">
-			<Admonition
-				type="warning"
-				body="	We couldn't sign you into your Microsoft account. This may be due to account restrictions or
-				regional limitations."
-			>
-			</Admonition>
+			<Admonition type="warning" :body="formatMessage(messages.warning)"> </Admonition>
 
 			<!-- Matched error details -->
 			<div class="bg-surface-2 rounded-2xl p-4 px-5 flex flex-col gap-3">
 				<template v-if="matchedError">
 					<div class="flex flex-col gap-1.5">
-						<h3 class="text-base font-bold m-0">What we think happened</h3>
+						<h3 class="text-base font-bold m-0">{{ formatMessage(messages.what) }}</h3>
 						<p class="text-sm text-secondary m-0">
-							{{ matchedError.whatHappened }}
+							{{
+								formatMessage(
+									minecraftAuthMessages[matchedCode as keyof typeof minecraftAuthMessages],
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="flex flex-col gap-1.5">
-						<h3 class="text-base font-bold m-0">How to fix it</h3>
+						<h3 class="text-base font-bold m-0">{{ formatMessage(messages.fix) }}</h3>
 						<ol class="list-none flex flex-col gap-2 m-0 pl-0">
 							<li
 								v-for="(step, index) in matchedError.stepsToFix"
@@ -102,7 +140,13 @@ async function copyToClipboard(text: string) {
 								<!-- eslint-disable-next-line vue/no-v-html -->
 								<span
 									class="text-sm [&_a]:text-info [&_a]:font-medium [&_a]:underline"
-									v-html="step"
+									v-html="
+										formatMessage(
+											minecraftAuthMessages[
+												`${matchedCode}_${index}` as keyof typeof minecraftAuthMessages
+											],
+										)
+									"
 								/>
 							</li>
 						</ol>
@@ -110,19 +154,17 @@ async function copyToClipboard(text: string) {
 				</template>
 				<template v-else>
 					<div class="flex flex-col gap-1.5">
-						<h3 class="text-base font-bold m-0">Unknown error</h3>
+						<h3 class="text-base font-bold m-0">{{ formatMessage(messages.unknown) }}</h3>
 						<p class="text-sm text-secondary m-0">
-							We don’t recognize this error and can’t recommend specific steps to resolve it.
+							{{ formatMessage(messages.unknownBody) }}
 						</p>
 						<p class="text-sm text-secondary m-0">
-							Try visiting
+							{{ formatMessage(messages.unknownHelp) }}
 							<a
 								class="text-info font-medium underline hover:underline"
 								href="https://www.minecraft.net/en-us/login"
 								>Minecraft Login</a
 							>
-							and signing in, as it may prompt you with the necessary steps. You can also contact
-							support and we can look into it further.
 						</p>
 					</div>
 				</template>
@@ -131,7 +173,7 @@ async function copyToClipboard(text: string) {
 			<!-- Action buttons -->
 			<div class="flex items-center gap-1">
 				<ButtonLink href="https://support.modrinth.com" class="flex-1" @click="modal?.hide()">
-					<MessagesSquareIcon /> Contact support
+					<MessagesSquareIcon /> {{ formatMessage(messages.support) }}
 				</ButtonLink>
 				<Button
 					type="colored"
@@ -140,7 +182,7 @@ async function copyToClipboard(text: string) {
 					class="flex-1"
 					@click="signInAgain"
 				>
-					<LogInIcon /> Sign in again
+					<LogInIcon /> {{ formatMessage(messages.retry) }}
 				</Button>
 			</div>
 
@@ -155,7 +197,7 @@ async function copyToClipboard(text: string) {
 					>
 						<span class="flex items-center gap-2 text-contrast font-extrabold m-0">
 							<WrenchIcon class="h-4 w-4" />
-							Debug information
+							{{ formatMessage(messages.debug) }}
 						</span>
 						<DropdownIcon
 							class="h-5 w-5 text-secondary transition-transform"
@@ -172,8 +214,8 @@ async function copyToClipboard(text: string) {
 								{{ debugInfo }}
 							</div>
 							<IconButton
-								v-tooltip="'Copy debug info'"
-								:label="'Copy debug info'"
+								v-tooltip="formatMessage(messages.copy)"
+								:label="formatMessage(messages.copy)"
 								:disabled="copied"
 								@click="copyToClipboard(debugInfo)"
 							>

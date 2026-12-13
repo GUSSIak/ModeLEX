@@ -4,8 +4,8 @@
 			<h2 class="settings-section__title">Автофикс мультиплеера офлайн/Ely.by-аккаунтов</h2>
 			<p class="m-0 text-sm text-secondary">
 				На некоторых версиях (подтверждено на 1.16.5) ванильный клиент блокирует Multiplayer для
-				офлайн- и Ely.by-аккаунтов, только если интернет доступен во время запуска. Этот тумблер
-				на несколько секунд перенаправляет auth/session-хосты Mojang на localhost через файл hosts,
+				офлайн- и Ely.by-аккаунтов, только если интернет доступен во время запуска. Этот тумблер на
+				несколько секунд перенаправляет auth/session-хосты Mojang на localhost через файл hosts,
 				затем возвращает как было.
 			</p>
 			<p class="m-0 text-sm text-secondary">
@@ -27,12 +27,7 @@
 			</div>
 
 			<div class="mt-2">
-				<Button
-					type="transparent"
-					native-type="button"
-					:disabled="restoring"
-					@click="restoreHosts"
-				>
+				<Button type="transparent" native-type="button" :disabled="restoring" @click="restoreHosts">
 					<SpinnerIcon v-if="restoring" class="animate-spin" />
 					<HistoryIcon v-else />
 					Восстановить hosts-файл
@@ -71,8 +66,7 @@ const canWriteHosts = ref(true)
 const restoring = ref(false)
 
 onMounted(async () => {
-	fixEnabled.value =
-		(await getSettings()).modlex_experimental_offline_multiplayer_fix ?? false
+	fixEnabled.value = (await getSettings()).modlex_experimental_offline_multiplayer_fix ?? false
 	canWriteHosts.value = await modlexCanWriteHostsFile().catch(() => true)
 })
 

@@ -4,6 +4,7 @@ import {
 	ArrowBigUpDashIcon,
 	ArrowLeftRightIcon,
 	CompassIcon,
+	EyeOffIcon,
 	ImageIcon,
 	LogInIcon,
 	LogOutIcon,
@@ -14,7 +15,7 @@ import {
 	SettingsIcon,
 	ShirtIcon,
 	SpinnerIcon,
-	TagCategoryAudioIcon as AudioIcon,
+	// TagCategoryAudioIcon as AudioIcon,
 	ToggleRightIcon,
 	UserIcon,
 	UserPlusIcon,
@@ -28,6 +29,7 @@ import {
 	commonSettingsMessages,
 	ContentInstallModal,
 	ContentUpdaterModal,
+	ContextMenu,
 	CreationFlowModal,
 	defineMessages,
 	I18nDebugPanel,
@@ -69,7 +71,9 @@ import AppTitleBar from '@/app/shell/title-bar/index.vue'
 import { trackExternalFileDownload } from '@/components/ui/download-manager/external-file-downloads'
 import ErrorModal from '@/components/ui/ErrorModal.vue'
 import FloatingAccountWidget from '@/components/ui/FloatingAccountWidget.vue'
+import GifCanvas from '@/components/ui/GifCanvas.vue'
 import HostingUpdateRequired from '@/components/ui/HostingUpdateRequired.vue'
+import HtmlWallpaper from '@/components/ui/HtmlWallpaper.vue'
 import AddServerToInstanceModal from '@/components/ui/install_flow/AddServerToInstanceModal.vue'
 import UnknownPackWarningModal from '@/components/ui/install_flow/UnknownPackWarningModal.vue'
 import IconEditorModal from '@/components/ui/instance_settings/InstanceIconEditorModal.vue'
@@ -88,23 +92,15 @@ import SplashScreen from '@/components/ui/SplashScreen.vue'
 import SurveyPopup from '@/components/ui/SurveyPopup.vue'
 import { useCheckDisableMouseover } from '@/composables/macCssFix.js'
 import { useAppEvent } from '@/composables/use-app-event'
-import { useVideoPauseWatchdog } from '@/composables/use-video-pause-watchdog'
-import { useLauncherActivity } from '@/composables/use-launcher-activity'
-import {
-	hasInstanceCustomizationEntry,
-	refreshInstanceCustomization,
-} from '@/helpers/modlex-instance-customization'
-import { gifDecodingSupported } from '@/helpers/gif-frames'
-import { useVideoAudio } from '@/composables/use-video-audio'
-import { useVideoTrim } from '@/composables/use-video-trim'
-import GifCanvas from '@/components/ui/GifCanvas.vue'
-import HtmlWallpaper from '@/components/ui/HtmlWallpaper.vue'
-import { deriveThemeFromAccent, extractWallpaperAccent } from '@/helpers/wallpaper-palette'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { useError } from '@/composables/use-error.js'
 import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-refresh'
+import { useLauncherActivity } from '@/composables/use-launcher-activity'
 import { useQuickInstanceLimit } from '@/composables/use-quick-instance-limit.ts'
 import { isDarkTheme, useTheme } from '@/composables/use-theme.ts'
+import { useVideoAudio } from '@/composables/use-video-audio'
+import { useVideoPauseWatchdog } from '@/composables/use-video-pause-watchdog'
+import { useVideoTrim } from '@/composables/use-video-trim'
 import { config } from '@/config'
 import { provideMinecraftAccounts } from '@/features/minecraft-accounts/context'
 import AppSettingsModal from '@/features/settings/app-settings-modal/index.vue'
@@ -116,6 +112,21 @@ import { check_reachable } from '@/helpers/auth.js'
 import { get_user, get_user_many, get_version } from '@/helpers/cache.js'
 import { useFeatureFlag } from '@/helpers/feature-flags'
 import { gameSettingsQueryOptions } from '@/helpers/game-options'
+import { gifDecodingSupported } from '@/helpers/gif-frames'
+import {
+	globalBackgroundAnimated as modlexGlobalBackgroundAnimated,
+	globalBackgroundBlurPx as modlexGlobalBackgroundBlurPx,
+	globalBackgroundFreezeAt as modlexGlobalBackgroundFreezeAt,
+	globalBackgroundIsGif as modlexGlobalBackgroundIsGif,
+	globalBackgroundIsHtml as modlexGlobalBackgroundIsHtml,
+	globalBackgroundIsVideo as modlexGlobalBackgroundIsVideo,
+	globalBackgroundOpacity as modlexGlobalBackgroundOpacity,
+	globalBackgroundPath as modlexGlobalBackgroundPath,
+	globalBackgroundTrimEnd as modlexGlobalBackgroundTrimEnd,
+	globalBackgroundTrimStart as modlexGlobalBackgroundTrimStart,
+	globalBackgroundVolume as modlexGlobalBackgroundVolume,
+	refreshGlobalBackground,
+} from '@/helpers/global-background'
 import { install_create_modpack_instance, install_get_modpack_preview } from '@/helpers/install'
 import {
 	apply_customization_icon,
@@ -125,6 +136,37 @@ import {
 	set_global_synced_option,
 } from '@/helpers/instance'
 import { maxMemoryQueryOptions } from '@/helpers/jre.js'
+import { localizeLauncherMessage } from '@/helpers/localize-launcher-message'
+import {
+	refreshFeatureFlags,
+	startFeatureFlagPolling,
+	stopFeatureFlagPolling,
+} from '@/helpers/modlex-feature-flags'
+import {
+	hasInstanceCustomizationEntry,
+	refreshInstanceCustomization,
+} from '@/helpers/modlex-instance-customization'
+import { startPing, stopPing } from '@/helpers/modlex-ping'
+// ===== ModLEX IMPORTS =====
+import {
+	modlexAutoAccentFromWallpaper,
+	modlexAutoThemeFromWallpaper,
+	modlexEffectiveAccent,
+	modlexFloatingGlassEffect,
+	modlexHideAiAgent,
+	// modlexHideMusicTab,
+	modlexHideRightSidebar,
+	modlexHideScreenshotsTab,
+	modlexHideServers,
+	modlexNavGlassBlur,
+	modlexNavGlassEnabled,
+	modlexNavGlassOpacity,
+	modlexNotifyAuthUnreachable,
+	modlexWallpaperAccent,
+	modlexWallpaperLayoutHint,
+	modlexWallpaperTheme,
+	sanitizeWallpaperLayout,
+} from '@/helpers/modlex-settings'
 import {
 	get as getCreds,
 	getAll as getAllCreds,
@@ -133,47 +175,6 @@ import {
 	removeUser,
 	setActive,
 } from '@/helpers/mr_auth.ts'
-import {
-	refreshFeatureFlags,
-	startFeatureFlagPolling,
-	stopFeatureFlagPolling,
-} from '@/helpers/modlex-feature-flags'
-import {
-	globalBackgroundAnimated as modlexGlobalBackgroundAnimated,
-	globalBackgroundBlurPx as modlexGlobalBackgroundBlurPx,
-	globalBackgroundIsGif as modlexGlobalBackgroundIsGif,
-	globalBackgroundIsHtml as modlexGlobalBackgroundIsHtml,
-	globalBackgroundIsVideo as modlexGlobalBackgroundIsVideo,
-	globalBackgroundOpacity as modlexGlobalBackgroundOpacity,
-	globalBackgroundPath as modlexGlobalBackgroundPath,
-	globalBackgroundFreezeAt as modlexGlobalBackgroundFreezeAt,
-	globalBackgroundVolume as modlexGlobalBackgroundVolume,
-	globalBackgroundTrimEnd as modlexGlobalBackgroundTrimEnd,
-	globalBackgroundTrimStart as modlexGlobalBackgroundTrimStart,
-	refreshGlobalBackground,
-} from '@/helpers/global-background'
-import { startPing, stopPing } from '@/helpers/modlex-ping'
-// ===== ModLEX IMPORTS =====
-import {
-	modlexAutoAccentFromWallpaper,
-	modlexAutoThemeFromWallpaper,
-	modlexNotifyAuthUnreachable,
-	modlexWallpaperTheme,
-	modlexEffectiveAccent,
-	modlexWallpaperLayoutHint,
-	sanitizeWallpaperLayout,
-	modlexWallpaperAccent,
-	modlexNavGlassBlur,
-	modlexNavGlassEnabled,
-	modlexNavGlassOpacity,
-	modlexFloatingGlassEffect,
-	modlexHideAiAgent,
-	modlexHideFriends,
-	modlexHideMusicTab,
-	modlexHideRightSidebar,
-	modlexHideServers,
-	modlexNewsSource,
-} from '@/helpers/modlex-settings'
 import { mergeUrlQuery, parseModrinthLink } from '@/helpers/project-links.ts'
 import {
 	appSettingsKeys,
@@ -204,6 +205,7 @@ import {
 	isNetworkMetered,
 	setRestartAfterPendingUpdate,
 } from '@/helpers/utils.js'
+import { deriveThemeFromAccent, extractWallpaperAccent } from '@/helpers/wallpaper-palette'
 import { start_join_server, start_join_singleplayer_world } from '@/helpers/worlds.ts'
 import i18n, { setLocale } from '@/i18n.config'
 import {
@@ -278,16 +280,19 @@ const modlexGlobalBackgroundPreviewUrl = computed(() =>
 	modlexGlobalBackgroundPath.value ? convertFileSrc(modlexGlobalBackgroundPath.value) : null,
 )
 
-// Выключенный тумблер анимации должен морозить фон на текущем кадре, а не
-// прятать его целиком (баг: экран становился чёрным, т.к. <video>/<img> оба
-// переставали рендериться). Видео просто ставится на паузу; GIF браузер не
-// умеет ставить на паузу нативно, поэтому текущий кадр снимается в <canvas>
-// и подменяет собой <img>, пока анимация выключена.
 const modlexBgVideoRef = ref(null)
 const modlexBgImageRef = ref(null)
 const modlexBgCanvasRef = ref(null)
-// ТЕСТ: акцент под обои. Пересчитываем при смене файла или включении тумблера.
+const modlexWallpaperReadyFor = ref(null)
+
+function markWallpaperReady() {
+	modlexWallpaperReadyFor.value = modlexGlobalBackgroundPreviewUrl.value
+}
+// Акцент под обои. Пересчитываем при смене файла или включении тумблера.
 let modlexWallpaperAccentRun = 0
+// URL, для которого акцент уже посчитан (нужно, чтобы сплэш не уходил раньше,
+// чем тема из обоев применится).
+const modlexWallpaperAccentDoneFor = ref(null)
 // Палитру HTML-обоям пикселями не прочитать — они сами присылают акцент (см. docs/wallpapers)
 const modlexHtmlWallpaperPalette = ref('')
 watch(
@@ -302,6 +307,7 @@ watch(
 		if (!url || (!accentOn && !themeOn)) {
 			modlexWallpaperAccent.value = ''
 			modlexWallpaperTheme.value = null
+			modlexWallpaperAccentDoneFor.value = url
 			return
 		}
 		const kind = modlexGlobalBackgroundIsHtml.value
@@ -309,11 +315,11 @@ watch(
 			: modlexGlobalBackgroundIsVideo.value
 				? 'video'
 				: 'image'
-		const color =
-			kind === 'html' ? htmlPalette || null : await extractWallpaperAccent(url, kind)
+		const color = kind === 'html' ? htmlPalette || null : await extractWallpaperAccent(url, kind)
 		if (run !== modlexWallpaperAccentRun) return
 		modlexWallpaperAccent.value = color ?? ''
 		modlexWallpaperTheme.value = color ? deriveThemeFromAccent(color) : null
+		modlexWallpaperAccentDoneFor.value = url
 	},
 	{ immediate: true },
 )
@@ -419,7 +425,8 @@ const modlexBgVideoSrc = computed(() => {
 	return `${url}#t=${freeze >= 0 ? freeze : start > 0 ? start : 0.1}`
 })
 // Звук видео-обоев: только пока анимация идёт, окно в фокусе и игра не запущена
-const { windowFocused: modlexWindowFocused, gameRunning: modlexGameRunning } = useLauncherActivity(appEvents)
+const { windowFocused: modlexWindowFocused, gameRunning: modlexGameRunning } =
+	useLauncherActivity(appEvents)
 useVideoAudio(
 	modlexBgVideoRef,
 	modlexGlobalBackgroundVolume,
@@ -446,6 +453,7 @@ function modlexFreezeBgGifFrame() {
 
 function modlexOnBgImageLoad() {
 	if (modlexGlobalBackgroundGifFrozen.value) modlexFreezeBgGifFrame()
+	markWallpaperReady()
 }
 
 watch(modlexGlobalBackgroundGifFrozen, (frozen) => {
@@ -506,7 +514,7 @@ useAppEvent(
 	(event) =>
 		addNotification({
 			title: formatMessage(messages.warning),
-			text: event.message,
+			text: localizeLauncherMessage(event.message),
 			type: 'warning',
 		}),
 	appEvents,
@@ -719,19 +727,13 @@ onMounted(async () => {
 
 // ===== MODLEX: скрытие кнопки серверов =====
 const hideServersTab = ref(false)
-const hideMusicTab = ref(false)
-const { enabled: musicFeatureEnabled } = useFeatureFlag('modlex_music')
+// const hideMusicTab = ref(false)
+const hideScreenshotsTab = ref(false)
+const hideContextMenu = ref(null)
+const hideMenuTarget = ref(null)
+// const { enabled: musicFeatureEnabled } = useFeatureFlag('modlex_music')
 // ===== END MODLEX =====
 
-// ===== MODLEX: секретная кодовая фраза для devMode =====
-// Печатается в любом месте приложения (кроме текстовых полей) — раскрывает
-// скрытые в открытой бете фичи через devMode (см. helpers/feature-flags.ts).
-// Специально не завязано на клики по видимому UI-элементу, чтобы не находилось
-// случайно.
-//
-// Сравниваем по event.code (физическая клавиша), а не event.key (символ) —
-// иначе при активной русской раскладке физическая "M" даёт "ь", а не "m", и
-// фраза никогда не совпадёт.
 let devModeSecretCodes = []
 let devModeSecretBuffer = []
 
@@ -875,13 +877,15 @@ onMounted(async () => {
 
 	// ===== MODLEX: загружаем настройки и новости =====
 	hideServersTab.value = modlexHideServers.value
-	hideMusicTab.value = modlexHideMusicTab.value
+	// hideMusicTab.value = modlexHideMusicTab.value
+	hideScreenshotsTab.value = modlexHideScreenshotsTab.value
 	startPing()
 
 	// Слушаем изменения настроек
 	window.addEventListener('modlex-settings-changed', () => {
 		hideServersTab.value = modlexHideServers.value
-		hideMusicTab.value = modlexHideMusicTab.value
+		// hideMusicTab.value = modlexHideMusicTab.value
+		hideScreenshotsTab.value = modlexHideScreenshotsTab.value
 	})
 	// ===== END MODLEX =====
 })
@@ -973,6 +977,10 @@ const messages = defineMessages({
 		id: 'app.nav.remove-account',
 		defaultMessage: 'Remove account',
 	},
+	sidebarHideTab: {
+		id: 'app.nav.hide-sidebar-tab',
+		defaultMessage: 'Hide from sidebar',
+	},
 	restarting: {
 		id: 'app.restarting',
 		defaultMessage: 'Restarting...',
@@ -982,6 +990,35 @@ const messages = defineMessages({
 		defaultMessage: 'Upgrade to Modrinth+',
 	},
 })
+
+// ModLEX: обои и авто-тема из них грузятся локально, но не мгновенно. Сплэш
+// должен закрывать этот момент, иначе после него на пару секунд видно голый фон,
+// а затем интерфейс «перекрашивается» под палитру обоев.
+async function waitForWallpaperVisuals() {
+	const url = modlexGlobalBackgroundPreviewUrl.value
+	if (!url) return
+	await new Promise((resolve) => {
+		const stop = watch(
+			() =>
+				modlexGlobalBackgroundPreviewUrl.value !== url ||
+				(modlexWallpaperReadyFor.value === url && modlexWallpaperAccentDoneFor.value === url),
+			(ready) => {
+				if (ready) finish()
+			},
+			{ flush: 'post' },
+		)
+		const timer = setTimeout(finish, 10_000)
+		function finish() {
+			stop()
+			clearTimeout(timer)
+			resolve()
+		}
+		if (modlexWallpaperReadyFor.value === url && modlexWallpaperAccentDoneFor.value === url) {
+			finish()
+		}
+	})
+	await nextTick()
+}
 
 async function setupApp() {
 	tags.initialize()
@@ -1070,9 +1107,16 @@ async function setupApp() {
 	appSettings.friendsOfflineCollapsed = friends_offline_collapsed
 	appSettings.friendsPendingCollapsed = friends_pending_collapsed
 	appSettings.devMode = developer_mode
+	// Сплэш не снимаем, пока не применены обои и посчитанная по ним тема/акцент.
+	await traceStartupStep('Load global background', refreshGlobalBackground).catch((error) => {
+		console.warn('Failed to load global background settings.', error)
+	})
 	stateInitialized.value = true
 	debugStartup('App state initialized')
 	await traceStartupStep('Render initialized app', nextTick)
+	await traceStartupStep('Wait for wallpaper visuals', waitForWallpaperVisuals)
+	await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+	loading.end(startupVisualsToken)
 	await newUpdateModal.value?.notifyForVersion(version, pending_update_toast_for_version)
 
 	await traceStartupStep('Register window resize listener', () =>
@@ -1110,9 +1154,6 @@ async function setupApp() {
 
 	traceStartupStep('Read opening command', get_opening_command).then(handleCommand)
 	traceStartupStep('Refresh startup credentials', fetchCredentials)
-	refreshGlobalBackground().catch((error) => {
-		console.warn('Failed to load global background settings.', error)
-	})
 
 	if (pending_update_toast_for_version !== null) {
 		const settings = await traceStartupStep(
@@ -1127,6 +1168,7 @@ async function setupApp() {
 const stateFailed = ref(false)
 const { loading, canNavigateBack, canNavigateForward, onSuspensePending, onSuspenseResolve } =
 	useRouteLoading({ stateInitialized, stateFailed })
+const startupVisualsToken = loading.begin('Startup visuals')
 provideLoadingState(loading)
 
 traceStartupStep('Initialize backend state', () => initialize_state(appEventChannel))
@@ -2367,6 +2409,30 @@ function handleContextMenu(event) {
 	event.preventDefault()
 }
 
+function openHideContextMenu(event, target) {
+	hideMenuTarget.value = target
+	hideContextMenu.value?.open(event, [
+		{
+			id: 'hide_sidebar_tab',
+			label:
+				target === 'servers'
+					? 'Скрыть хостинг с боковой панели'
+					: 'Скрыть скриншоты с боковой панели',
+			icon: EyeOffIcon,
+			action: () => {
+				if (target === 'servers') {
+					hideServersTab.value = true
+					modlexHideServers.value = true
+				} else {
+					hideScreenshotsTab.value = true
+					modlexHideScreenshotsTab.value = true
+				}
+				hideMenuTarget.value = null
+			},
+		},
+	])
+}
+
 provideAppUpdateDownloadProgress(appUpdateDownload)
 </script>
 
@@ -2433,10 +2499,15 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		>
 			<div
 				class="absolute rounded-tl-[--radius-xl]"
-				style="left: var(--left-bar-width); top: var(--top-bar-height); right: 0; bottom: 0; background: var(--color-bg)"
+				style="
+					left: var(--left-bar-width);
+					top: var(--top-bar-height);
+					right: 0;
+					bottom: 0;
+					background: var(--color-bg);
+				"
 			></div>
 			<div class="absolute overflow-hidden" :style="modlexWallpaperBoxStyle">
-
 				<HtmlWallpaper
 					v-if="modlexGlobalBackgroundIsHtml"
 					:src="modlexGlobalBackgroundPreviewUrl ?? ''"
@@ -2445,6 +2516,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 					:accent-color="modlexEffectiveAccent"
 					:volume="modlexGlobalBackgroundVolume"
 					@palette="modlexHtmlWallpaperPalette = $event"
+					@ready="markWallpaperReady"
 					@layout="modlexWallpaperLayoutHint = sanitizeWallpaperLayout($event)"
 				/>
 				<video
@@ -2459,6 +2531,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 					class="h-full w-full object-cover"
 					:style="{ filter: `blur(${modlexGlobalBackgroundBlurPx}px)` }"
 					@play="modlexOnBgVideoPlay"
+					@loadeddata="markWallpaperReady"
+					@error="markWallpaperReady"
 				/>
 				<GifCanvas
 					v-else-if="modlexGifCanvasMode"
@@ -2469,21 +2543,23 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 					:still-at="modlexGlobalBackgroundFreezeAt"
 					:style="{ filter: `blur(${modlexGlobalBackgroundBlurPx}px)` }"
 					@failed="modlexGifDecodeFailed = true"
+					@ready="markWallpaperReady"
 				/>
 				<template v-else>
 					<img
-						ref="modlexBgImageRef"
 						v-show="!modlexGlobalBackgroundGifFrozen"
+						ref="modlexBgImageRef"
 						:src="modlexGlobalBackgroundPreviewUrl"
 						alt=""
 						class="h-full w-full object-cover"
 						:style="{ filter: `blur(${modlexGlobalBackgroundBlurPx}px)` }"
 						@load="modlexOnBgImageLoad"
+						@error="markWallpaperReady"
 					/>
 					<canvas
 						v-if="modlexGlobalBackgroundIsGif"
-						ref="modlexBgCanvasRef"
 						v-show="modlexGlobalBackgroundGifFrozen"
+						ref="modlexBgCanvasRef"
 						class="h-full w-full object-cover"
 						:style="{ filter: `blur(${modlexGlobalBackgroundBlurPx}px)` }"
 					></canvas>
@@ -2528,13 +2604,16 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			>
 				<ShirtIcon />
 			</NavButton>
+			<!--
 			<NavButton v-if="!hideMusicTab && musicFeatureEnabled" v-tooltip.right="'Музыка'" to="/music">
 				<AudioIcon />
 			</NavButton>
+			-->
 			<NavButton
-				v-if="globalSyncedOptionsQuery.data.value?.screenshots"
+				v-if="globalSyncedOptionsQuery.data.value?.screenshots && !hideScreenshotsTab"
 				v-tooltip.right="formatMessage(messages.screenshots)"
 				to="/screenshots"
+				@contextmenu.prevent="openHideContextMenu($event, 'screenshots')"
 			>
 				<ImageIcon />
 			</NavButton>
@@ -2548,6 +2627,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 						(r.path.startsWith('/hosting/manage/') && r.path !== '/hosting/manage/') ||
 						((r.path.startsWith('/browse') || r.path.startsWith('/project')) && r.query.sid)
 				"
+				@contextmenu.prevent="openHideContextMenu($event, 'servers')"
 			>
 				<ServerStackIcon />
 			</NavButton>
@@ -2789,6 +2869,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<SharedInstanceInviteHandler ref="sharedInstanceInviteHandler" />
 	<InstallToPlayModal ref="installToPlayModal" :show-external-warnings="false" />
 	<UpdateToPlayModal ref="updateToPlayModal" :show-external-warnings="false" />
+	<ContextMenu ref="hideContextMenu" />
 </template>
 
 <style lang="scss" scoped>

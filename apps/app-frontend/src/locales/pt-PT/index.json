@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Ver registos"
   },
-  "app.ads-consent.accept": {
-    "message": "Aceitar tudo"
-  },
-  "app.ads-consent.body": {
-    "message": "Os anúncios tornam o Modrinth possível e financiam os pagamentos aos criadores. Os nossos parceiros podem armazenar ou aceder a cookies na aplicação para personalizar anúncios e medir o desempenho."
-  },
-  "app.ads-consent.manage": {
-    "message": "Gerir preferências"
-  },
-  "app.ads-consent.reject": {
-    "message": "Rejeitar tudo"
-  },
-  "app.ads-consent.title": {
-    "message": "A sua privacidade e como os anúncios são financiados pela Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Exibir instâncias da biblioteca numa disposição de linhas compacta."
   },
@@ -1034,9 +1019,6 @@
   "app.navigation.home": {
     "message": "Página inicial"
   },
-  "app.news.title": {
-    "message": "Novidades"
-  },
   "app.project.install-button.already-installed": {
     "message": "Este projeto já está instalado."
   },
@@ -1154,9 +1136,6 @@
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Gancho de invólucro"
   },
-  "app.settings.developer-mode-enabled": {
-    "message": "Modo de desenvolvedor ativado."
-  },
   "app.settings.downloading": {
     "message": "A transferir v{version}"
   },
@@ -1172,20 +1151,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Os anúncios tornam o Modrinth possível e financiam os pagamentos aos criadores. Os nossos parceiros podem armazenar ou aceder a cookies na aplicação para personalizar anúncios e medir o desempenho."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Mostrar a aplicação Modrinth como a sua atividade atual no Discord. Isto não afeta o Rich Presence adicionado às instâncias pelos mods. É necessário reiniciar a aplicação."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Presença avançada no Discord"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "A Modrinth recolhe dados analíticos e de utilização anonimizados para melhorar a experiência dos nossos utilizadores e personalizar a sua experiência. Ao desativar esta opção, está a optar por não participar e os seus dados deixarão de ser recolhidos."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetria"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Mostrar a ação «Copiar detalhes» enquanto uma instalação estiver na fila ou em execução. Esta ação está sempre disponível para instalações que tenham falhado ou sido interrompidas."
@@ -1217,14 +1187,8 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "Diretório de aplicações"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "Exporte os registos da aplicação e os dados de diagnóstico para um ficheiro ZIP, para partilhar com o apoio técnico da Modrinth."
-  },
   "app.settings.resource-management.debug-info.export": {
     "message": "Exportar informações de depuração"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Informações de depuração"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Número de ficheiros que a aplicação pode descarregar ao mesmo tempo. Reduza este valor se os downloads não forem fiáveis com a sua ligação. É necessário reiniciar a aplicação."

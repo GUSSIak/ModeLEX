@@ -57,8 +57,8 @@ const veil = computed(() =>
 	props.part === 'overlay'
 		? 'transparent'
 		: props.part === 'banner'
-		? 'linear-gradient(to bottom, transparent 60%, var(--color-bg)), linear-gradient(to right, color-mix(in srgb, var(--color-bg) 78%, transparent), color-mix(in srgb, var(--color-bg) 22%, transparent) 65%, color-mix(in srgb, var(--color-bg) 45%, transparent))'
-		: 'color-mix(in srgb, var(--color-bg) 82%, transparent)',
+			? 'linear-gradient(to bottom, transparent 60%, var(--color-bg)), linear-gradient(to right, color-mix(in srgb, var(--color-bg) 78%, transparent), color-mix(in srgb, var(--color-bg) 22%, transparent) 65%, color-mix(in srgb, var(--color-bg) 45%, transparent))'
+			: 'color-mix(in srgb, var(--color-bg) 82%, transparent)',
 )
 </script>
 

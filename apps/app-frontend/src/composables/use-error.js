@@ -1,5 +1,7 @@
 import { reactive } from 'vue'
 
+import { is_java_install_canceled } from '@/helpers/jre.js'
+
 const errorState = reactive({
 	errorModal: null,
 	minecraftAuthErrorModal: null,
@@ -31,6 +33,7 @@ export function useError() {
 }
 
 export const handleSevereError = (error, context) => {
+	if (is_java_install_canceled(error)) return
 	useError().showError(error, context)
 	console.error(error)
 }

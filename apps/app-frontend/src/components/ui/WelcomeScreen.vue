@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { ImportIcon, PlusIcon } from '@modrinth/assets'
-import { Button, defineMessages, IntlFormatted, useVIntl } from '@modrinth/ui'
-import { injectPopupNotificationManager } from '@modrinth/ui'
+import {
+	Button,
+	defineMessages,
+	injectPopupNotificationManager,
+	IntlFormatted,
+	useVIntl,
+} from '@modrinth/ui'
 import { inject, onMounted, onUnmounted, ref } from 'vue'
 
 import {
@@ -28,7 +33,7 @@ async function syncModrinth() {
 	try {
 		const result = await importModrinthInstances(detection.path, detection.fresh)
 		popup.addPopupNotification({
-				contentType: 'standard',
+			contentType: 'standard',
 			title: 'Перенос запущен',
 			text:
 				`Запущено: ${result.imported.length}. Инстансы появятся в списке, когда копирование закончится.` +
@@ -168,7 +173,12 @@ onUnmounted(() => {
 				Можно перенести их все сразу — миры, моды и настройки останутся как были.
 			</span>
 			<div class="flex flex-wrap justify-center gap-2">
-				<Button type="colored" color="brand" :disabled="modrinthSyncing || offline" @click="syncModrinth">
+				<Button
+					type="colored"
+					color="brand"
+					:disabled="modrinthSyncing || offline"
+					@click="syncModrinth"
+				>
 					<ImportIcon />
 					{{ modrinthSyncing ? 'Переносим…' : 'Синхронизировать все' }}
 				</Button>

@@ -128,21 +128,6 @@
   "app.action-bar.view-logs": {
     "message": "Pregledaj dnevnike"
   },
-  "app.ads-consent.accept": {
-    "message": "Prihvati sve"
-  },
-  "app.ads-consent.body": {
-    "message": "Reklame omogućavaju da Modrinth radi i finansiraju isplate kreatorima. Naši partneri mogu da čuvaju i koriste kolačiće u aplikaciji da bi personalizovali reklame i merili performanse."
-  },
-  "app.ads-consent.manage": {
-    "message": "Upravljaj podešavanjima"
-  },
-  "app.ads-consent.reject": {
-    "message": "Odbij sve"
-  },
-  "app.ads-consent.title": {
-    "message": "Tvoja bezbednost i kako reklame pomažu Modrinth-u"
-  },
   "app.appearance-settings.compact-mode.title": {
     "message": "Kompaktni mod"
   },
@@ -601,9 +586,6 @@
   },
   "app.project.versions.already-installed": {
     "message": "Već instalirano"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Režim programera je ukljućen."
   },
   "app.settings.downloading": {
     "message": "Instaliranje v{version}"

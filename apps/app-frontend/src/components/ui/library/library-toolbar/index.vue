@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { PlusIcon, SearchIcon, SquarePlusIcon } from '@modrinth/assets'
-import { Button, defineMessages, Input, useVIntl } from '@modrinth/ui'
-import { computed, inject } from 'vue'
+import { EyeOffIcon, PlusIcon, SearchIcon, SquarePlusIcon } from '@modrinth/assets'
+import { Button, ContextMenu, defineMessages, Input, useVIntl } from '@modrinth/ui'
+import { computed, inject, ref } from 'vue'
 
-import ModrinthSyncMenu from '@/components/ui/ModrinthSyncMenu.vue'
 import FilterMenu from '@/components/ui/library/library-toolbar/filter-menu.vue'
 import NewGroupModal from '@/components/ui/library/library-toolbar/new-group-modal.vue'
 import SortMenu from '@/components/ui/library/library-toolbar/sort-menu.vue'
 import { useLibrary } from '@/components/ui/library/use-library'
+import ModrinthSyncMenu from '@/components/ui/ModrinthSyncMenu.vue'
+import { modlexHideSyncMenu } from '@/helpers/modlex-settings'
 
 const { search, selectedLibraryInstances, openNewGroupModal } = useLibrary()
 const showCreationModal = inject<() => void>('showCreationModal')
@@ -25,6 +26,21 @@ const selectedInstanceIds = computed(
 function openNewGroup() {
 	openNewGroupModal(selectedInstanceIds.value)
 }
+
+const syncContextMenu = ref()
+
+function openSyncContextMenu(event: MouseEvent) {
+	syncContextMenu.value?.open(event, [
+		{
+			id: 'hide_sync_menu',
+			label: 'Скрыть синхронизацию с Modrinth',
+			icon: EyeOffIcon,
+			action: () => {
+				modlexHideSyncMenu.value = true
+			},
+		},
+	])
+}
 </script>
 
 <template>
@@ -38,7 +54,9 @@ function openNewGroup() {
 				clearable
 				wrapper-class="min-w-[16rem] flex-1"
 			/>
-			<ModrinthSyncMenu />
+			<div v-if="!modlexHideSyncMenu" @contextmenu.prevent="openSyncContextMenu">
+				<ModrinthSyncMenu />
+			</div>
 			<Button @click="openNewGroup">
 				<SquarePlusIcon />
 				{{ formatMessage(messages.newGroup) }}
@@ -55,4 +73,5 @@ function openNewGroup() {
 		</div>
 	</div>
 	<NewGroupModal />
+	<ContextMenu ref="syncContextMenu" label="Синхронизация с Modrinth" />
 </template>

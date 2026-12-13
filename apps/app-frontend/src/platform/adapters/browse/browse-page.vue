@@ -46,16 +46,15 @@ import {
 	useDebugLogger,
 	useVIntl,
 } from '@modrinth/ui'
+// ===== MODLEX: таблетки типов CF — тот же компонент, что у Modrinth =====
+import NavTabs from '@modrinth/ui/src/components/base/NavTabs.vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { Ref } from 'vue'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { LocationQuery } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 
-// ===== MODLEX: таблетки типов CF — тот же компонент, что у Modrinth =====
-import NavTabs from '@modrinth/ui/src/components/base/NavTabs.vue'
 // ===== END MODLEX =====
-
 import BrowseSidebarCF from '@/components/ui/BrowseSidebarCF.vue'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
@@ -89,12 +88,12 @@ import {
 	instanceKeys,
 	instanceLinkedProjectQueryOptions,
 } from '@/pages/instance/query-options'
-import { injectCfContentInstall, resolveWorldFolder } from '@/providers/cf-content-install'
 import {
 	createServerInstallContent,
 	provideServerInstallContent,
 } from '@/platform/adapters/browse/server-install-content'
 import { useAppServerBrowse } from '@/platform/adapters/browse/use-app-server-browse'
+import { injectCfContentInstall, resolveWorldFolder } from '@/providers/cf-content-install'
 import { injectContentInstall } from '@/providers/content-install'
 import { injectServerInstall } from '@/providers/server-install'
 import { type BreadcrumbDefinition, injectBreadcrumbManager } from '@/shared/breadcrumbs'
@@ -1699,7 +1698,9 @@ provideBrowseManager({
 					@update:model-value="(val: CfSortField) => ((cfSortField = val), searchCurseForge(0))"
 				>
 					<template #prefix>
-						<span class="font-semibold text-primary">{{ formatMessage(commonMessages.sortByLabel) }}</span>
+						<span class="font-semibold text-primary">{{
+							formatMessage(commonMessages.sortByLabel)
+						}}</span>
 					</template>
 				</Combobox>
 				<div v-if="!cfLoading && cfTotalHits > 20" class="cf-browse__pagination ml-auto">
@@ -1759,7 +1760,6 @@ provideBrowseManager({
 					</template>
 				</ProjectCard>
 			</ProjectCardList>
-
 		</div>
 		<!-- ===== END MODLEX ===== -->
 

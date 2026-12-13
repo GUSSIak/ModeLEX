@@ -124,6 +124,9 @@ export type AppSettings = {
 	 * прокси для http(s)-трафика, не трогая реальную сеть ОС и мультиплеерный
 	 * протокол игры (тот работает через сырые TCP-сокеты, а не HTTP). */
 	modlex_experimental_offline_multiplayer_fix: boolean
+	/** Откуда автоматически скачивать Java: "auto" | "adoptium" | "zulu" |
+	 * "microsoft". Нужно там, где CDN Azul недоступен без VPN. */
+	modlex_java_download_source: string
 
 	/** Локальный закэшированный путь к файлу глобального фона лаунчера
 	 * (картинка/GIF/видео, без ресайза). `null`/пусто — фон не задан. */

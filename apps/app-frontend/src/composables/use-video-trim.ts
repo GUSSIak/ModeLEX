@@ -23,31 +23,32 @@ export function useVideoTrim(
 		let frameHandle = 0
 		const check = () => {
 			if (!active.value) return
-			const limit = end.value > 0 ? Math.min(end.value, video.duration || end.value) : video.duration
+			const limit =
+				end.value > 0 ? Math.min(end.value, video.duration || end.value) : video.duration
 			if (video.currentTime < start.value - 0.05 || (limit && video.currentTime >= limit - 0.02)) {
 				rewind(video)
 				if (!video.paused) video.play().catch(() => {})
 			}
 		}
 		// requestVideoFrameCallback точен до кадра; timeupdate (~4 Гц) — запасной путь
-		const useFrameCallback = typeof (video as any).requestVideoFrameCallback === 'function'
+		const useFrameCallback = typeof video.requestVideoFrameCallback === 'function'
 		const frameLoop = () => {
 			check()
-			frameHandle = (video as any).requestVideoFrameCallback(frameLoop)
+			frameHandle = video.requestVideoFrameCallback(frameLoop)
 		}
 		const onLoaded = () => {
 			if (active.value) rewind(video)
 		}
 		video.addEventListener('loadedmetadata', onLoaded)
 		video.addEventListener('ended', check)
-		if (useFrameCallback) frameHandle = (video as any).requestVideoFrameCallback(frameLoop)
+		if (useFrameCallback) frameHandle = video.requestVideoFrameCallback(frameLoop)
 		else video.addEventListener('timeupdate', check)
 		if (video.readyState >= 1) onLoaded()
 		detach = () => {
 			video.removeEventListener('loadedmetadata', onLoaded)
 			video.removeEventListener('ended', check)
 			video.removeEventListener('timeupdate', check)
-			if (useFrameCallback && frameHandle) (video as any).cancelVideoFrameCallback(frameHandle)
+			if (useFrameCallback && frameHandle) video.cancelVideoFrameCallback(frameHandle)
 		}
 	}
 

@@ -41,14 +41,14 @@ async function syncAll() {
 			return
 		}
 		popup.addPopupNotification({
-				contentType: 'standard',
+			contentType: 'standard',
 			title: 'Синхронизация началась',
 			text: `Переносим ${detection.fresh.length} инстансов из Modrinth App — они появятся в списке по мере готовности.`,
 			type: 'info',
 		})
 		const result = await importModrinthInstances(detection.path, detection.fresh)
 		popup.addPopupNotification({
-				contentType: 'standard',
+			contentType: 'standard',
 			title: 'Перенос запущен',
 			text:
 				`Запущено: ${result.imported.length}. Инстансы появятся в списке, когда копирование закончится.` +

@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "이미지 업로드"
   },
-  "changelog.justNow": {
-    "defaultMessage": "최근"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "앱"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "호스팅"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "플랫폼"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "모음집이 비어 있습니다."
   },

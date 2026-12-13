@@ -245,18 +245,6 @@
   "button.upload-image": {
     "defaultMessage": "Muat naik gambar"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Tadi"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "Aplikasi"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Platform"
-  },
   "collections.label.private": {
     "defaultMessage": "Peribadi"
   },

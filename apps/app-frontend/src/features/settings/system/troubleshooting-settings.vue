@@ -1,13 +1,7 @@
 <script setup lang="ts">
 // ModeLEX: без «Report an ad» и экспорта дебаг-инфо — реклама вырезана, саппорт Modrinth не наш
 import { FolderOpenIcon, TrashIcon } from '@modrinth/assets'
-import {
-	Button,
-	defineMessages,
-	injectNotificationManager,
-	Toggle,
-	useVIntl,
-} from '@modrinth/ui'
+import { Button, defineMessages, injectNotificationManager, Toggle, useVIntl } from '@modrinth/ui'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { ref } from 'vue'
 

@@ -389,15 +389,15 @@ async function removeAll() {
 			<template v-if="card?.overlay">
 				<div class="w-52">
 					<ImageFramer
-					:src="assetUrl(card.overlay)"
-					:aspect="0.75"
-					:focus="card.overlayFocus"
-					:zoom="card.overlayZoom"
-					mock="card"
-					overlay
-					:opacity="card.overlayOpacity ?? 1"
-					@commit="(frame: Frame) => setOverlayFrame('card', frame)"
-				/>
+						:src="assetUrl(card.overlay)"
+						:aspect="0.75"
+						:focus="card.overlayFocus"
+						:zoom="card.overlayZoom"
+						mock="card"
+						overlay
+						:opacity="card.overlayOpacity ?? 1"
+						@commit="(frame: Frame) => setOverlayFrame('card', frame)"
+					/>
 				</div>
 				<div class="flex items-center gap-3">
 					<span class="shrink-0 text-xs text-secondary">Непрозрачность слоя</span>
@@ -458,7 +458,10 @@ async function removeAll() {
 				mock="background"
 				@commit="(frame: Frame) => setPageFrame('background', frame)"
 			/>
-			<div v-if="page?.banner || page?.background || page?.overlay" class="flex items-center justify-between gap-4">
+			<div
+				v-if="page?.banner || page?.background || page?.overlay"
+				class="flex items-center justify-between gap-4"
+			>
 				<h3 class="m-0 text-base font-semibold text-contrast">Анимация</h3>
 				<DropdownSelect
 					:model-value="page.animate"

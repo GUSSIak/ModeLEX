@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Günlükleri görüntüle"
   },
-  "app.ads-consent.accept": {
-    "message": "Tümünü kabul et"
-  },
-  "app.ads-consent.body": {
-    "message": "Reklamlar, Modrinth'i mümkün kılıyor ve içerik üreticilerine yapılan ödemeleri finanse ediyor. Partnerlerimiz, reklamları kişiselleştirmek ve performansı ölçmek amacıyla uygulama içinde çerez depolayabilir veya bunlara erişebilir."
-  },
-  "app.ads-consent.manage": {
-    "message": "Tercihleri yönet"
-  },
-  "app.ads-consent.reject": {
-    "message": "Tümünü reddet"
-  },
-  "app.ads-consent.title": {
-    "message": "Sizin mahremiyetiniz ve reklamlar Modrinth'i nasıl destekler"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Kütüphane kurulumlarını kompakt satır düzeninde göster."
   },
@@ -1421,9 +1406,6 @@
   "app.navigation.next-image": {
     "message": "Sonraki görsel"
   },
-  "app.news.title": {
-    "message": "Haberler"
-  },
   "app.news.view-all": {
     "message": "Tüm haberleri göster"
   },
@@ -1726,12 +1708,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Sarmalayıcı kanca"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Geliştirici modunu aç/kapat"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Geliştirici modu açıldı."
   },
   "app.settings.downloading": {
     "message": "v{version} indiriliyor"
@@ -2537,20 +2513,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Reklamlar, Modrinth'i mümkün kılıyor ve içerik üreticilerine yapılan ödemeleri finanse ediyor. Partnerlerimiz, reklamları kişiselleştirmek ve performansı ölçmek amacıyla uygulama içinde çerez depolayabilir veya bunlara erişebilir. Aşağıdan tercihinizi yönetebilir veya vazgeçebilirsiniz."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Şu anki Discord aktiviteniz olarak, Modrinth App'i gösterin. Bu, örneğe modlar tarafından eklenen Rich Presence'ı etkilemez. Uygulamayı yeniden başlatmayı gerektirir."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth kullanıcı deneyimimizi geliştirmek için ve deneyiminizi kişiselleştirmek için anonimleştirilmiş analiz ve kullanım verilerini toplar. Bu seçeneği devre dışı bırakarak, bundan vazgeçmiş olursunuz ve verileriniz artık toplanmayacaktır."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetri"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Bir yükleme işlemi kuyrukta beklerken veya devam ederken Ayrıntıları Kopyala eylemini gösterir. Bu eylem, başarısız olan veya kesintiye uğrayan yüklemeler için her zaman kullanılabilir."
@@ -2590,9 +2557,6 @@
   },
   "app.settings.resource-management.debug-info.export": {
     "message": "Hata Ayıklama Bilgilerini Dışa Aktar"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Hata Ayıklama Bilgisi"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Uygulamanın bir kerede indirebileceği dosya sayısı. Bağlantınızda indirmeler kararsız ise bu değeri düşürün. Uygulamanın yeniden başlatılması gerekir."

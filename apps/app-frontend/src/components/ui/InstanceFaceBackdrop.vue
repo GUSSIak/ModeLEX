@@ -50,8 +50,7 @@ const scrim = computed(() =>
 		aria-hidden="true"
 	>
 		<div v-if="rest" class="absolute inset-0">
-			<CustomizationImage :src="rest" :position="position"
-				:zoom="face?.zoom" :max-size="maxSize" />
+			<CustomizationImage :src="rest" :position="position" :zoom="face?.zoom" :max-size="maxSize" />
 		</div>
 		<div
 			v-if="hoverSrc && (always || everHovered)"

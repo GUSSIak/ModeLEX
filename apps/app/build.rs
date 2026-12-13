@@ -77,6 +77,7 @@ fn main() {
                         "jre_get_jre",
                         "jre_test_jre",
                         "jre_auto_install_java",
+                        "jre_cancel_java_install",
                         "jre_get_max_memory",
                     ])
                     .default_permission(

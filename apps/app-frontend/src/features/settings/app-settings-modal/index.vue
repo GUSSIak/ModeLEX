@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// ModLEX: скин «Классика» — надстройка поверх новых вкладок, апстрим не правим
+import './classic-settings.css'
+
 import {
 	CodeIcon,
 	CoffeeIcon,
@@ -32,6 +35,7 @@ import { getVersion } from '@tauri-apps/api/app'
 import { platform as getOsPlatform, version as getOsVersion } from '@tauri-apps/plugin-os'
 import { computed, nextTick, ref, watch } from 'vue'
 
+import modlexLogo from '@/assets/ml-logo.svg?url'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import PrivacySettings from '@/features/settings/account/privacy-settings.vue'
 import ProfileSettings from '@/features/settings/account/profile-settings.vue'
@@ -51,9 +55,6 @@ import SyncingSettings from '@/features/settings/syncing/syncing-settings.vue'
 import ResourceManagementSettings from '@/features/settings/system/resource-management-settings/index.vue'
 import TroubleshootingSettings from '@/features/settings/system/troubleshooting-settings.vue'
 import { modlexClassicSettings, modlexExperiencedModeUnlocked } from '@/helpers/modlex-settings'
-
-// ModLEX: скин «Классика» — надстройка поверх новых вкладок, апстрим не правим
-import './classic-settings.css'
 import { injectAppUpdateDownloadProgress } from '@/providers/download-progress.ts'
 
 import { provideAppSettingsModal, type UnsavedChangesController } from './context'
@@ -219,7 +220,7 @@ const tabs = [
 	{
 		name: defineMessage({
 			id: 'app.settings.tabs.modlex-advanced',
-			defaultMessage: 'Для опытных',
+			defaultMessage: 'Advanced users',
 		}),
 		category: tabCategories.modlex,
 		icon: ShieldAlertIcon,
@@ -337,7 +338,14 @@ function showInstanceDefaults(tab: InstanceDefaultsTab): void {
 	modal.value?.show()
 }
 
-defineExpose({ show, showProfile, isSettingsOpen, showFeatureFlags, showSyncedOptions, showInstanceDefaults })
+defineExpose({
+	show,
+	showProfile,
+	isSettingsOpen,
+	showFeatureFlags,
+	showSyncedOptions,
+	showInstanceDefaults,
+})
 
 const { progress, version: downloadingVersion } = injectAppUpdateDownloadProgress()
 
@@ -354,6 +362,9 @@ const { data: appInfo } = useQuery({
 // Версия релиза modrinth/code, от которой сейчас отталкивается форк ModLEX —
 // обновляется вручную после синхронизации с апстримом.
 const MODRINTH_BASE_VERSION = '0.22.1'
+
+// Логотип Module Lab — локальный ассет проекта, доступен и при сборке.
+const modlexLogoUrl = modlexLogo
 
 // ModLEX: dev-вкладки и вкладка «Для опытных» могут появиться/исчезнуть прямо
 // при открытом окне (devMode — секретной фразой, тумблер «Для опытных» — на
@@ -419,7 +430,7 @@ const messages = defineMessages({
 						<ProgressBar :progress="progress" />
 					</template>
 				</div>
-				<div class="flex items-center gap-3">
+				<div class="flex items-center gap-3 justify-between w-full">
 					<div v-if="appInfo" class="max-w-[200px]">
 						<p class="m-0">
 							{{ formatMessage(messages.appVersion, { version: appInfo.version }) }}
@@ -431,6 +442,12 @@ const messages = defineMessages({
 							{{ appInfo.osVersion }}
 						</p>
 					</div>
+					<img
+						v-if="modlexLogoUrl"
+						:src="modlexLogoUrl"
+						alt="Module Lab"
+						class="h-14 w-auto object-contain opacity-70 hover:opacity-100 transition-opacity"
+					/>
 				</div>
 			</div>
 		</template>

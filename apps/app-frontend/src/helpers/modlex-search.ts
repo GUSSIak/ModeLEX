@@ -9,26 +9,102 @@
 // гласные выбрасываются. «CurseForge», «курсфордж», «курсефордже» → одно и то же.
 
 const RU_TO_LAT: Record<string, string> = {
-	а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i',
-	й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't',
-	у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '',
-	э: 'e', ю: 'u', я: 'a',
+	а: 'a',
+	б: 'b',
+	в: 'v',
+	г: 'g',
+	д: 'd',
+	е: 'e',
+	ё: 'e',
+	ж: 'zh',
+	з: 'z',
+	и: 'i',
+	й: 'y',
+	к: 'k',
+	л: 'l',
+	м: 'm',
+	н: 'n',
+	о: 'o',
+	п: 'p',
+	р: 'r',
+	с: 's',
+	т: 't',
+	у: 'u',
+	ф: 'f',
+	х: 'h',
+	ц: 'ts',
+	ч: 'ch',
+	ш: 'sh',
+	щ: 'sh',
+	ъ: '',
+	ы: 'i',
+	ь: '',
+	э: 'e',
+	ю: 'u',
+	я: 'a',
 }
 
 const EN_TO_RU_LAYOUT: Record<string, string> = {
-	q: 'й', w: 'ц', e: 'у', r: 'к', t: 'е', y: 'н', u: 'г', i: 'ш', o: 'щ', p: 'з',
-	'[': 'х', ']': 'ъ', a: 'ф', s: 'ы', d: 'в', f: 'а', g: 'п', h: 'р', j: 'о', k: 'л',
-	l: 'д', ';': 'ж', "'": 'э', z: 'я', x: 'ч', c: 'с', v: 'м', b: 'и', n: 'т', m: 'ь',
-	',': 'б', '.': 'ю',
+	q: 'й',
+	w: 'ц',
+	e: 'у',
+	r: 'к',
+	t: 'е',
+	y: 'н',
+	u: 'г',
+	i: 'ш',
+	o: 'щ',
+	p: 'з',
+	'[': 'х',
+	']': 'ъ',
+	a: 'ф',
+	s: 'ы',
+	d: 'в',
+	f: 'а',
+	g: 'п',
+	h: 'р',
+	j: 'о',
+	k: 'л',
+	l: 'д',
+	';': 'ж',
+	"'": 'э',
+	z: 'я',
+	x: 'ч',
+	c: 'с',
+	v: 'м',
+	b: 'и',
+	n: 'т',
+	m: 'ь',
+	',': 'б',
+	'.': 'ю',
 }
 const RU_TO_EN_LAYOUT: Record<string, string> = Object.fromEntries(
 	Object.entries(EN_TO_RU_LAYOUT).map(([en, ru]) => [ru, en]),
 )
 
 const CONSONANT_CLASS: Record<string, string> = {
-	b: 'P', p: 'P', d: 'T', t: 'T', g: 'K', k: 'K', q: 'K', c: 'K', v: 'F', w: 'F', f: 'F',
-	z: 'S', s: 'S', j: 'J', h: 'H', l: 'L', m: 'M', n: 'N', r: 'R',
-	J: 'J', F: 'F', K: 'K',
+	b: 'P',
+	p: 'P',
+	d: 'T',
+	t: 'T',
+	g: 'K',
+	k: 'K',
+	q: 'K',
+	c: 'K',
+	v: 'F',
+	w: 'F',
+	f: 'F',
+	z: 'S',
+	s: 'S',
+	j: 'J',
+	h: 'H',
+	l: 'L',
+	m: 'M',
+	n: 'N',
+	r: 'R',
+	J: 'J',
+	F: 'F',
+	K: 'K',
 }
 
 function normalize(text: string): string {
@@ -36,7 +112,9 @@ function normalize(text: string): string {
 }
 
 function tokenize(text: string): string[] {
-	return normalize(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+	return normalize(text)
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter(Boolean)
 }
 
 function swapLayout(text: string): string {
@@ -79,11 +157,7 @@ function distance(a: string, b: string, limit: number): number {
 		prev[0] = i
 		for (let j = 1; j <= b.length; j++) {
 			const temp = prev[j]
-			prev[j] = Math.min(
-				prev[j] + 1,
-				prev[j - 1] + 1,
-				diagonal + (a[i - 1] === b[j - 1] ? 0 : 1),
-			)
+			prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1))
 			diagonal = temp
 		}
 	}
@@ -100,7 +174,8 @@ function tokenMatches(query: QueryToken, haystackNorm: string, haystackWords: st
 	const sk = query.skeleton
 	if (sk.length < 2) return false
 	// Короткий скелет (видео/видио, гиф/GIF): только точное совпадение скелета целого слова
-	if (sk.length < 3) return query.raw.length >= 3 && haystackWords.some((word) => phoneticSkeleton(word) === sk)
+	if (sk.length < 3)
+		return query.raw.length >= 3 && haystackWords.some((word) => phoneticSkeleton(word) === sk)
 	const tolerance = sk.length >= 6 ? 2 : sk.length >= 4 ? 1 : 0
 	for (const word of haystackWords) {
 		const hs = phoneticSkeleton(word)

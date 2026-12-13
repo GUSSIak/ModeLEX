@@ -14,6 +14,7 @@ pub fn init<R: tauri::Runtime>() -> TauriPlugin<R> {
             jre_get_jre,
             jre_test_jre,
             jre_auto_install_java,
+            jre_cancel_java_install,
             jre_get_max_memory,
         ])
         .build()
@@ -55,6 +56,11 @@ pub async fn jre_test_jre(path: PathBuf, major_version: u32) -> Result<bool> {
 #[tauri::command]
 pub async fn jre_auto_install_java(java_version: u32) -> Result<PathBuf> {
     Ok(jre::auto_install_java(java_version).await?)
+}
+
+#[tauri::command]
+pub async fn jre_cancel_java_install(java_version: u32) -> Result<bool> {
+    Ok(jre::cancel_java_install(java_version))
 }
 
 // Gets the maximum memory a system has available.

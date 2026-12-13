@@ -101,22 +101,13 @@ onScopeDispose(() => {
 
 		<!-- Состояние загрузки -->
 		<div v-if="newsLoading" class="w-full flex flex-col items-center justify-center py-8">
-			<div
-				class="w-8 h-8 border-4 border-brand/30 border-t-brand rounded-full animate-spin"
-			></div>
+			<div class="w-8 h-8 border-4 border-brand/30 border-t-brand rounded-full animate-spin"></div>
 			<p class="text-secondary text-sm mt-3">Загрузка новостей...</p>
 		</div>
 
 		<!-- Новости -->
-		<div
-			v-else-if="news && news.length > 0"
-			class="space-y-4 flex flex-col items-center w-full"
-		>
-			<NewsArticleCard
-				v-for="(item, index) in news"
-				:key="`news-${index}`"
-				:article="item"
-			/>
+		<div v-else-if="news && news.length > 0" class="space-y-4 flex flex-col items-center w-full">
+			<NewsArticleCard v-for="(item, index) in news" :key="`news-${index}`" :article="item" />
 			<ButtonLink
 				type="colored"
 				color="brand"
@@ -131,17 +122,13 @@ onScopeDispose(() => {
 			>
 				<NewspaperIcon />
 				{{
-					modlexNewsSource === 'github'
-						? 'View all releases'
-						: formatMessage(messages.viewAllNews)
+					modlexNewsSource === 'github' ? 'View all releases' : formatMessage(messages.viewAllNews)
 				}}
 			</ButtonLink>
 		</div>
 
 		<!-- Нет новостей (только если не off) -->
-		<div v-else class="text-secondary text-sm py-4 text-center w-full">
-			Нет доступных новостей
-		</div>
+		<div v-else class="text-secondary text-sm py-4 text-center w-full">Нет доступных новостей</div>
 	</div>
 	<!-- ===== END MODLEX NEWS ===== -->
 </template>

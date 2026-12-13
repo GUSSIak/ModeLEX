@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "Tải ảnh lên"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Vừa xong"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "Ứng dụng"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Nền tảng"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "Bộ sưu tập này đang trống."
   },

@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "Загрузить изображение"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Только что"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "App"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Платформа"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "Коллекция пуста."
   },

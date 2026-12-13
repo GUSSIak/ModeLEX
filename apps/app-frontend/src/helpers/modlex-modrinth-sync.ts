@@ -1,4 +1,8 @@
-import { get_default_launcher_path, get_importable_instances, import_instance } from '@/helpers/import.js'
+import {
+	get_default_launcher_path,
+	get_importable_instances,
+	import_instance,
+} from '@/helpers/import.js'
 import { list } from '@/helpers/instance'
 
 // Синхронизация с настоящим Modrinth App: находим его инстансы и переносим в ModLEX. Повторная

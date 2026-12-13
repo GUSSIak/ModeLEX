@@ -6,6 +6,7 @@ import {
 import { type Ref, ref } from 'vue'
 
 import { requestAiAgentHelp } from '@/composables/use-ai-agent-bridge'
+import i18n from '@/i18n.config'
 
 export class AppNotificationManager extends AbstractWebNotificationManager {
 	// MODLEX: переопределяем базовый handleError() — тот же текст/заголовок,
@@ -15,15 +16,14 @@ export class AppNotificationManager extends AbstractWebNotificationManager {
 	handleError = (error: Error): void => {
 		const message = (error as { message?: string })?.message ?? String(error)
 		this.addNotification({
-			title: 'An error occurred',
+			title: i18n.global.t('app.error.generic'),
 			text: message,
 			type: 'error',
 			buttons: [
 				{
-					label: 'Спросить ИИ',
+					label: i18n.global.t('app.error.ask-ai'),
 					keepOpen: true,
-					action: () =>
-						requestAiAgentHelp(`У меня в лаунчере ошибка: "${message}". Нужна помощь с этим.`),
+					action: () => requestAiAgentHelp(i18n.global.t('app.error.ai-prompt', { message })),
 				},
 			],
 		})

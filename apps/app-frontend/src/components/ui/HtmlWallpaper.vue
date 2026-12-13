@@ -22,10 +22,12 @@ const props = defineProps<{
 const emit = defineEmits<{
 	(e: 'palette', hex: string): void
 	(e: 'layout', hint: unknown): void
+	(e: 'ready'): void
 }>()
 
 // только карточки главной страницы: на библиотеке, странице инстанса и т.д. обои карточки не трогают
-const CARD_SELECTOR = '[data-modlex-home] [data-library-instance-card], [data-modlex-home] [data-modlex-jumpin]'
+const CARD_SELECTOR =
+	'[data-modlex-home] [data-library-instance-card], [data-modlex-home] [data-modlex-jumpin]'
 const MAX_CARDS = 300
 
 const frame = ref<HTMLIFrameElement | null>(null)
@@ -50,7 +52,13 @@ function sendState() {
 	post({
 		type: 'state',
 		paused: !props.animated || !windowFocused.value || gameRunning.value,
-		reason: !props.animated ? 'user' : gameRunning.value ? 'game' : !windowFocused.value ? 'blur' : null,
+		reason: !props.animated
+			? 'user'
+			: gameRunning.value
+				? 'game'
+				: !windowFocused.value
+					? 'blur'
+					: null,
 		fpsLimit: props.fpsLimit ?? 60,
 		volume: props.volume ?? 0,
 	})
@@ -72,13 +80,23 @@ function cardIdOf(element: HTMLElement): string | null {
 	if (jumpKey) return 'jump:' + jumpKey
 	const instanceId = element.dataset.instanceId
 	if (!instanceId) return null
-	return 'lib:' + instanceId + (element.dataset.instanceGroup ? '@' + element.dataset.instanceGroup : '')
+	return (
+		'lib:' + instanceId + (element.dataset.instanceGroup ? '@' + element.dataset.instanceGroup : '')
+	)
 }
 
 function collectCards() {
 	const frameRect = frame.value?.getBoundingClientRect()
 	cardIndex.clear()
-	const cards: { id: string; kind: string; x: number; y: number; w: number; h: number; hover: boolean }[] = []
+	const cards: {
+		id: string
+		kind: string
+		x: number
+		y: number
+		w: number
+		h: number
+		hover: boolean
+	}[] = []
 	if (!frameRect) return cards
 	const elements = document.querySelectorAll<HTMLElement>(CARD_SELECTOR)
 	for (const element of elements) {
@@ -105,7 +123,9 @@ function cardsTick() {
 	cardsRaf = requestAnimationFrame(cardsTick)
 	if (!loaded.value || !props.animated || !windowFocused.value) return
 	const cards = collectCards()
-	const signature = cards.map((c) => `${c.id}${c.x},${c.y},${c.w},${c.h}${c.hover ? 'h' : ''}`).join('|')
+	const signature = cards
+		.map((c) => `${c.id}${c.x},${c.y},${c.w},${c.h}${c.hover ? 'h' : ''}`)
+		.join('|')
 	if (signature === lastCardsSignature) return
 	lastCardsSignature = signature
 	post({ type: 'cards', cards })
@@ -134,7 +154,9 @@ function resetCardTransforms() {
 }
 
 const clampNumber = (value: unknown, min: number, max: number, fallback: number) =>
-	typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
+	typeof value === 'number' && Number.isFinite(value)
+		? Math.min(max, Math.max(min, value))
+		: fallback
 
 function applyCardTransforms(items: unknown) {
 	if (!cardsSubscribed || !Array.isArray(items)) return
@@ -182,6 +204,7 @@ function onWallpaperMessage(event: MessageEvent) {
 
 function onLoad() {
 	loaded.value = true
+	emit('ready')
 	sendSize()
 	sendTheme()
 	sendState()
@@ -211,7 +234,9 @@ function flushMove() {
 function onPointerMove(event: PointerEvent) {
 	if (!loaded.value || !props.animated) return
 	if (cardsSubscribed) {
-		const card = (document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null)?.closest<HTMLElement>(CARD_SELECTOR)
+		const card = (
+			document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null
+		)?.closest<HTMLElement>(CARD_SELECTOR)
 		hoverCardId = card ? cardIdOf(card) : null
 	}
 	pendingMove = { x: event.clientX, y: event.clientY, buttons: event.buttons }
@@ -261,7 +286,10 @@ onBeforeUnmount(() => {
 	resizeObserver?.disconnect()
 })
 
-watch(() => [props.animated, windowFocused.value, gameRunning.value, props.fpsLimit, props.volume], sendState)
+watch(
+	() => [props.animated, windowFocused.value, gameRunning.value, props.fpsLimit, props.volume],
+	sendState,
+)
 watch(
 	() => props.animated,
 	(animated) => {

@@ -69,10 +69,7 @@ function ensureLoaded(instanceId: string) {
 }
 
 /** Вкладка «Оформление» сообщает свежее состояние — остальные места обновляются сразу */
-export function setInstanceCustomization(
-	instanceId: string,
-	value: InstanceCustomization | null,
-) {
+export function setInstanceCustomization(instanceId: string, value: InstanceCustomization | null) {
 	entries.set(instanceId, {
 		value,
 		loadedAt: Date.now(),
@@ -112,8 +109,7 @@ export function useInstanceCustomization(
 	/** Можно ли проигрывать анимации: режим «всё» и включённый тумблер анимаций */
 	const animations = computed(
 		() =>
-			force ||
-			(modlexInstanceCustomizationMode.value === 'all' && modlexInstanceAnimations.value),
+			force || (modlexInstanceCustomizationMode.value === 'all' && modlexInstanceAnimations.value),
 	)
 
 	function src(path: string | null | undefined): string | null {

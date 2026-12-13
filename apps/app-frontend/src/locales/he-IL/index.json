@@ -128,21 +128,6 @@
   "app.action-bar.view-logs": {
     "message": "צפה בלוגים"
   },
-  "app.ads-consent.accept": {
-    "message": "קבל הכל"
-  },
-  "app.ads-consent.body": {
-    "message": "פרסומות מאפשרות את הפעילות של Modrinth ואת הון התשלום ליוצרים. ייתכן כי השותפים שלנו ישמרו או יגשו לעוגיות באפליקציה על מנת להגיש פרסומות אישיות ולמדוד ביצועים."
-  },
-  "app.ads-consent.manage": {
-    "message": "ניהול העדפות"
-  },
-  "app.ads-consent.reject": {
-    "message": "דחה הכל"
-  },
-  "app.ads-consent.title": {
-    "message": "הפרטיות שלך ואיך פרסומות תומכות בModrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "הצכ התקנות בפריסת שורות קומפקטית."
   },
@@ -1313,9 +1298,6 @@
   "app.navigation.next-image": {
     "message": "תמונה הבאה"
   },
-  "app.news.title": {
-    "message": "חדשות"
-  },
   "app.news.view-all": {
     "message": "ראה את כל החדשות"
   },
@@ -1459,9 +1441,6 @@
   },
   "app.settings.default-instance-options.pre-launch-hook.placeholder": {
     "message": "הכנס פקודת לפני-הפעלה..."
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "מצב מפתח מופעל."
   },
   "app.settings.downloading": {
     "message": "מוריד גרסה {version}"

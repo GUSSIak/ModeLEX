@@ -34,8 +34,8 @@ import { listen } from '@tauri-apps/api/event'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { useAppSettings } from '@/composables/use-app-settings'
 import { pendingAiAgentHelpRequest } from '@/composables/use-ai-agent-bridge'
+import { useAppSettings } from '@/composables/use-app-settings'
 import { get as getInstance } from '@/helpers/instance'
 import {
 	type AgentStepOutcome,
@@ -87,9 +87,12 @@ watch(
 // Короткие пояснения к моделям Groq — сам API отдаёт только id, без описания,
 // поэтому список знаний ведём тут вручную и обновляем по мере смены линейки.
 const MODEL_DESCRIPTIONS: Record<string, string> = {
-	'openai/gpt-oss-120b': 'Самая толковая из бесплатных, но быстрее сажает общий бесплатный пул ключей.',
-	'openai/gpt-oss-20b': 'По умолчанию. Компактнее и быстрее 120b, бережнее к общему лимиту — ответы попроще.',
-	'groq/compound': 'Умеет искать в интернете и выполнять код, но не умеет пользоваться инструментами лаунчера.',
+	'openai/gpt-oss-120b':
+		'Самая толковая из бесплатных, но быстрее сажает общий бесплатный пул ключей.',
+	'openai/gpt-oss-20b':
+		'По умолчанию. Компактнее и быстрее 120b, бережнее к общему лимиту — ответы попроще.',
+	'groq/compound':
+		'Умеет искать в интернете и выполнять код, но не умеет пользоваться инструментами лаунчера.',
 	'groq/compound-mini': 'Облегчённая версия compound — та же оговорка про инструменты лаунчера.',
 	'allam-2-7b': 'Специализация на арабском языке — для агента на русском не подходит.',
 }
@@ -869,8 +872,8 @@ function onInputKeydown(event: KeyboardEvent) {
 					</div>
 					<p class="ai-panel__settings-desc">
 						Установка, удаление и смена версий модов будут выполняться сразу, без карточки
-						подтверждения. Не влияет на действия, которые требуют доступа к системным данным —
-						их всегда нужно подтверждать отдельно.
+						подтверждения. Не влияет на действия, которые требуют доступа к системным данным — их
+						всегда нужно подтверждать отдельно.
 					</p>
 
 					<div class="ai-panel__settings-row">
@@ -887,9 +890,9 @@ function onInputKeydown(event: KeyboardEvent) {
 						/>
 					</div>
 					<p class="ai-panel__settings-desc">
-						Сколько действий подряд агент может выполнить сам, прежде чем ответить или
-						остановиться с "не смог разобраться". 0 — использовать значение по умолчанию.
-						Комплексные задачи (заменить сразу много модов) могут требовать большего лимита.
+						Сколько действий подряд агент может выполнить сам, прежде чем ответить или остановиться
+						с "не смог разобраться". 0 — использовать значение по умолчанию. Комплексные задачи
+						(заменить сразу много модов) могут требовать большего лимита.
 					</p>
 
 					<template v-if="appSettings.devMode && devPingAvailable">
@@ -919,14 +922,8 @@ function onInputKeydown(event: KeyboardEvent) {
 								Пингую все ключи, это может занять некоторое время…
 							</p>
 							<div v-else-if="poolPingResults" class="ai-panel__pool-ping-list">
-								<p v-if="poolPingResults.length === 0" class="ai-panel__settings-desc">
-									Пул пуст.
-								</p>
-								<div
-									v-for="(result, i) in poolPingResults"
-									:key="i"
-									class="ai-panel__key-ping-row"
-								>
+								<p v-if="poolPingResults.length === 0" class="ai-panel__settings-desc">Пул пуст.</p>
+								<div v-for="(result, i) in poolPingResults" :key="i" class="ai-panel__key-ping-row">
 									<KeyIcon class="ai-panel__key-ping-icon" />
 									<span class="ai-panel__key-ping-provider">{{ result.provider }}</span>
 									<span
@@ -953,143 +950,147 @@ function onInputKeydown(event: KeyboardEvent) {
 				/>
 
 				<template v-if="!showSettings">
-				<div ref="scrollEl" class="ai-panel__messages">
-					<div v-if="renderItems.length === 0" class="ai-panel__empty">
-						<BotIcon class="ai-panel__empty-icon" />
-						<p class="ai-panel__empty-text">
-							Спроси про ошибку, моды, сборки или настройку лаунчера — помогу разобраться.
-						</p>
-					</div>
-
-					<template v-for="item in renderItems" :key="item.id">
-						<div
-							v-if="item.kind === 'text'"
-							class="ai-message"
-							:class="`ai-message--${item.role}`"
-						>
-							{{ item.content }}
+					<div ref="scrollEl" class="ai-panel__messages">
+						<div v-if="renderItems.length === 0" class="ai-panel__empty">
+							<BotIcon class="ai-panel__empty-icon" />
+							<p class="ai-panel__empty-text">
+								Спроси про ошибку, моды, сборки или настройку лаунчера — помогу разобраться.
+							</p>
 						</div>
 
-						<div
-							v-else
-							class="ai-tool-call"
-							:class="{ 'ai-tool-call--pending': pendingCall?.id === item.id }"
-						>
-							<button
-								type="button"
-								class="ai-tool-call__header"
-								@click="toggleToolExpanded(item.id)"
+						<template v-for="item in renderItems" :key="item.id">
+							<div
+								v-if="item.kind === 'text'"
+								class="ai-message"
+								:class="`ai-message--${item.role}`"
 							>
-								<WrenchIcon class="ai-tool-call__icon" />
-								<span class="ai-tool-call__label">{{ toolLabel(item.name) }}</span>
-								<svg
-									v-if="item.result === null && pendingCall?.id !== item.id"
-									class="ai-paw ai-paw--sm"
-									viewBox="0 0 24 24"
-									aria-hidden="true"
-								><use href="#modlex-ai-paw" /></svg>
-								<component
-									:is="expandedTools.has(item.id) ? ChevronDownIcon : ChevronRightIcon"
-									class="ai-tool-call__chevron"
-								/>
-							</button>
-							<div v-if="expandedTools.has(item.id)" class="ai-tool-call__details">
-								<div class="ai-tool-call__section">
-									<span class="ai-tool-call__section-title">Аргументы</span>
-									<pre>{{ formatToolArguments(item.arguments) }}</pre>
-								</div>
-								<div v-if="item.result !== null" class="ai-tool-call__section">
-									<span class="ai-tool-call__section-title">Результат</span>
-									<pre>{{ item.result }}</pre>
-								</div>
+								{{ item.content }}
 							</div>
-							<!-- Вне тумблера "развернуть" — подтверждение должно быть видно
+
+							<div
+								v-else
+								class="ai-tool-call"
+								:class="{ 'ai-tool-call--pending': pendingCall?.id === item.id }"
+							>
+								<button
+									type="button"
+									class="ai-tool-call__header"
+									@click="toggleToolExpanded(item.id)"
+								>
+									<WrenchIcon class="ai-tool-call__icon" />
+									<span class="ai-tool-call__label">{{ toolLabel(item.name) }}</span>
+									<svg
+										v-if="item.result === null && pendingCall?.id !== item.id"
+										class="ai-paw ai-paw--sm"
+										viewBox="0 0 24 24"
+										aria-hidden="true"
+									>
+										<use href="#modlex-ai-paw" />
+									</svg>
+									<component
+										:is="expandedTools.has(item.id) ? ChevronDownIcon : ChevronRightIcon"
+										class="ai-tool-call__chevron"
+									/>
+								</button>
+								<div v-if="expandedTools.has(item.id)" class="ai-tool-call__details">
+									<div class="ai-tool-call__section">
+										<span class="ai-tool-call__section-title">Аргументы</span>
+										<pre>{{ formatToolArguments(item.arguments) }}</pre>
+									</div>
+									<div v-if="item.result !== null" class="ai-tool-call__section">
+										<span class="ai-tool-call__section-title">Результат</span>
+										<pre>{{ item.result }}</pre>
+									</div>
+								</div>
+								<!-- Вне тумблера "развернуть" — подтверждение должно быть видно
 							     и доступно кликом сразу, без необходимости разворачивать
 							     карточку ради двух кнопок. -->
-							<div v-if="pendingCall?.id === item.id" class="ai-tool-call__confirm">
-								<p class="ai-tool-call__confirm-text">
-									{{ describePendingAction(item.name, item.arguments) }}
-								</p>
-								<div class="ai-tool-call__confirm-actions">
-									<Button
-										type="colored"
-										color="red"
-										native-type="button"
-										:disabled="sending"
-										@click="confirmPending(false)"
-									>
-										<XIcon />
-										Отклонить
-									</Button>
-									<Button
-										type="colored"
-										color="brand"
-										native-type="button"
-										:disabled="sending"
-										@click="confirmPending(true)"
-									>
-										<CheckIcon />
-										Подтвердить
-									</Button>
+								<div v-if="pendingCall?.id === item.id" class="ai-tool-call__confirm">
+									<p class="ai-tool-call__confirm-text">
+										{{ describePendingAction(item.name, item.arguments) }}
+									</p>
+									<div class="ai-tool-call__confirm-actions">
+										<Button
+											type="colored"
+											color="red"
+											native-type="button"
+											:disabled="sending"
+											@click="confirmPending(false)"
+										>
+											<XIcon />
+											Отклонить
+										</Button>
+										<Button
+											type="colored"
+											color="brand"
+											native-type="button"
+											:disabled="sending"
+											@click="confirmPending(true)"
+										>
+											<CheckIcon />
+											Подтвердить
+										</Button>
+									</div>
 								</div>
 							</div>
+						</template>
+
+						<div v-if="sending" class="ai-message ai-message--assistant ai-message--pending">
+							<span class="ai-paw-trail" aria-hidden="true">
+								<svg class="ai-paw" viewBox="0 0 24 24"><use href="#modlex-ai-paw" /></svg>
+								<svg class="ai-paw" viewBox="0 0 24 24"><use href="#modlex-ai-paw" /></svg>
+								<svg class="ai-paw" viewBox="0 0 24 24"><use href="#modlex-ai-paw" /></svg>
+							</span>
 						</div>
-					</template>
-
-					<div v-if="sending" class="ai-message ai-message--assistant ai-message--pending">
-						<span class="ai-paw-trail" aria-hidden="true">
-							<svg class="ai-paw" viewBox="0 0 24 24"><use href="#modlex-ai-paw" /></svg>
-							<svg class="ai-paw" viewBox="0 0 24 24"><use href="#modlex-ai-paw" /></svg>
-							<svg class="ai-paw" viewBox="0 0 24 24"><use href="#modlex-ai-paw" /></svg>
-						</span>
 					</div>
-				</div>
 
-				<div v-if="chatError" class="ai-panel__chat-error-row">
-					<p class="ai-panel__chat-error">{{ chatError }}</p>
-					<IconButton
-						v-if="lastFailedKind"
-						v-tooltip="'Повторить попытку'"
-						label="Повторить попытку"
-						native-type="button"
-						:disabled="sending"
-						@click="retryLastAction"
-					>
-						<RefreshCwIcon />
-					</IconButton>
-				</div>
+					<div v-if="chatError" class="ai-panel__chat-error-row">
+						<p class="ai-panel__chat-error">{{ chatError }}</p>
+						<IconButton
+							v-if="lastFailedKind"
+							v-tooltip="'Повторить попытку'"
+							label="Повторить попытку"
+							native-type="button"
+							:disabled="sending"
+							@click="retryLastAction"
+						>
+							<RefreshCwIcon />
+						</IconButton>
+					</div>
 
-				<div class="ai-panel__input-row">
-					<textarea
-						ref="inputEl"
-						v-model="input"
-						class="ai-panel__textarea"
-						rows="1"
-						:placeholder="pendingCall ? 'Сначала разберись с действием выше...' : 'Написать сообщение...'"
-						:disabled="sending || !!pendingCall"
-						@keydown="onInputKeydown"
-					/>
-					<IconButton
-						v-if="sending"
-						v-tooltip="'Остановить'"
-						label="Остановить"
-						native-type="button"
-						color="red"
-						@click="stopAgent"
-					>
-						<StopCircleIcon />
-					</IconButton>
-					<Button
-						v-else
-						type="colored"
-						color="brand"
-						native-type="button"
-						:disabled="!input.trim() || !!pendingCall"
-						@click="send"
-					>
-						<SendIcon />
-					</Button>
-				</div>
+					<div class="ai-panel__input-row">
+						<textarea
+							ref="inputEl"
+							v-model="input"
+							class="ai-panel__textarea"
+							rows="1"
+							:placeholder="
+								pendingCall ? 'Сначала разберись с действием выше...' : 'Написать сообщение...'
+							"
+							:disabled="sending || !!pendingCall"
+							@keydown="onInputKeydown"
+						/>
+						<IconButton
+							v-if="sending"
+							v-tooltip="'Остановить'"
+							label="Остановить"
+							native-type="button"
+							color="red"
+							@click="stopAgent"
+						>
+							<StopCircleIcon />
+						</IconButton>
+						<Button
+							v-else
+							type="colored"
+							color="brand"
+							native-type="button"
+							:disabled="!input.trim() || !!pendingCall"
+							@click="send"
+						>
+							<SendIcon />
+						</Button>
+					</div>
 				</template>
 			</div>
 		</Transition>

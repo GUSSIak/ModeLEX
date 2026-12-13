@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Protokolle anzeigen"
   },
-  "app.ads-consent.accept": {
-    "message": "Alle akzeptieren"
-  },
-  "app.ads-consent.body": {
-    "message": "Werbung ermöglicht Modrinth und finanziert die Auszahlungen an die Ersteller. Unsere Partner speichern möglicherweise Cookies in der App oder greifen auf diese zu, um Werbung zu personalisieren und die Leistung zu messen."
-  },
-  "app.ads-consent.manage": {
-    "message": "Einstellungen verwalten"
-  },
-  "app.ads-consent.reject": {
-    "message": "Alle ablehnen"
-  },
-  "app.ads-consent.title": {
-    "message": "Deine Privatsphäre und wie Werbung Modrinth unterstützt"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Bibliotheksinstanzen in einem kompakten Zeilenlayout anzeigen."
   },
@@ -1421,9 +1406,6 @@
   "app.navigation.next-image": {
     "message": "Nächstes Bild"
   },
-  "app.news.title": {
-    "message": "Neuigkeiten"
-  },
   "app.news.view-all": {
     "message": "Alle Neuigkeiten anzeigen"
   },
@@ -1726,12 +1708,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Wrapper-Hook"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Entwicklermodus umschalten"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Entwicklermodus aktiviert."
   },
   "app.settings.downloading": {
     "message": "v{version} wird heruntergeladen"
@@ -2750,20 +2726,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Werbung ermöglicht Modrinth und finanziert die Auszahlungen an die Ersteller. Unsere Partner speichern möglicherweise Cookies in der App oder greifen auf diese zu, um Werbung zu personalisieren und die Leistung zu messen. Du kannst dies unten deaktivieren oder deine Einstellungen verwalten."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Zeige ModLEX App als deine aktuelle Aktivität auf Discord. Dies betrifft nicht Rich Presence die von Mods zu Instanzen hinzugefügt wird. Benötigt einen Neustart der App."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth sammelt anonymisierte Analyse- und Nutzungsdaten, um unsere Nutzererfahrung zu verbessern und deine Erfahrung anzupassen. Wenn du diese Option deaktivierst, entscheidest du dich dagegen und deine Daten werden nicht mehr gesammelt."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetrie"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Zeigt die Aktion \"Details kopieren\" an, während eine Installation in der Warteschlange steht oder ausgeführt wird. Bei fehlgeschlagenen oder abgebrochenen Installationen ist sie immer verfügbar."
@@ -2801,14 +2768,8 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "App-Verzeichnis"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "Exportiere App-Protokolle und Diagnosedaten in eine ZIP-Datei, um sie mit dem Modrinth-Support zu teilen."
-  },
   "app.settings.resource-management.debug-info.export": {
     "message": "Debuginformationen exportieren"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Debuginformationen"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Anzahl der Dateien, die die App auf einmal herunterladen kann. Senke dies, wenn downloads auf deiner Verbindung unzuverlässig sind. Benötigt einen App-Neustart."
@@ -3136,24 +3097,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "App-Cache leeren?"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Kopiert"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Details der Werbung kopieren"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Du hast eine unangemessene oder anstößige Werbung gesehen? Kopiere die Details, während sie angezeigt wird, und sende sie an den <support>Modrinth-Support</support>. Wir werden diese überprüfen und entfernen."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Warte, bis die Werbung geladen ist, und versuche es dann erneut."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Keine Werbung gefunden"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Werbung melden"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Update wird vorbereitet…"

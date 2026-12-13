@@ -77,7 +77,9 @@ const cardSizes = [
 			<div class="max-w-[520px]">
 				<InstanceStripPreview :instance="instance" :force-hovered="hoverPreview" />
 			</div>
-			<span class="text-xs text-secondary">Широкое окно и узкое окно: картинка обрезается по бокам.</span>
+			<span class="text-xs text-secondary"
+				>Широкое окно и узкое окно: картинка обрезается по бокам.</span
+			>
 		</div>
 
 		<div class="flex flex-col gap-2">

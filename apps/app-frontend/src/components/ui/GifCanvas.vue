@@ -23,7 +23,7 @@ const props = withDefaults(
 	{ start: 0, end: 0, stillAt: -1, maxSize: 1920 },
 )
 
-const emit = defineEmits<{ failed: [] }>()
+const emit = defineEmits<{ failed: []; ready: [] }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 let decoder: any = null
@@ -50,6 +50,7 @@ async function drawFrame(index: number) {
 			target.height = height
 		}
 		target.getContext('2d')?.drawImage(image, 0, 0, width, height)
+		emit('ready')
 	} finally {
 		image.close()
 	}
@@ -78,9 +79,10 @@ async function sync() {
 			const startedAt = performance.now()
 			await drawFrame(index)
 			if (current !== generation || !info) return
-			const duration = info.starts[index + 1] !== undefined
-				? info.starts[index + 1] - info.starts[index]
-				: info.totalMs - info.starts[index]
+			const duration =
+				info.starts[index + 1] !== undefined
+					? info.starts[index + 1] - info.starts[index]
+					: info.totalMs - info.starts[index]
 			index = index >= last ? first : index + 1
 			timer = setTimeout(step, Math.max(0, duration - (performance.now() - startedAt)))
 		}

@@ -5,7 +5,10 @@ import { onUnmounted, type Ref, watch } from 'vue'
  * `onPlay`, повесь его на @play видео), добавлен интервальный сторож — на
  * всякий случай, если что-то ещё запускает видео в обход этой логики (браузерный
  * autoplay-тайминг, HMR и т.п.). */
-export function useVideoPauseWatchdog(videoRef: Ref<HTMLVideoElement | null>, shouldPlay: Ref<boolean>) {
+export function useVideoPauseWatchdog(
+	videoRef: Ref<HTMLVideoElement | null>,
+	shouldPlay: Ref<boolean>,
+) {
 	function sync() {
 		const video = videoRef.value
 		if (!video) return

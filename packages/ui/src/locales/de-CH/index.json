@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "Bild hochladen"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Gerade eben"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "App"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Plattform"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "Diese Kollektion ist leer."
   },

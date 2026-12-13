@@ -40,10 +40,11 @@ const iconSrc = computed(() =>
 	localIcon.value ? thumbnail.value : getInstanceIconUrl(props.instance.icon_path),
 )
 
-const { customization, animations, src: customizationSrc } = useInstanceCustomization(
-	() => props.instance.id,
-	{ force: props.preview },
-)
+const {
+	customization,
+	animations,
+	src: customizationSrc,
+} = useInstanceCustomization(() => props.instance.id, { force: props.preview })
 const hoveredByMouse = ref(false)
 const hovered = computed(() => hoveredByMouse.value || props.forceHovered)
 const cardFace = computed(() => customization.value?.card ?? null)

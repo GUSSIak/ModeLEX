@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Mostra il registro"
   },
-  "app.ads-consent.accept": {
-    "message": "Accetta tutto"
-  },
-  "app.ads-consent.body": {
-    "message": "Le pubblicità sostengono Modrinth e finanziano i creatori. I nostri partner potrebbero memorizzare o accedere ai cookie per personalizzare gli annunci e misurarne le prestazioni."
-  },
-  "app.ads-consent.manage": {
-    "message": "Gestisci i consensi"
-  },
-  "app.ads-consent.reject": {
-    "message": "Rifiuta tutto"
-  },
-  "app.ads-consent.title": {
-    "message": "Privacy e pubblicità su Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Mostra le istanze nella libreria in righe compatte."
   },
@@ -1421,9 +1406,6 @@
   "app.navigation.next-image": {
     "message": "Immagine successiva"
   },
-  "app.news.title": {
-    "message": "Notizie"
-  },
   "app.news.view-all": {
     "message": "Leggi altre notizie"
   },
@@ -1726,12 +1708,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Hook wrapper"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Abilita o disabilita la modalità sviluppatore"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Modalità sviluppatore attiva."
   },
   "app.settings.downloading": {
     "message": "Download della v{version}"
@@ -2750,20 +2726,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Le pubblicità sostengono Modrinth e finanziano i creatori. I nostri partner potrebbero memorizzare o accedere ai cookie per personalizzare gli annunci e misurarne le prestazioni. Puoi negare il consenso o gestire le tue preferenze qui sotto."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Mostra ModLEX App come attività su Discord. Ciò non blocca le mod che mostrano la loro Rich Presence. Richiede un riavvio."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Rich Presence su Discord"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth raccoglie dati anonimizzati di analisi e utilizzo per migliorare l'esperienza utente e personalizzarla. Disabilitando questa opzione neghi il consenso e i tuoi dati non saranno più raccolti."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetria"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Mostra il pulsante Copia info mentre un'installazione è in coda o in esecuzione. Verrà sempre mostrato in caso di errore o di interruzione."
@@ -2801,14 +2768,8 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "Cartella dell'app"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "Esporta i registri e i dati diagnostici dell'app in un file ZIP da condividere con l'assistenza di Modrinth."
-  },
   "app.settings.resource-management.debug-info.export": {
     "message": "Esporta info di debug"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Info di debug"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Il numero di file che l'app può scaricare contemporaneamente. Decrementa se i download risultano instabili sulla tua connessione. Richiede un riavvio."
@@ -3136,21 +3097,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Svuotare la cache dell'app?"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Copiati"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Copia info annuncio"
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Attendi che l'annuncio carichi, poi riprova."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Nessun annuncio trovato"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Segnala un annuncio"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Preparazione…"

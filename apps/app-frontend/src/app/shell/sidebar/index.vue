@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineMessages, useScrollIndicator, useVIntl } from '@modrinth/ui'
 import { OverlayScrollbars } from 'overlayscrollbars'
-import { computed, onMounted, onScopeDispose, ref } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 
 import { useTheme } from '@/composables/use-theme'
 import PrideFundraiserBanner from '@/features/campaigns/pride-fundraiser-banner.vue'
@@ -10,8 +10,8 @@ import AccountsCard from '@/features/minecraft-accounts/accounts-card.vue'
 import type { MinecraftAccountsActions } from '@/features/minecraft-accounts/context'
 import NewsSidebar from '@/features/news/news-sidebar.vue'
 import OnboardingChecklist from '@/features/onboarding/checklist.vue'
-import type { ModrinthCredentials } from '@/helpers/mr_auth'
 import { modlexHideFriends } from '@/helpers/modlex-settings'
+import type { ModrinthCredentials } from '@/helpers/mr_auth'
 import { injectOnboardingChecklist } from '@/providers/onboarding-checklist'
 
 const props = defineProps<{
@@ -38,6 +38,17 @@ const autoHideHovered = ref(false)
 const revealed = computed(() => !props.peekMode || autoHideHovered.value)
 const accounts = ref<InstanceType<typeof AccountsCard> | null>(null)
 const friends = ref<InstanceType<typeof FriendsList> | null>(null)
+
+// Панель сворачивается — сворачиваем раскрытые секции друзей и список аккаунтов.
+watch(
+	() => props.fullyHidden || (props.peekMode && !autoHideHovered.value),
+	(hidden) => {
+		if (hidden) {
+			friends.value?.collapseAllSections()
+			accounts.value?.collapse()
+		}
+	},
+)
 const scrollContainer = ref<HTMLElement | null>(null)
 const scrollViewport = ref<HTMLElement | null>(null)
 const { showTopFade, showBottomFade, checkScrollState } = useScrollIndicator(scrollViewport)
@@ -112,10 +123,7 @@ const messages = defineMessages({
 					@login-minecraft="accounts?.login()"
 					@login-modrinth="emit('login-modrinth')"
 				/>
-				<div
-					id="sidebar-teleport-target"
-					class="sidebar-teleport-content empty:hidden"
-				></div>
+				<div id="sidebar-teleport-target" class="sidebar-teleport-content empty:hidden"></div>
 				<div class="sidebar-default-content hidden" :class="{ 'sidebar-enabled': visible }">
 					<div class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid">
 						<h3 class="text-base text-primary font-medium m-0">
@@ -180,30 +188,50 @@ const messages = defineMessages({
    Панель остаётся в потоке DOM (нужно для #sidebar-teleport-target — иначе
    Discover/страница проекта роняют Vue при навигации, когда их телепорт
    внезапно теряет цель). Два режима:
-   — "peek": узкая полоска-подглядывание, выезжает целиком при наведении
-     (только на Discover/проекте/пользователе — там нужны фильтры категорий);
-   — "fully-hidden": полностью за краем экрана, без намёка и без наведения
-     (везде остальное) — вместо неё показывается FloatingAccountWidget.vue. */
+   — "peek": панель сворачивается в узкую полоску у правого края и
+     разворачивается при наведении (только на Discover/проекте/пользователе —
+     там нужны фильтры категорий);
+   — "fully-hidden": панель сворачивается в ноль, без намёка и без наведения
+     (везде остальное) — вместо неё показывается FloatingAccountWidget.vue.
+   Оба режима именно сжимают ширину, а не сдвигают полноразмерную панель за
+   край экрана: свёрнутая панель не должна висеть развёрнутой «за кадром». */
 .app-sidebar.app-sidebar--peek {
 	position: fixed;
 	top: var(--top-bar-height);
 	right: 0;
 	z-index: 35;
-	transform: translateX(calc(100% - 0.875rem));
-	transition: transform 0.25s ease-out;
+	width: 0.875rem;
+	overflow: hidden;
+	transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 	box-shadow: -4px 0 24px rgba(0, 0, 0, 0.35);
 }
 
 .app-sidebar--peek.app-sidebar--revealed {
-	transform: translateX(0);
+	width: 300px;
 }
 
 .app-sidebar.app-sidebar--fully-hidden {
 	position: fixed;
 	top: var(--top-bar-height);
 	right: 0;
-	transform: translateX(100%);
+	width: 0;
+	overflow: hidden;
+	border-left-width: 0;
 	pointer-events: none;
+	transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Контент не сжимается вместе с панелью — он остаётся 300px и просто
+   обрезается, пока панель свёрнута (тогда разворот не даёт реlayout-скачков). */
+.app-sidebar--peek > div,
+.app-sidebar--fully-hidden > div {
+	width: 300px;
+	transition: opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-sidebar--peek:not(.app-sidebar--revealed) > div,
+.app-sidebar--fully-hidden > div {
+	opacity: 0;
 }
 
 .app-sidebar--glass {

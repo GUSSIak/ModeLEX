@@ -215,18 +215,6 @@
   "button.upload-image": {
     "defaultMessage": "Upload billede"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Lige nu"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "App"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Platform"
-  },
   "collection-widget.loading-projects": {
     "defaultMessage": "Indlæser projekter..."
   },

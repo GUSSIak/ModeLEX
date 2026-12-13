@@ -14,6 +14,7 @@ import { handleSevereError } from '@/composables/use-error.js'
 import { trackEvent } from '@/helpers/analytics'
 import { install_existing_instance, install_pack_to_existing_instance } from '@/helpers/install'
 import { kill, run } from '@/helpers/instance'
+import { useModlexLaunchState } from '@/helpers/modlex-launch-state'
 import { get_by_instance_id } from '@/helpers/process'
 import type { GameInstance } from '@/helpers/types'
 import { showInstanceInFolder } from '@/helpers/utils.js'
@@ -71,7 +72,7 @@ const emit = defineEmits<{
 
 const instanceCardElement = ref<InstanceType<typeof InstanceCardView> | null>(null)
 const playing = ref(false)
-const loading = ref(false)
+const loading = useModlexLaunchState(() => props.instance.id)
 const currentEvent = ref<ProcessEvent | null>(null)
 const isPrimaryPointerDown = ref(false)
 const modLoading = computed(

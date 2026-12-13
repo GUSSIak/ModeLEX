@@ -132,7 +132,9 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 </script>
 
 <template>
-	<template v-if="ctx.installContext?.value && ctx.variant !== 'web' && !props.externalInstallHeader">
+	<template
+		v-if="ctx.installContext?.value && ctx.variant !== 'web' && !props.externalInstallHeader"
+	>
 		<div
 			ref="stickyInstallHeaderRef"
 			class="sticky top-0 z-20 -mx-6 -mt-6 mb-4 rounded-tl-[--radius-xl] border-0 border-b border-solid bg-surface-1 px-6 py-4 border-surface-5"

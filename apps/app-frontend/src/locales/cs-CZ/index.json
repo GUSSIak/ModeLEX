@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Zobrazit logy"
   },
-  "app.ads-consent.accept": {
-    "message": "Přijmout vše"
-  },
-  "app.ads-consent.body": {
-    "message": "Reklamy umožňují Modrint a vyplatí finanční prostředky partnerům. Naši partneři mohou ukládat nebo přistupovat k cookies v aplikaci, aby přizpůsobili reklamy a změřili výkon."
-  },
-  "app.ads-consent.manage": {
-    "message": "Spravovat preference"
-  },
-  "app.ads-consent.reject": {
-    "message": "Odmítnout vše"
-  },
-  "app.ads-consent.title": {
-    "message": "Vaše soukromí a způsob, jakým reklamy podporují Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Zobrazit instanční knihovny v kompaktních řádcích."
   },
@@ -1418,9 +1403,6 @@
   "app.navigation.next-image": {
     "message": "Další obrázek"
   },
-  "app.news.title": {
-    "message": "Novinky"
-  },
   "app.news.view-all": {
     "message": "Zobrazit všechny novinky"
   },
@@ -1723,12 +1705,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Obalovací hák"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Přepnout vývojářský režim"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Vývojářský režim povolen."
   },
   "app.settings.downloading": {
     "message": "Stahování v{version}"
@@ -2665,9 +2641,6 @@
   },
   "app.settings.operating-system.macos": {
     "message": "macOS"
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetrie"
   },
   "app.settings.resource-management.always-show-copy-details.title": {
     "message": "Vždy zobrazazovat podrobnosti kopie"

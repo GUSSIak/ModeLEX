@@ -46,6 +46,15 @@ export async function auto_install_java(javaVersion) {
 	return await invoke('plugin:jre|jre_auto_install_java', { javaVersion })
 }
 
+export async function cancel_java_install(javaVersion) {
+	return await invoke('plugin:jre|jre_cancel_java_install', { javaVersion })
+}
+
+export function is_java_install_canceled(error) {
+	const message = typeof error === 'string' ? error : error?.message
+	return typeof message === 'string' && message.includes('java install canceled')
+}
+
 // Get max memory in KiB
 export async function get_max_memory() {
 	return await invoke('plugin:jre|jre_get_max_memory')

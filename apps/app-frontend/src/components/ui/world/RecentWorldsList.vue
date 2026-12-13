@@ -23,11 +23,10 @@ import {
 } from '@/components/ui/world/queries'
 import WorldItem from '@/components/ui/world/WorldItem.vue'
 import { useAppEvent } from '@/composables/use-app-event'
-import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { trackEvent } from '@/helpers/analytics'
-import { modlexHomeJumpInSizeEff } from '@/helpers/modlex-settings'
 import { kill, run } from '@/helpers/instance'
+import { modlexHomeJumpInSizeEff } from '@/helpers/modlex-settings'
 import { get_all } from '@/helpers/process'
 import { traceStartupStep } from '@/helpers/startup-debug'
 import { get_game_versions } from '@/helpers/tags'
@@ -53,8 +52,6 @@ const messages = defineMessages({
 const props = defineProps<{
 	recentInstances: GameInstance[]
 }>()
-
-const appSettings = useAppSettings()
 
 const queryClient = useQueryClient()
 const locallyPlayedInstances = ref<Record<string, Dayjs>>({})
@@ -197,7 +194,7 @@ type WorldJumpBackInItem = BaseJumpBackInItem & {
 
 type JumpBackInItem = InstanceJumpBackInItem | WorldJumpBackInItem
 
-const showWorlds = computed(() => appSettings.showJumpIn)
+const showWorlds = computed(() => props.recentInstances.length > 0)
 
 const recentWorldsOptions = recentWorldsQueryOptions(MAX_JUMP_BACK_IN)
 const recentWorldsQuery = useQuery({
@@ -205,7 +202,9 @@ const recentWorldsQuery = useQuery({
 	queryKey: [...recentWorldsOptions.queryKey] as const,
 	enabled: showWorlds,
 })
-const loading = computed(() => showWorlds.value && recentWorldsQuery.isLoading.value)
+const loading = computed(
+	() => recentWorldsQuery.isLoading.value && jumpBackInItems.value.length === 0,
+)
 const worldItems = computed<WorldJumpBackInItem[]>(() => {
 	if (!showWorlds.value) return []
 	return (recentWorldsQuery.data.value ?? []).flatMap<WorldJumpBackInItem>((world) => {

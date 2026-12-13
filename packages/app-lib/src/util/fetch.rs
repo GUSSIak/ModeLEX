@@ -389,7 +389,10 @@ fn configured_proxy_is_reachable() -> Option<bool> {
 
         // Multiple env vars (e.g. HTTP_PROXY and HTTPS_PROXY) often point at the
         // exact same local proxy — no need to probe the same address twice.
-        if checked.iter().any(|(_, addr)| *addr == format!("{host}:{port}")) {
+        if checked
+            .iter()
+            .any(|(_, addr)| *addr == format!("{host}:{port}"))
+        {
             continue;
         }
         checked.push((key, format!("{host}:{port}")));
@@ -404,7 +407,10 @@ fn configured_proxy_is_reachable() -> Option<bool> {
                     .is_ok()
             });
 
-        info!(key, host, port, reachable, "System proxy reachability check");
+        info!(
+            key,
+            host, port, reachable, "System proxy reachability check"
+        );
 
         if !reachable {
             any_unreachable = true;
@@ -475,6 +481,38 @@ pub static NO_TIMEOUT_REQWEST_CLIENT: LazyLock<reqwest::Client> =
     });
 
 const FETCH_ATTEMPTS: usize = 2;
+
+static RECOVERED_HTTP_CLIENT: std::sync::RwLock<Option<reqwest::Client>> =
+    std::sync::RwLock::new(None);
+static RECOVERED_HTTPS_CLIENT: std::sync::RwLock<Option<reqwest::Client>> =
+    std::sync::RwLock::new(None);
+
+fn recovery_slot(
+    client: &reqwest::Client,
+) -> Option<(&'static std::sync::RwLock<Option<reqwest::Client>>, bool)> {
+    if std::ptr::eq(client, &*INSECURE_REQWEST_CLIENT) {
+        Some((&RECOVERED_HTTP_CLIENT, false))
+    } else if std::ptr::eq(client, &*REQWEST_CLIENT) {
+        Some((&RECOVERED_HTTPS_CLIENT, true))
+    } else {
+        None
+    }
+}
+
+async fn refresh_network_client(
+    slot: &'static std::sync::RwLock<Option<reqwest::Client>>,
+    https_only: bool,
+) -> crate::Result<reqwest::Client> {
+    let client = tokio::task::spawn_blocking(move || {
+        reqwest_client_builder_with_timeout()
+            .https_only(https_only)
+            .build()
+    })
+    .await??;
+    *slot.write().unwrap_or_else(|error| error.into_inner()) =
+        Some(client.clone());
+    Ok(client)
+}
 
 pub type FetchProgressFn<'a> = dyn FnMut(
         u64,
@@ -1050,6 +1088,15 @@ async fn fetch_advanced_with_target(
     let download_meta_header = download_meta
         .map(|m| (DOWNLOAD_META_HEADER.to_string(), m.to_header_value()));
 
+    let recovery = recovery_slot(client);
+    let mut active_client = recovery
+        .and_then(|(slot, _)| {
+            slot.read()
+                .unwrap_or_else(|error| error.into_inner())
+                .clone()
+        })
+        .unwrap_or_else(|| client.clone());
+
     for attempt in 1..=(FETCH_ATTEMPTS + 1) {
         if is_api_url {
             GLOBAL_API_RATE_LIMIT.check()?;
@@ -1063,7 +1110,7 @@ async fn fetch_advanced_with_target(
             ));
         }
 
-        let mut req = client.request(method.clone(), url);
+        let mut req = active_client.request(method.clone(), url);
 
         if let Some(body) = &json_body {
             req = req.json(body);
@@ -1168,12 +1215,27 @@ async fn fetch_advanced_with_target(
 
                     return Ok(bytes);
                 } else if attempt <= FETCH_ATTEMPTS {
+                    if let Some((slot, https_only)) = recovery {
+                        active_client =
+                            refresh_network_client(slot, https_only).await?;
+                    }
                     continue;
                 } else {
                     bytes?;
                 }
             }
-            Err(_) if attempt <= FETCH_ATTEMPTS => continue,
+            Err(err) if attempt <= FETCH_ATTEMPTS => {
+                if let Some((slot, https_only)) = recovery {
+                    tracing::warn!(
+                        attempt,
+                        error = %err,
+                        "Пересоздаём HTTP-клиент после сетевого сбоя"
+                    );
+                    active_client =
+                        refresh_network_client(slot, https_only).await?;
+                }
+                continue;
+            }
             Err(err) => {
                 return Err(err.into());
             }

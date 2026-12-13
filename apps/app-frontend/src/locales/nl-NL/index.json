@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Bekijk logs"
   },
-  "app.ads-consent.accept": {
-    "message": "Alles accepteren"
-  },
-  "app.ads-consent.body": {
-    "message": "Advertenties maken Modrinth mogelijk en financieren de uitbetalingen aan makers. Onze partners kunnen cookies in de app opslaan of gebruiken om advertenties te personaliseren en de prestaties te meten."
-  },
-  "app.ads-consent.manage": {
-    "message": "Voorkeuren beheren"
-  },
-  "app.ads-consent.reject": {
-    "message": "Alles afwijzen"
-  },
-  "app.ads-consent.title": {
-    "message": "Je privacy en hoe advertenties Modrinth ondersteunen"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Toon bibliotheek instanties in een compacte row lay-out."
   },
@@ -1421,9 +1406,6 @@
   "app.navigation.next-image": {
     "message": "Volgende afbeelding"
   },
-  "app.news.title": {
-    "message": "Nieuws"
-  },
   "app.news.view-all": {
     "message": "Bekijk al het nieuws"
   },
@@ -1726,12 +1708,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Omwikkel haak"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Schakel ontwikkelaars modus"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Ontwikkelaarsmodus ingeschakeld."
   },
   "app.settings.downloading": {
     "message": "v{version} wordt gedownload"
@@ -2750,20 +2726,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Advertenties maken Modrinth mogelijk en financieren de uitbetalingen aan makers. Onze partners kunnen cookies in de app opslaan of gebruiken om advertenties te personaliseren en de prestaties te meten. Je kunt je hieronder afmelden of je voorkeuren beheren."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Laat Modrinth als jouw activiteit op Discord. Dit verandert niet activiteiten toegevoegd door mods."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth verzamelt geanonimiseerde analyse- en gebruiksdata om de gebruikerservaring te verbeteren en je ervaring te personaliseren. Door deze optie uit te schakelen, meld je je af en worden je gegevens niet meer verzameld."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetrie"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Geef de knop 'Details kopiëren' weer terwijl een installatie in de wachtrij staat of wordt uitgevoerd. Deze actie is altijd beschikbaar voor mislukte of onderbroken installaties."
@@ -2801,14 +2768,8 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "App-folder"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "Exporteer app logboeken en diagnostische gegevens naar een ZIP bestand om te delen met Modrinth ondersteuning."
-  },
   "app.settings.resource-management.debug-info.export": {
     "message": "Exporteer foutopsporingsinformatie"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Foutopsporingsinformatie"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Het aantal bestanden dat de app tegelijkertijd kan downloaden. Verlaag dit aantal als downloads via je verbinding niet betrouwbaar zijn. Hiervoor moet de app opnieuw worden opgestart."
@@ -3136,24 +3097,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Wis app cache?"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Gekopieerd"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Kopieer advertentiedetails"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Heb je een ongepaste of aanstootgevende advertentie gezien? Kopieer de details van de advertentie terwijl hij afspeelt en stuur ze naar <support>Modrinth Support</support>. We zullen de advertentie beoordelen en verwijderen als nodig."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Wacht totdat de advertentie geladen is en probeer het dan opnieuw."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Geen advertentie gevonden"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Meld een reclame"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Update voorbereiden..."

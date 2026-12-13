@@ -307,7 +307,8 @@ const messages = defineMessages({
 	},
 	advancedModeHint: {
 		id: 'app.instance.multi-launch.advanced-mode-hint',
-		defaultMessage: 'Advanced options — set custom memory, resolution and launch arguments per account.',
+		defaultMessage:
+			'Advanced options — set custom memory, resolution and launch arguments per account.',
 	},
 	advancedOptionsToggle: {
 		id: 'app.instance.multi-launch.advanced-options-toggle',

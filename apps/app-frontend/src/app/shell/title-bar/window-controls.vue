@@ -1,9 +1,13 @@
 <template>
 	<Teleport to="body">
+		<!-- ModLEX: фон не рисуем — панель лежит поверх шапки, которая уже красит
+		     эту область (стеклом или сплошным цветом). Свой фон давал второе
+		     наложение полупрозрачного стекла, из-за чего кнопки выглядели
+		     отдельным тёмным прямоугольником с резкой левой границей. -->
 		<section
 			v-if="showControls"
 			ref="controlsEl"
-			class="pointer-events-auto fixed top-0 right-0 z-[10001] flex h-12 items-center gap-2 bg-bg-raised rounded-bl-2xl px-1.5"
+			class="pointer-events-auto fixed top-0 right-0 z-[10001] flex h-12 items-center gap-2 px-1.5"
 			data-tauri-drag-region-exclude
 		>
 			<IconButton

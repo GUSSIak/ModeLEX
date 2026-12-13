@@ -35,6 +35,6 @@ export function dismissHint(id: HintId) {
 }
 
 export function resetDismissedHints() {
-	for (const key of Object.keys(state)) delete state[key]
+	for (const key of Object.keys(state)) Reflect.deleteProperty(state, key)
 	persist()
 }

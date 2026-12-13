@@ -10,7 +10,7 @@ import {
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cf_get_categories, type CfCategory,cfClassIdToProjectType } from '@/helpers/curseforge'
+import { cf_get_categories, type CfCategory, cfClassIdToProjectType } from '@/helpers/curseforge'
 import { get_game_versions, get_loaders } from '@/helpers/tags'
 
 const route = useRoute()

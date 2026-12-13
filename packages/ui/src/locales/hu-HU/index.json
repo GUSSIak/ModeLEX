@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "Kép feltöltése"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Éppen most"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "Alkalmazás"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Platform"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "Ez a gyűjtemény üres."
   },

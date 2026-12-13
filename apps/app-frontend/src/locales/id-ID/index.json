@@ -131,18 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Lihat catatan"
   },
-  "app.ads-consent.accept": {
-    "message": "Terima semua"
-  },
-  "app.ads-consent.manage": {
-    "message": "Kelola preferensi"
-  },
-  "app.ads-consent.reject": {
-    "message": "Tolak semua"
-  },
-  "app.ads-consent.title": {
-    "message": "Privasi Anda dan bagaimana iklan mendukung Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Tampilkan instans pustaka dalam tata letak baris ringkas."
   },
@@ -541,9 +529,6 @@
   },
   "app.project.install-context.back-to-browse": {
     "message": "Kembali ke halaman pencarian"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Mode pengembang dihidupkan."
   },
   "app.settings.downloading": {
     "message": "Mengunduh v{version}"

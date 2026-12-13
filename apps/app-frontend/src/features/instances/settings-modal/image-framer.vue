@@ -165,7 +165,9 @@ function onLoad(event: Event) {
 								'linear-gradient(to top, color-mix(in srgb, var(--color-raised-bg) 92%, transparent), color-mix(in srgb, var(--color-raised-bg) 45%, transparent) 60%, transparent)',
 						}"
 					/>
-					<div class="absolute inset-x-[8%] top-[6%] aspect-square rounded-2xl bg-surface-4 opacity-80" />
+					<div
+						class="absolute inset-x-[8%] top-[6%] aspect-square rounded-2xl bg-surface-4 opacity-80"
+					/>
 					<div class="absolute inset-x-[8%] bottom-[6%] flex flex-col gap-1">
 						<div class="h-2 w-3/4 rounded bg-contrast opacity-70" />
 						<div class="h-1.5 w-1/2 rounded bg-secondary opacity-60" />

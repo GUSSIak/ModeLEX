@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Tignan ang logs"
   },
-  "app.ads-consent.accept": {
-    "message": "Tanggapin lahat"
-  },
-  "app.ads-consent.body": {
-    "message": "Ginagawang posible ng mga advertisement ang Modrinth at pinopondohan nito ang mga bayad sa mga creator. Maaaring mag-imbak o mag-access ng cookies ang aming mga partner sa app upang i-personalize ang mga advertisement at sukatin ang pagsasagawa."
-  },
-  "app.ads-consent.manage": {
-    "message": "Pamahalaan ang mga kagustuhan"
-  },
-  "app.ads-consent.reject": {
-    "message": "Tanggihan lahat"
-  },
-  "app.ads-consent.title": {
-    "message": "Iyong pagkapribado at kung paano sinusuportahan ng mga ad ang Modrinth\n"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Ipakita ang mga instansya ng librerya sa masiksik na layout."
   },
@@ -382,9 +367,6 @@
   },
   "app.project.install-context.back-to-browse": {
     "message": "Bumalik sa pagtutuklas"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Binuksan ang moda ng nagdi-develop."
   },
   "app.settings.downloading": {
     "message": "Dina-download ang v{version}"

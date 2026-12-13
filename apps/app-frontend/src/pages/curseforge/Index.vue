@@ -173,10 +173,10 @@ import {
 import { installJobInstanceId } from '@/helpers/install'
 import { get as getInstance, get_content_items as getContentItems } from '@/helpers/instance'
 import { get_game_versions, get_loaders } from '@/helpers/tags'
-import { injectCfContentInstall, resolveWorldFolder } from '@/providers/cf-content-install'
-import { provideBreadcrumbParent, useBreadcrumb } from '@/shared/breadcrumbs'
-import { injectServerInstall } from '@/providers/server-install'
 import { createServerInstallContent } from '@/platform/adapters/browse/server-install-content'
+import { injectCfContentInstall, resolveWorldFolder } from '@/providers/cf-content-install'
+import { injectServerInstall } from '@/providers/server-install'
+import { provideBreadcrumbParent, useBreadcrumb } from '@/shared/breadcrumbs'
 
 dayjs.extend(relativeTime)
 

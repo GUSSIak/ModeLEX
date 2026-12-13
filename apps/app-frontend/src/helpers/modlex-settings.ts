@@ -10,6 +10,9 @@ const STORAGE_KEYS = {
 	enableModrinth: 'modlex_enable_modrinth',
 	enableCurseForge: 'modlex_enable_curseforge',
 	hideMusicTab: 'modlex_hide_music_tab',
+	hideScreenshotsTab: 'modlex_hide_screenshots_tab',
+	hideSyncMenu: 'modlex_hide_sync_menu',
+	showWolfLogo: 'modlex_show_wolf_logo',
 	hideAiAgent: 'modlex_hide_ai_agent',
 	hideMultiLaunch: 'modlex_hide_multi_launch',
 	hideFriends: 'modlex_hide_friends',
@@ -113,13 +116,26 @@ export const modlexFloatingGlassEffect = ref(readBool(STORAGE_KEYS.floatingGlass
 // По умолчанию включён: старый вид — основной, новый остаётся доступным выключением.
 export const modlexClassicSettings = ref(readBool(STORAGE_KEYS.classicSettings, true))
 
+// ── Окно настроек ──────────────────────────────────────────────────────────
+// Логотип волка в верхней панели. По умолчанию скрыт — остаётся слово ModLEX.
+export const modlexShowWolfLogo = ref(readBool(STORAGE_KEYS.showWolfLogo, false))
+watch(modlexShowWolfLogo, (v) => {
+	try {
+		localStorage.setItem(STORAGE_KEYS.showWolfLogo, String(v))
+	} catch {
+		// localStorage недоступен
+	}
+})
+
 /** ТЕСТ: акцент берётся из обоев (картинка/GIF/видео), пока включено */
 export const modlexAutoAccentFromWallpaper = ref(
 	readBool(STORAGE_KEYS.autoAccentFromWallpaper, false),
 )
 /** ТЕСТ: ВСЯ тема (акцент, фон, панели, разделители, текст, иконки) — из обоев. Приоритетнее
  * ручных цветов и тумблера «только акцент»: при включении ручные цвета блокируются в UI. */
-export const modlexAutoThemeFromWallpaper = ref(readBool(STORAGE_KEYS.autoThemeFromWallpaper, false))
+export const modlexAutoThemeFromWallpaper = ref(
+	readBool(STORAGE_KEYS.autoThemeFromWallpaper, false),
+)
 watch(modlexAutoThemeFromWallpaper, (v) => {
 	try {
 		localStorage.setItem(STORAGE_KEYS.autoThemeFromWallpaper, String(v))
@@ -143,8 +159,10 @@ const modlexAutoThemeActive = computed(
  * цвет в UI при этом заблокирован): вся тема из обоев > акцент из обоев > ручной цвет. Если цвет из
  * обоев вытащить не удалось — остаётся ручной. */
 export const modlexEffectiveAccent = computed(() => {
-	if (modlexAutoThemeActive.value && modlexWallpaperTheme.value) return modlexWallpaperTheme.value.accent
-	if (modlexAutoAccentFromWallpaper.value && modlexWallpaperAccent.value) return modlexWallpaperAccent.value
+	if (modlexAutoThemeActive.value && modlexWallpaperTheme.value)
+		return modlexWallpaperTheme.value.accent
+	if (modlexAutoAccentFromWallpaper.value && modlexWallpaperAccent.value)
+		return modlexWallpaperAccent.value
 	return modlexAccentColor.value
 })
 watch(modlexAutoAccentFromWallpaper, (v) => {
@@ -226,25 +244,38 @@ export function sanitizeWallpaperLayout(raw: unknown): WallpaperLayoutHint | nul
 	if (typeof data.showLibrarySearch === 'boolean') hint.showLibrarySearch = data.showLibrarySearch
 	if (data.cardSize === 'small' || data.cardSize === 'medium' || data.cardSize === 'large')
 		hint.cardSize = data.cardSize
-	if (data.jumpInSize === 'compact' || data.jumpInSize === 'normal') hint.jumpInSize = data.jumpInSize
+	if (data.jumpInSize === 'compact' || data.jumpInSize === 'normal')
+		hint.jumpInSize = data.jumpInSize
 	return Object.keys(hint).length > 0 ? hint : null
 }
 
 /** Что реально показывается на главной: настройки пользователя или подсказка обоев. */
 export const modlexHomeShowJumpInEff = computed(
-	() => (modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.showJumpIn : undefined) ?? modlexHomeShowJumpIn.value,
+	() =>
+		(modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.showJumpIn : undefined) ??
+		modlexHomeShowJumpIn.value,
 )
 export const modlexHomeShowLibraryEff = computed(
-	() => (modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.showLibrary : undefined) ?? modlexHomeShowLibrary.value,
+	() =>
+		(modlexWallpaperLayoutActive.value
+			? modlexWallpaperLayoutHint.value?.showLibrary
+			: undefined) ?? modlexHomeShowLibrary.value,
 )
 export const modlexHomeShowLibrarySearchEff = computed(
-	() => (modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.showLibrarySearch : undefined) ?? modlexHomeShowLibrarySearch.value,
+	() =>
+		(modlexWallpaperLayoutActive.value
+			? modlexWallpaperLayoutHint.value?.showLibrarySearch
+			: undefined) ?? modlexHomeShowLibrarySearch.value,
 )
 export const modlexHomeCardSizeEff = computed(
-	() => (modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.cardSize : undefined) ?? modlexHomeCardSize.value,
+	() =>
+		(modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.cardSize : undefined) ??
+		modlexHomeCardSize.value,
 )
 export const modlexHomeJumpInSizeEff = computed(
-	() => (modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.jumpInSize : undefined) ?? modlexHomeJumpInSize.value,
+	() =>
+		(modlexWallpaperLayoutActive.value ? modlexWallpaperLayoutHint.value?.jumpInSize : undefined) ??
+		modlexHomeJumpInSize.value,
 )
 
 for (const [source, key] of [
@@ -656,8 +687,12 @@ const modlexEffectiveDivider = computed(() =>
 		: modlexDividerColor.value,
 )
 // Текст и иконки при авто-теме считаются сами по контрасту (ручные игнорируются).
-const modlexEffectiveText = computed(() => (modlexAutoThemeActive.value ? '' : modlexTextColor.value))
-const modlexEffectiveIcon = computed(() => (modlexAutoThemeActive.value ? '' : modlexIconColor.value))
+const modlexEffectiveText = computed(() =>
+	modlexAutoThemeActive.value ? '' : modlexTextColor.value,
+)
+const modlexEffectiveIcon = computed(() =>
+	modlexAutoThemeActive.value ? '' : modlexIconColor.value,
+)
 
 watch(modlexEffectiveBg, (v) => applyBgColor(v), { immediate: true })
 watch(modlexEffectivePanel, (v) => applyPanelColor(v), { immediate: true })
@@ -771,6 +806,20 @@ watch(modlexHideServers, (v) => {
 })
 watch(modlexHideMusicTab, (v) => {
 	localStorage.setItem(STORAGE_KEYS.hideMusicTab, String(v))
+	broadcast()
+})
+
+// ── Галерея скриншотов ──
+export const modlexHideScreenshotsTab = ref(readBool(STORAGE_KEYS.hideScreenshotsTab, false))
+watch(modlexHideScreenshotsTab, (v) => {
+	localStorage.setItem(STORAGE_KEYS.hideScreenshotsTab, String(v))
+	broadcast()
+})
+
+// ── Меню синхронизации в панели библиотеки ──
+export const modlexHideSyncMenu = ref(readBool(STORAGE_KEYS.hideSyncMenu, false))
+watch(modlexHideSyncMenu, (v) => {
+	localStorage.setItem(STORAGE_KEYS.hideSyncMenu, String(v))
 	broadcast()
 })
 watch(modlexHideAiAgent, (v) => {

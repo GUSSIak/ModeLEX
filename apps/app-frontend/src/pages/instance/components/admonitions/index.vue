@@ -34,9 +34,9 @@ import { StackedAdmonitions } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { users } from '@/helpers/auth'
-import { dismissHint, isHintDismissed } from '@/helpers/modlex-dismissed'
 import { currentAccountId } from '@/helpers/current-account'
 import type { SharedInstanceUnavailableReason } from '@/helpers/install'
+import { dismissHint, isHintDismissed } from '@/helpers/modlex-dismissed'
 import type { GameInstance } from '@/helpers/types'
 
 import InstanceAdmonitionsOfflineMultiplayerVersionQuirk from './offline-multiplayer-version-quirk.vue'

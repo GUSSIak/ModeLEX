@@ -8,6 +8,7 @@ import type { ContentItem, ContentOwner } from '@modrinth/ui'
 import { Channel, convertFileSrc, invoke } from '@tauri-apps/api/core'
 
 import type { InstallJobSnapshot, SharedInstanceUpdateDiff } from './install'
+import { launchOnce } from './modlex-launch-state'
 import type {
 	CacheBehaviour,
 	ContentFile,
@@ -605,7 +606,9 @@ export async function run(
 	instanceId: string,
 	serverAddress: string | null = null,
 ): Promise<unknown> {
-	return await invoke('plugin:instance|instance_run', { instanceId, serverAddress })
+	return await launchOnce(instanceId, () =>
+		invoke('plugin:instance|instance_run', { instanceId, serverAddress }),
+	)
 }
 
 export async function kill(instanceId: string): Promise<void> {
@@ -826,7 +829,10 @@ export async function import_customization(
 
 /** Применяет иконку из оформления (папка modlex/) к инстансу. Без force — только если у инстанса
  * ещё стандартная иконка. Возвращает true, если иконка применена. */
-export async function apply_customization_icon(instanceId: string, force = false): Promise<boolean> {
+export async function apply_customization_icon(
+	instanceId: string,
+	force = false,
+): Promise<boolean> {
 	return await invoke('plugin:instance|instance_apply_customization_icon', { instanceId, force })
 }
 

@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "Încarcă o imagine"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Acum"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "Aplicație"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Găzduire"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Platformă"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "Această colecție este goală"
   },

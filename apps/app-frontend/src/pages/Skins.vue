@@ -529,6 +529,8 @@ async function refreshElybySkin() {
 	try {
 		await refresh_account_skin(currentUserId.value)
 		await loadSkins(true)
+		// Обновляем и аватар в карточке аккаунта — он берёт скин из того же кэша.
+		await minecraftAccounts.value?.refreshValues()
 	} catch (error) {
 		handleError(error as Error)
 	} finally {
@@ -1173,10 +1175,16 @@ async function checkUserChanges() {
 		if (defaultId !== currentUserId.value) {
 			isSwitchingAccount.value = true
 			try {
+				// Профиль мог быть закэширован со старым скином — обновляем
+				// принудительно до чтения аккаунтов, иначе и карточка аккаунта,
+				// и экран скинов покажут текстуру прошлого аккаунта.
+				if (defaultId) {
+					await refresh_account_skin(defaultId).catch(() => {})
+				}
 				await minecraftAccounts.value?.refreshValues()
 				await loadCurrentUser()
 				await loadCapes()
-				await loadSkins()
+				await loadSkins(true)
 			} finally {
 				isSwitchingAccount.value = false
 			}

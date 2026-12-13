@@ -158,6 +158,10 @@ pub struct Settings {
     /// не после запуска, если включить обратно). Гейтится в UI за devMode —
     /// сам по себе не проверяется бэкендом, см. `launcher::mod::launch_minecraft`.
     pub modlex_experimental_offline_multiplayer_fix: bool,
+    /// Источник автоматической загрузки Java: "auto" | "adoptium" | "zulu" |
+    /// "microsoft". Нужен для РФ, где CDN Azul может быть недоступен без VPN.
+    #[serde(default = "default_java_download_source")]
+    pub modlex_java_download_source: String,
 
     /// Глобальный фон лаунчера (Home/Library), закэшированный локальный путь
     /// к оригинальному файлу — изображение, GIF или видео, без ресайза/
@@ -207,6 +211,10 @@ fn default_true() -> bool {
     true
 }
 
+fn default_java_download_source() -> String {
+    "auto".to_string()
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Eq, Hash, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum FeatureFlag {
@@ -245,6 +253,7 @@ impl Settings {
                 modlex_discord_idle_message,
                 modlex_ai_api_key, modlex_ai_model, modlex_ai_provider, modlex_ai_auto_confirm, modlex_ai_max_hops,
                 modlex_experimental_offline_multiplayer_fix,
+                modlex_java_download_source,
                 modlex_global_background_path, modlex_global_background_opacity,
                 modlex_global_background_blur_px, modlex_global_background_animated,
 				sync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,
@@ -357,6 +366,7 @@ impl Settings {
             modlex_ai_max_hops: res.modlex_ai_max_hops as u32,
             modlex_experimental_offline_multiplayer_fix: res
                 .modlex_experimental_offline_multiplayer_fix,
+            modlex_java_download_source: res.modlex_java_download_source,
             modlex_global_background_path: res.modlex_global_background_path,
             modlex_global_background_opacity: res
                 .modlex_global_background_opacity,
@@ -483,7 +493,8 @@ impl Settings {
 				friends_active_collapsed = $72,
 				friends_online_collapsed = $73,
 				friends_offline_collapsed = $74,
-				friends_pending_collapsed = $75
+				friends_pending_collapsed = $75,
+				modlex_java_download_source = $76
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -560,6 +571,7 @@ impl Settings {
             self.friends_online_collapsed,
             self.friends_offline_collapsed,
             self.friends_pending_collapsed,
+            self.modlex_java_download_source,
         )
         .execute(exec)
         .await?;

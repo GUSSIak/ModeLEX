@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "Переглянути журнали"
   },
-  "app.ads-consent.accept": {
-    "message": "Прийняти всі"
-  },
-  "app.ads-consent.body": {
-    "message": "Реклама підтримує існування Modrinth і фінансує виплати творцям. Наші партнери можуть зберігати й отримувати доступ до cookie в застосунку, щоб персоналізувати рекламу та збирати метрики."
-  },
-  "app.ads-consent.manage": {
-    "message": "Налаштувати"
-  },
-  "app.ads-consent.reject": {
-    "message": "Відхилити всі"
-  },
-  "app.ads-consent.title": {
-    "message": "Ваша приватність і як реклама підтримує Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Показувати примірники у вигляді компактних рядків."
   },
@@ -1412,9 +1397,6 @@
   "app.navigation.next-image": {
     "message": "Наступне зображення"
   },
-  "app.news.title": {
-    "message": "Новини"
-  },
   "app.news.view-all": {
     "message": "Переглянути всі новини"
   },
@@ -1717,12 +1699,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Команда обгортки"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Перемикнути режим розробника"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Увімкнено режим розробника."
   },
   "app.settings.downloading": {
     "message": "Завантаження v{version}"
@@ -2741,20 +2717,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Реклама підтримує існування Modrinth і фінансує виплати творцям. Наші партнери можуть зберігати й отримувати доступ до cookie в застосунку, щоб персоналізувати рекламу та збирати метрики. Ви можете відмовитися від них або керувати налаштуваннями нижче."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Показувати ModLEX App як вашу поточну активність у Discord. Це не впливає на Rich Presence, доданий до збірок модами. Потребує перезапуску застосунку."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth збирає анонімізовану аналітику та дані про використання для покращення зручності та адаптації сервісу. Вимкнувши цю опцію, ви відмовляєтеся від збору, і ваші дані більше не збиратимуться."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Телеметрія"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Показувати кнопку «Копіювати деталі», коли встановлення перебуває в черзі або виконується. Вона завжди доступна для невдалих або перерваних встановлень."
@@ -2792,14 +2759,8 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "Каталог застосунку"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "Експортує журнал застосунку та діагностичні дані в ZIP-файл, яким можна поділитися з підтримкою Modrinth."
-  },
   "app.settings.resource-management.debug-info.export": {
     "message": "Експортувати інформацію налагодження"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Інформація налагодження"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Кількість файлів, які застосунок може завантажувати одночасно. Зменште це значення, якщо завантаження нестабільне на вашому з'єднанні. Потребує перезапуску застосунку."
@@ -3127,24 +3088,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Очистити кеш програми?"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Скопійовано"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Скопіювати деталі реклами"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Побачили неприйнятну чи образливу рекламу? Скопіюйте її деталі під час її показу та надішліть їх <support>підтримці Modrinth</support>. Ми переглянемо й видалимо її."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Дочекайтеся завантаження реклами, і спробуйте знову."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Не знайдено жодної реклами"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Поскаржитися на рекламу"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Підготовка оновлення…"

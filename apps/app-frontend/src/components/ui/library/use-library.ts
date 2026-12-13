@@ -1381,11 +1381,15 @@ function createLibraryState(instances: Ref<GameInstance[]>) {
 			{
 				id: isHiddenFromHome ? 'show_on_home' : 'hide_from_home',
 				label: formatMessage(
-					isHiddenFromHome ? instanceActionMessages.showOnHome : instanceActionMessages.hideFromHome,
+					isHiddenFromHome
+						? instanceActionMessages.showOnHome
+						: instanceActionMessages.hideFromHome,
 				),
 				icon: isHiddenFromHome ? EyeIcon : EyeOffIcon,
 				action: () =>
-					isHiddenFromHome ? showInstanceOnHome(item.instance.id) : hideInstanceFromHome(item.instance.id),
+					isHiddenFromHome
+						? showInstanceOnHome(item.instance.id)
+						: hideInstanceFromHome(item.instance.id),
 			},
 			{ type: 'divider' },
 			{

@@ -3,6 +3,7 @@ import { SpinnerIcon } from '@modrinth/assets'
 import { Button, commonMessages, defineMessages, Input, Slider, useVIntl } from '@modrinth/ui'
 
 import useMemorySlider from '@/composables/useMemorySlider'
+import ModLexJavaSource from '@/features/settings/ModLexJavaSource.vue'
 import { parseEnvVars, serializeEnvVars } from '@/helpers/settings'
 
 import { useDefaultInstanceSettings } from '../use-default-instance-settings'
@@ -70,6 +71,7 @@ const messages = defineMessages({
 				{{ formatMessage(messages.javaInstallationsTitle) }}
 			</h2>
 			<JavaInstallations />
+			<ModLexJavaSource />
 		</section>
 		<div class="flex flex-col gap-6 border-0 border-t border-solid border-surface-5 pt-6">
 			<template v-if="settings">

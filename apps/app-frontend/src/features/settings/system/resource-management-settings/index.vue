@@ -12,6 +12,11 @@ const { formatMessage } = useVIntl()
 const settings = ref(await get())
 
 const messages = defineMessages({
+	curseforgeDownloads: {
+		id: 'app.settings.resource-management.curseforge-downloads',
+		defaultMessage:
+			'This limit does not apply to CurseForge: modpack files use a separate parallel downloader.',
+	},
 	appDirectoryTitle: {
 		id: 'app.settings.resource-management.app-directory.title',
 		defaultMessage: 'App directory',
@@ -119,6 +124,9 @@ async function findLauncherDir() {
 			/>
 			<p class="m-0 leading-tight text-secondary">
 				{{ formatMessage(messages.maximumConcurrentDownloadsDescription) }}
+			</p>
+			<p class="m-0 leading-tight text-secondary">
+				{{ formatMessage(messages.curseforgeDownloads) }}
 			</p>
 		</div>
 

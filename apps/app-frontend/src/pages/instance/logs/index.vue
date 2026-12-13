@@ -23,8 +23,8 @@ import {
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, shallowRef, triggerRef, watch, watchEffect } from 'vue'
 
-import { useAppEvent } from '@/composables/use-app-event'
 import { requestAiAgentHelp } from '@/composables/use-ai-agent-bridge'
+import { useAppEvent } from '@/composables/use-app-event'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
 import { delete_logs_by_filename, get_output_by_filename } from '@/helpers/logs.js'
 import {
@@ -134,7 +134,9 @@ const crashAnalysis = ref(null)
 function askAiAboutCrash() {
 	const problems = crashAnalysis.value?.analysis?.problems ?? []
 	const summary = problems.map((p) => `- ${p.message}`).join('\n')
-	requestAiAgentHelp(`У меня краш в этой инстанции. Обнаруженные проблемы:\n${summary}\n\nПомоги разобраться.`)
+	requestAiAgentHelp(
+		`У меня краш в этой инстанции. Обнаруженные проблемы:\n${summary}\n\nПомоги разобраться.`,
+	)
 }
 
 async function analyseForCrash() {

@@ -56,7 +56,9 @@ const remarks = computed(() => {
 		result.push('Разрешение маловато — картинка будет выглядеть размытой.')
 	}
 	if (off > 1.25) {
-		result.push('Пропорции отличаются от рекомендуемых: края будут обрезаны. Выбери, что оставить в кадре, в рамке ниже.')
+		result.push(
+			'Пропорции отличаются от рекомендуемых: края будут обрезаны. Выбери, что оставить в кадре, в рамке ниже.',
+		)
 	}
 	return result
 })
@@ -81,9 +83,8 @@ const remarks = computed(() => {
 				<h3 class="m-0 text-base font-semibold text-contrast">{{ label }}</h3>
 				<p v-if="description" class="m-0 text-sm">{{ description }}</p>
 				<p v-if="recommendation" class="m-0 text-xs text-secondary">
-					Рекомендуется {{ recommendation }}<template v-if="actual">
-						· загружено {{ actual.width }}×{{ actual.height }}</template
-					>
+					Рекомендуется {{ recommendation
+					}}<template v-if="actual"> · загружено {{ actual.width }}×{{ actual.height }}</template>
 				</p>
 				<p v-for="remark in remarks" :key="remark" class="m-0 text-xs text-orange">{{ remark }}</p>
 			</div>

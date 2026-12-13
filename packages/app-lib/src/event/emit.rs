@@ -115,6 +115,9 @@ pub fn emit_loading(
 
     // Tick up loading bar
     loading_bar.current += increment_frac;
+    if let Some(message) = message {
+        loading_bar.message = message.to_string();
+    }
     let display_frac = loading_bar.current / loading_bar.total;
 
     if f64::abs(display_frac - loading_bar.last_sent) > 0.005 {
@@ -140,7 +143,7 @@ pub fn emit_loading(
             } else {
                 Some(display_frac)
             },
-            message: message.unwrap_or(&loading_bar.message).to_string(),
+            message: loading_bar.message.clone(),
             event: loading_bar.bar_type.clone(),
             loader_uuid: loading_bar.loading_bar_uuid.to_string(),
         }))?;

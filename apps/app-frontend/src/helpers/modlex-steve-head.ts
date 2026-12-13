@@ -1,7 +1,8 @@
 import { arrayBufferToBase64 } from '@modrinth/utils'
 
-import { getPlayerHeadUrl } from './rendering/player-head'
 import steveSkinAsset from '@/assets/skins/steve.png'
+
+import { getPlayerHeadUrl } from './rendering/player-head'
 import type { Skin } from './skins'
 
 // ModLEX: steveSkinAsset is a Vite dev-server/bundle path (e.g. "/src/assets/skins/steve.png"),

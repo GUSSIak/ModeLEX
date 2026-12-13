@@ -101,7 +101,8 @@ export const globalBackgroundIsHtml = computed(() => {
 })
 
 export const globalBackgroundIsAnimated = computed(
-	() => globalBackgroundIsVideo.value || globalBackgroundIsGif.value || globalBackgroundIsHtml.value,
+	() =>
+		globalBackgroundIsVideo.value || globalBackgroundIsGif.value || globalBackgroundIsHtml.value,
 )
 
 export async function refreshGlobalBackground() {

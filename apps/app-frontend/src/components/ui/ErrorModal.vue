@@ -37,6 +37,96 @@ const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
+	generic: { id: 'app.error.generic', defaultMessage: 'An error occurred' },
+	auth: { id: 'app.error.auth', defaultMessage: 'Unable to sign in to Minecraft' },
+	directory: { id: 'app.error.directory', defaultMessage: 'Could not change app directory' },
+	loader: { id: 'app.error.loader', defaultMessage: 'No loader selected' },
+	startup: { id: 'app.error.startup', defaultMessage: 'Error initializing ModLEX App' },
+	network: { id: 'app.error.network', defaultMessage: 'Network issues' },
+	networkBody: {
+		id: 'app.error.network-body',
+		defaultMessage:
+			'ModLEX could not connect to Microsoft servers. Check your connection and try again. If the problem persists, follow the support article below.',
+	},
+	hostsBody: {
+		id: 'app.error.hosts-body',
+		defaultMessage:
+			'Microsoft, Xbox or Minecraft rejected the connection. These services may be blocked in your hosts file. Follow the support article below.',
+	},
+	article: { id: 'app.error.article', defaultMessage: 'Support article' },
+	another: { id: 'app.error.another', defaultMessage: 'Try another Microsoft account' },
+	anotherBody: {
+		id: 'app.error.another-body',
+		defaultMessage: 'Check that you signed in with the account that owns Minecraft.',
+	},
+	anotherButton: { id: 'app.error.another-button', defaultMessage: 'Try another account' },
+	firstLogin: {
+		id: 'app.error.first-login',
+		defaultMessage: 'Using PC Game Pass, coming from Bedrock, or just bought the game?',
+	},
+	firstLoginBody: {
+		id: 'app.error.first-login-body',
+		defaultMessage:
+			'Sign in to the official Minecraft Launcher first, then return here and sign in again.',
+	},
+	launcher: { id: 'app.error.launcher', defaultMessage: 'Official Minecraft Launcher' },
+	retryLogin: { id: 'app.error.retry-login', defaultMessage: 'Try signing in again' },
+	permissions: { id: 'app.error.permissions', defaultMessage: 'Change directory permissions' },
+	permissionsBody: {
+		id: 'app.error.permissions-body',
+		defaultMessage:
+			'ModLEX cannot write to the selected directory. Adjust its permissions and try again, or cancel the directory change.',
+	},
+	space: { id: 'app.error.space', defaultMessage: 'Not enough space' },
+	spaceBody: {
+		id: 'app.error.space-body',
+		defaultMessage:
+			'There is not enough space on the selected disk. Free up space and try again, or cancel the directory change.',
+	},
+	moveBody: {
+		id: 'app.error.move-body',
+		defaultMessage:
+			'ModLEX cannot move to the selected directory. Contact support or cancel the directory change.',
+	},
+	retryMove: { id: 'app.error.retry-move', defaultMessage: 'Retry directory change' },
+	cancelMove: { id: 'app.error.cancel-move', defaultMessage: 'Cancel directory change' },
+	startupBody: {
+		id: 'app.error.startup-body',
+		defaultMessage: 'ModLEX failed to load. Some files may be missing or corrupted.',
+	},
+	startupHelp: { id: 'app.error.startup-help', defaultMessage: 'Try the following steps:' },
+	restartHelp: {
+		id: 'app.error.restart-help',
+		defaultMessage: 'Check your internet connection and restart the app.',
+	},
+	reinstallHelp: {
+		id: 'app.error.reinstall-help',
+		defaultMessage: 'Download and install the app again.',
+	},
+	updateHelp: {
+		id: 'app.error.update-help',
+		defaultMessage: 'If an update is available below, installing it may resolve the issue.',
+	},
+	loaderBody: {
+		id: 'app.error.loader-body',
+		defaultMessage: 'ModLEX could not find the loader version for this instance.',
+	},
+	repairBody: {
+		id: 'app.error.repair-body',
+		defaultMessage: 'Repair the instance using the button below.',
+	},
+	repair: { id: 'app.error.repair', defaultMessage: 'Repair instance' },
+	supportBody: {
+		id: 'app.error.support-body',
+		defaultMessage:
+			'If the issue persists, contact support and include the debug information below.',
+	},
+	support: { id: 'app.error.support', defaultMessage: 'Get support' },
+	website: { id: 'app.error.website', defaultMessage: 'Website' },
+	close: { id: 'app.error.close', defaultMessage: 'Close' },
+	debug: { id: 'app.error.debug', defaultMessage: 'Debug information' },
+	copyDebug: { id: 'app.error.copy-debug', defaultMessage: 'Copy debug info' },
+	noMessage: { id: 'app.error.no-message', defaultMessage: 'No error message.' },
 	openBackupsFolder: {
 		id: 'app.error.state-init.open-backups-folder',
 		defaultMessage: 'Open backups folder',
@@ -48,7 +138,7 @@ const error = ref()
 const closable = ref(true)
 const errorCollapsed = ref(false)
 
-const supportOptions = [
+const supportOptions = computed(() => [
 	{
 		id: 'discord',
 		type: 'link',
@@ -66,13 +156,13 @@ const supportOptions = [
 	{
 		id: 'website',
 		type: 'link',
-		label: 'Website',
+		label: formatMessage(messages.website),
 		href: 'https://gussiak.github.io/',
 		target: '_blank',
 	},
-]
+])
 
-const title = ref('An error occurred')
+const title = ref(messages.generic)
 const errorType = ref('unknown')
 const supportLink = ref('https://support.modrinth.com')
 const metadata = ref({})
@@ -83,7 +173,7 @@ defineExpose({
 		closable.value = canClose
 
 		if (errorVal.code?.startsWith('minecraft_auth_')) {
-			title.value = 'Unable to sign in to Minecraft'
+			title.value = messages.auth
 			errorType.value = 'minecraft_auth'
 			supportLink.value =
 				'https://support.modrinth.com/en/articles/9038231-minecraft-sign-in-issues'
@@ -95,7 +185,7 @@ defineExpose({
 				metadata.value.hostsFile = true
 			}
 		} else if (errorVal.code?.startsWith('directory_move_')) {
-			title.value = 'Could not change app directory'
+			title.value = messages.directory
 			errorType.value = 'directory_move'
 			supportLink.value = 'https://support.modrinth.com'
 
@@ -107,16 +197,16 @@ defineExpose({
 				metadata.value.notEnoughSpace = true
 			}
 		} else if (errorVal.code === 'no_loader_version') {
-			title.value = 'No loader selected'
+			title.value = messages.loader
 			errorType.value = 'no_loader_version'
 			supportLink.value = 'https://support.modrinth.com'
 			metadata.value.instanceId = context.instanceId
 		} else if (source === 'state_init') {
-			title.value = 'Error initializing ModLEX App'
+			title.value = messages.startup
 			errorType.value = 'state_init'
 			supportLink.value = 'https://support.modrinth.com'
 		} else {
-			title.value = 'An error occurred'
+			title.value = messages.generic
 			errorType.value = 'unknown'
 			supportLink.value = 'https://support.modrinth.com'
 			metadata.value = {}
@@ -183,7 +273,9 @@ const hasDebugInfo = computed(
 		errorType.value === 'no_loader_version',
 )
 
-const debugInfo = computed(() => error.value.message ?? error.value ?? 'No error message.')
+const debugInfo = computed(
+	() => error.value?.message ?? error.value ?? formatMessage(messages.noMessage),
+)
 
 const copied = ref(false)
 
@@ -197,117 +289,106 @@ async function copyToClipboard(text) {
 </script>
 
 <template>
-	<ModalWrapper ref="errorModal" :header="title" :closable="closable">
+	<ModalWrapper ref="errorModal" :header="formatMessage(title)" :closable="closable">
 		<div class="modal-body max-w-[550px]">
 			<div class="markdown-body">
 				<template v-if="errorType === 'minecraft_auth'">
 					<template v-if="metadata.network">
-						<h3>Network issues</h3>
+						<h3>{{ formatMessage(messages.network) }}</h3>
 						<p>
-							It looks like there were issues with the ModLEX App connecting to Microsoft's servers.
-							This is often the result of a poor connection, so we recommend trying again to see if
-							it works. If issues continue to persist, follow the steps in
+							{{ formatMessage(messages.networkBody) }}
 							<a
 								href="https://support.modrinth.com/en/articles/9038231-minecraft-sign-in-issues#h_e71a5f805f"
 							>
-								our support article
+								{{ formatMessage(messages.article) }}
 							</a>
-							to troubleshoot.
 						</p>
 					</template>
 					<template v-else-if="metadata.hostsFile">
-						<h3>Network issues</h3>
+						<h3>{{ formatMessage(messages.network) }}</h3>
 						<p>
-							The ModLEX App tried to connect to Microsoft / Xbox / Minecraft services, but the
-							remote server rejected the connection. This may indicate that these services are
-							blocked by the hosts file. Please visit
+							{{ formatMessage(messages.hostsBody) }}
 							<a
 								href="https://support.modrinth.com/en/articles/9038231-minecraft-sign-in-issues#h_d694a29256"
 							>
-								our support article
+								{{ formatMessage(messages.article) }}
 							</a>
-							for steps on how to fix the issue.
 						</p>
 					</template>
 					<template v-else>
-						<h3>Try another Microsoft account</h3>
+						<h3>{{ formatMessage(messages.another) }}</h3>
 						<p>
-							Double check you've signed in with the right account. You may own Minecraft on a
-							different Microsoft account.
+							{{ formatMessage(messages.anotherBody) }}
 						</p>
 						<div class="cta-button">
 							<button class="btn btn-primary" :disabled="loadingMinecraft" @click="loginMinecraft">
-								<LogInIcon /> Try another account
+								<LogInIcon /> {{ formatMessage(messages.anotherButton) }}
 							</button>
 						</div>
-						<h3>Using PC Game Pass, coming from Bedrock, or just bought the game?</h3>
+						<h3>{{ formatMessage(messages.firstLogin) }}</h3>
 						<p>
-							Try signing in with the
-							<a href="https://www.minecraft.net/en-us/download">official Minecraft Launcher</a>
-							first. Once you're done, come back here and sign in!
+							{{ formatMessage(messages.firstLoginBody) }}
+							<a href="https://www.minecraft.net/en-us/download">{{
+								formatMessage(messages.launcher)
+							}}</a>
 						</p>
 					</template>
 					<div class="cta-button">
 						<button class="btn btn-primary" :disabled="loadingMinecraft" @click="loginMinecraft">
-							<LogInIcon /> Try signing in again
+							<LogInIcon /> {{ formatMessage(messages.retryLogin) }}
 						</button>
 					</div>
 				</template>
 				<template v-if="errorType === 'directory_move'">
 					<template v-if="metadata.readOnly">
-						<h3>Change directory permissions</h3>
+						<h3>{{ formatMessage(messages.permissions) }}</h3>
 						<p>
-							It looks like the ModLEX App is unable to write to the directory you selected. Please
-							adjust the permissions of the directory and try again or cancel the directory change.
+							{{ formatMessage(messages.permissionsBody) }}
 						</p>
 					</template>
 					<template v-else-if="metadata.notEnoughSpace">
-						<h3>Not enough space</h3>
+						<h3>{{ formatMessage(messages.space) }}</h3>
 						<p>
-							It looks like there is not enough space on the disk containing the directory you
-							selected. Please free up some space and try again or cancel the directory change.
+							{{ formatMessage(messages.spaceBody) }}
 						</p>
 					</template>
 					<template v-else>
 						<p>
-							The ModLEX App is unable to migrate to the new directory you selected. Please contact
-							support for help or cancel the directory change.
+							{{ formatMessage(messages.moveBody) }}
 						</p>
 					</template>
 
 					<div class="cta-button">
 						<button class="btn" @click="retryDirectoryChange">
-							<UpdatedIcon /> Retry directory change
+							<UpdatedIcon /> {{ formatMessage(messages.retryMove) }}
 						</button>
 						<button class="btn btn-danger" @click="cancelDirectoryChange">
-							<XIcon /> Cancel directory change
+							<XIcon /> {{ formatMessage(messages.cancelMove) }}
 						</button>
 					</div>
 				</template>
 				<template v-else-if="errorType === 'state_init'">
 					<p>
-						ModLEX App failed to load correctly. This may be because of a corrupted file, or because
-						the app is missing crucial files.
+						{{ formatMessage(messages.startupBody) }}
 					</p>
-					<p>You may be able to fix it through one of the following ways:</p>
+					<p>{{ formatMessage(messages.startupHelp) }}</p>
 					<ul>
-						<li>Ensuring you are connected to the internet, then try restarting the app.</li>
-						<li>Redownloading the app.</li>
+						<li>{{ formatMessage(messages.restartHelp) }}</li>
+						<li>{{ formatMessage(messages.reinstallHelp) }}</li>
 					</ul>
 					<p>
-						If an update is available below, installing it may also fix this — no manual download
-						needed.
+						{{ formatMessage(messages.updateHelp) }}
 					</p>
 					<div class="cta-button">
 						<AppUpdateButton />
 					</div>
 				</template>
 				<template v-else-if="errorType === 'no_loader_version'">
-					<p>The ModLEX App failed to find the loader version for this instance.</p>
-					<p>To resolve this, you need to repair the instance. Click the button below to do so.</p>
+					<p>{{ formatMessage(messages.loaderBody) }}</p>
+					<p>{{ formatMessage(messages.repairBody) }}</p>
 					<div class="cta-button">
 						<button class="btn btn-primary" :disabled="loadingRepair" @click="repairInstance">
-							<HammerIcon /> Repair instance
+							<HammerIcon /> {{ formatMessage(messages.repair) }}
 						</button>
 					</div>
 				</template>
@@ -317,23 +398,27 @@ async function copyToClipboard(text) {
 				<template v-if="hasDebugInfo">
 					<div class="w-full h-[1px] bg-surface-5 mb-3"></div>
 					<p>
-						If nothing is working and you need help, visit
-						<a :href="supportLink">our support page</a>
-						and start a chat using the widget in the bottom right and we will be more than happy to
-						assist! Make sure to provide the following debug information to the agent:
+						{{ formatMessage(messages.supportBody) }}
+						<a :href="supportLink">{{ formatMessage(messages.support) }}</a>
 					</p>
 				</template>
 			</div>
 			<div class="flex items-center gap-2">
-				<TeleportOverflowMenu label="Get support" :icon-only="false" :options="supportOptions">
-					<ChatIcon /> Get support
+				<TeleportOverflowMenu
+					:label="formatMessage(messages.support)"
+					:icon-only="false"
+					:options="supportOptions"
+				>
+					<ChatIcon /> {{ formatMessage(messages.support) }}
 					<DropdownIcon aria-hidden="true" class="h-4 w-4" />
 					<template #discord> <DiscordIcon aria-hidden="true" /> Discord </template>
 					<template #telegram> <TelegramIcon aria-hidden="true" /> Telegram </template>
-					<template #website> <GlobeIcon aria-hidden="true" /> Website </template>
+					<template #website>
+						<GlobeIcon aria-hidden="true" /> {{ formatMessage(messages.website) }}
+					</template>
 				</TeleportOverflowMenu>
 				<Button v-if="closable" native-type="button" @click="errorModal.hide()"
-					><XIcon /> Close</Button
+					><XIcon /> {{ formatMessage(messages.close) }}</Button
 				>
 			</div>
 			<template v-if="hasDebugInfo">
@@ -347,7 +432,7 @@ async function copyToClipboard(text) {
 						>
 							<span class="flex items-center gap-2 text-contrast font-extrabold m-0">
 								<WrenchIcon class="h-4 w-4" />
-								Debug information
+								{{ formatMessage(messages.debug) }}
 							</span>
 							<DropdownIcon
 								class="h-5 w-5 text-secondary transition-transform"
@@ -368,8 +453,8 @@ async function copyToClipboard(text) {
 									</button>
 								</div>
 								<IconButton
-									v-tooltip="'Copy debug info'"
-									:label="'Copy debug info'"
+									v-tooltip="formatMessage(messages.copyDebug)"
+									:label="formatMessage(messages.copyDebug)"
 									:disabled="copied"
 									@click="copyToClipboard(debugInfo)"
 								>

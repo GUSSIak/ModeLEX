@@ -5,7 +5,13 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import ModLEXAppLogo from '@/assets/modlex_app.svg?component'
-import { modlexNavGlassBlur, modlexNavGlassEnabled, modlexNavGlassOpacity } from '@/helpers/modlex-settings'
+import ModLEXWordmark from '@/assets/modlex_wordmark.svg?component'
+import {
+	modlexNavGlassBlur,
+	modlexNavGlassEnabled,
+	modlexNavGlassOpacity,
+	modlexShowWolfLogo,
+} from '@/helpers/modlex-settings'
 
 import AppActionBar from './action-bar.vue'
 import Breadcrumbs from './breadcrumbs.vue'
@@ -47,7 +53,14 @@ const messages = defineMessages({
 		:style="modlexNavGlassStyle"
 	>
 		<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-			<ModLEXAppLogo class="h-7 w-auto shrink-0 text-contrast pointer-events-none" />
+			<ModLEXAppLogo
+				v-if="modlexShowWolfLogo"
+				class="h-7 w-auto shrink-0 text-contrast pointer-events-none"
+			/>
+			<ModLEXWordmark
+				v-else
+				class="-ml-0.5 h-6 w-auto shrink-0 text-contrast pointer-events-none"
+			/>
 			<span
 				v-if="betaBadge"
 				data-tauri-drag-region

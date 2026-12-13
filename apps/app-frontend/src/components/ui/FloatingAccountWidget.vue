@@ -2,14 +2,14 @@
      (Настройки → ModLEX → Внешний вид). Просто оборачивает AccountsCard в
      плавающий позиционированный контейнер — раскрывающийся вид аккаунта
      (аватар/имя/тип + шеврон) у неё уже готов, ничего своего не рисуем.
-     Если modlexHideFloatingAccountWidget включён — плашка уезжает за правый
-     край экрана, оставляя небольшой видимый "хвостик", и выезжает обратно
-     при наведении (полностью пропадать не должна — иначе непонятно, что она
-     вообще есть). На экране инстанса «хвостик» включён
-     всегда: иначе плашка перегораживает кнопку игры. -->
+     Если modlexHideFloatingAccountWidget включён — плашка сворачивается до
+     узкого «хвостика» у правого края и разворачивается при наведении (полностью
+     пропадать не должна — иначе непонятно, что она вообще есть). На экране
+     инстанса «хвостик» включён всегда: иначе плашка перегораживает кнопку игры. -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { useRoute } from 'vue-router'
+
 import AccountsCard from '@/components/ui/AccountsCard.vue'
 import {
 	modlexFloatingGlassEffect,
@@ -20,20 +20,51 @@ import {
 // закрывает — там «хвостик» включён всегда, независимо от настройки.
 const route = useRoute()
 const forceAutoHide = computed(() => route.path.startsWith('/instance'))
+const autoHide = computed(() => modlexHideFloatingAccountWidget.value || forceAutoHide.value)
+const expanded = ref(false)
+const card = ref<InstanceType<typeof AccountsCard> | null>(null)
+
+let hideTimer: ReturnType<typeof setTimeout> | undefined
+
+function expandWidget() {
+	if (!autoHide.value) return
+	clearTimeout(hideTimer)
+	expanded.value = true
+}
+
+// Сначала даём свернуться раскрытому списку аккаунтов и только потом уводим
+// саму плашку в хвостик — иначе она схлопывается слишком резко.
+function collapseWidget() {
+	clearTimeout(hideTimer)
+	if (!autoHide.value) return
+	if (!card.value?.collapse()) {
+		expanded.value = false
+		return
+	}
+	hideTimer = setTimeout(() => {
+		expanded.value = false
+	}, 280)
+}
+
+onScopeDispose(() => clearTimeout(hideTimer))
 </script>
 
 <template>
 	<div
 		class="floating-account-widget"
 		:class="{
-			'floating-account-widget--auto-hide':
-				modlexHideFloatingAccountWidget || forceAutoHide,
+			'floating-account-widget--auto-hide': autoHide,
+			'floating-account-widget--expanded': autoHide && expanded,
 			'floating-account-widget--glass': modlexFloatingGlassEffect,
 		}"
+		@mouseenter="expandWidget"
+		@mouseleave="collapseWidget"
 	>
-		<suspense>
-			<AccountsCard />
-		</suspense>
+		<div class="floating-account-widget__panel">
+			<suspense>
+				<AccountsCard ref="card" />
+			</suspense>
+		</div>
 	</div>
 </template>
 
@@ -44,17 +75,34 @@ const forceAutoHide = computed(() => route.path.startsWith('/instance'))
 	right: 1rem;
 	z-index: 40;
 	width: 260px;
-	transition: transform 0.25s ease-out;
+	transition:
+		width 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+		right 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Хвостик прижат к самому краю экрана (+1rem), чтобы не цеплять поля
-   правых кнопок хедера, которые стоят не вплотную к краю. */
-.floating-account-widget--auto-hide {
-	transform: translateX(calc(100% + 1rem - 0.875rem));
+/* Свёрнутое состояние — не полноразмерная плашка за краем экрана, а реально
+   сжатая до «хвостика» карточка: видно ровно её левый край у самого края
+   экрана, всё остальное обрезано. */
+.floating-account-widget--auto-hide:not(.floating-account-widget--expanded) {
+	right: 0;
+	width: 0.875rem;
+	overflow: hidden;
 }
 
-.floating-account-widget--auto-hide:hover {
-	transform: translateX(0);
+.floating-account-widget__panel {
+	width: 260px;
+}
+
+/* Невидимый мостик от плашки до края экрана: при развороте правый край
+   отъезжает на 1rem, и курсор, стоящий у самого края, иначе оказывался бы
+   вне плашки — из-за чего она бесконечно разворачивалась и сворачивалась. */
+.floating-account-widget--auto-hide::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: -1rem;
+	width: 1rem;
+	height: 100%;
 }
 
 /* ModLEX: "эффект стекла" — AccountsCard красит себя сплошным bg-button-bg

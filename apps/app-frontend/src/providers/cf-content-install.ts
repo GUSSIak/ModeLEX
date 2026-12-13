@@ -11,9 +11,9 @@ import type { Router } from 'vue-router'
 import { trackEvent } from '@/helpers/analytics'
 import {
 	CF_CLASS_IDS,
+	cf_install_mod,
 	type CfFile,
 	type CfMod,
-	cf_install_mod,
 	extractFileTarget,
 	findInstalledCounterpart,
 	resolveLatestFile,
@@ -96,7 +96,11 @@ function targetsOf(files: CfFile[], classId: number | undefined) {
 	return { loaders: [...loaders], versions: [...versions] }
 }
 
-function isCompatible(instance: GameInstance, files: CfFile[], classId: number | undefined): boolean {
+function isCompatible(
+	instance: GameInstance,
+	files: CfFile[],
+	classId: number | undefined,
+): boolean {
 	if (isLoaderAgnostic(classId)) return true
 	return files.some((file) => {
 		const target = extractFileTarget(file)

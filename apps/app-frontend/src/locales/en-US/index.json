@@ -137,21 +137,6 @@
   "app.action-bar.view-logs": {
     "message": "View logs"
   },
-  "app.ads-consent.accept": {
-    "message": "Accept all"
-  },
-  "app.ads-consent.body": {
-    "message": "Ads make Modrinth possible and fund creator payouts. Our partners may store or access cookies in the app to personalize ads and measure performance."
-  },
-  "app.ads-consent.manage": {
-    "message": "Manage preferences"
-  },
-  "app.ads-consent.reject": {
-    "message": "Reject all"
-  },
-  "app.ads-consent.title": {
-    "message": "Your privacy and how ads support Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "Display library instances in a compact row layout."
   },
@@ -199,6 +184,258 @@
   },
   "app.appearance-settings.unknown-pack-warning.title": {
     "message": "Warn me before installing unknown modpacks"
+  },
+  "app.auth-error.fix": {
+    "message": "How to fix it"
+  },
+  "app.auth-error.minecraft_auth_adult_verification.body": {
+    "message": "This account requires adult verification under South Korean regulations."
+  },
+  "app.auth-error.minecraft_auth_adult_verification.step-0": {
+    "message": "Visit <a href=\"https://www.xbox.com\">Xbox</a> and sign in"
+  },
+  "app.auth-error.minecraft_auth_adult_verification.step-1": {
+    "message": "Complete the identity verification process"
+  },
+  "app.auth-error.minecraft_auth_adult_verification.step-2": {
+    "message": "Once finished, try signing in again"
+  },
+  "app.auth-error.minecraft_auth_age_verification.body": {
+    "message": "Your Minecraft/Xbox Live account requires age verification to comply with UK regulations. You must complete this before signing in."
+  },
+  "app.auth-error.minecraft_auth_age_verification.step-0": {
+    "message": "Go to the <a href=\"https://www.minecraft.net/en-us/login\">Minecraft Login</a> page and sign in"
+  },
+  "app.auth-error.minecraft_auth_age_verification.step-1": {
+    "message": "Follow the instructions to verify your age"
+  },
+  "app.auth-error.minecraft_auth_age_verification.step-2": {
+    "message": "Once verified, try signing in again"
+  },
+  "app.auth-error.minecraft_auth_age_verification.step-3": {
+    "message": "For additional help, visit <a href=\"https://support.xbox.com/en-GB/help/family-online-safety/online-safety/UK-age-verification\">UK age verification on Xbox</a>"
+  },
+  "app.auth-error.minecraft_auth_banned.body": {
+    "message": "This account was suspended for violating Xbox Community Standards."
+  },
+  "app.auth-error.minecraft_auth_banned.step-0": {
+    "message": "Visit <a href=\"https://support.xbox.com\">Xbox Support</a> and review the enforcement details"
+  },
+  "app.auth-error.minecraft_auth_banned.step-1": {
+    "message": "Submit an appeal if one is available"
+  },
+  "app.auth-error.minecraft_auth_clock_out_of_sync.body": {
+    "message": "Xbox services rejected the first sign-in response. This is most often caused by your system clock or time zone being out of sync."
+  },
+  "app.auth-error.minecraft_auth_clock_out_of_sync.step-0": {
+    "message": "Open your system date and time settings"
+  },
+  "app.auth-error.minecraft_auth_clock_out_of_sync.step-1": {
+    "message": "Turn on automatic time zone and automatic time, if available"
+  },
+  "app.auth-error.minecraft_auth_clock_out_of_sync.step-2": {
+    "message": "Use the sync option in your system settings to synchronize the clock"
+  },
+  "app.auth-error.minecraft_auth_clock_out_of_sync.step-3": {
+    "message": "Restart ModLEX App"
+  },
+  "app.auth-error.minecraft_auth_clock_out_of_sync.step-4": {
+    "message": "Try signing in again"
+  },
+  "app.auth-error.minecraft_auth_connection_refused.body": {
+    "message": "ModLEX App could not connect to a Microsoft, Xbox, or Minecraft service needed for sign-in. This is usually caused by a local network, DNS, proxy, firewall, hosts file, VPN, or antivirus issue."
+  },
+  "app.auth-error.minecraft_auth_connection_refused.step-0": {
+    "message": "Restart ModLEX App and try signing in again"
+  },
+  "app.auth-error.minecraft_auth_connection_refused.step-1": {
+    "message": "Check that your internet connection is working"
+  },
+  "app.auth-error.minecraft_auth_connection_refused.step-2": {
+    "message": "Allow ModLEX App through your firewall, antivirus, proxy, VPN, and hosts file rules"
+  },
+  "app.auth-error.minecraft_auth_connection_refused.step-3": {
+    "message": "Try a different network or temporarily disable VPN/proxy software if you use one"
+  },
+  "app.auth-error.minecraft_auth_connection_refused.step-4": {
+    "message": "If routing or DNS is the issue, a service like Cloudflare WARP can sometimes help"
+  },
+  "app.auth-error.minecraft_auth_network.body": {
+    "message": "ModLEX App could not connect to a Microsoft, Xbox, or Minecraft service needed for sign-in. This is usually caused by a local network, DNS, proxy, firewall, hosts file, VPN, or antivirus issue."
+  },
+  "app.auth-error.minecraft_auth_network.step-0": {
+    "message": "Restart ModLEX App and try signing in again"
+  },
+  "app.auth-error.minecraft_auth_network.step-1": {
+    "message": "Check that your internet connection is working"
+  },
+  "app.auth-error.minecraft_auth_network.step-2": {
+    "message": "Allow ModLEX App through your firewall, antivirus, proxy, VPN, and hosts file rules"
+  },
+  "app.auth-error.minecraft_auth_network.step-3": {
+    "message": "Try a different network or temporarily disable VPN/proxy software if you use one"
+  },
+  "app.auth-error.minecraft_auth_network.step-4": {
+    "message": "If routing or DNS is the issue, a service like Cloudflare WARP can sometimes help"
+  },
+  "app.auth-error.minecraft_auth_no_profile.body": {
+    "message": "Minecraft services could not return a Java Edition profile for this account. This most often happens when the game was purchased recently, the Java profile has not finished being created, or the wrong Microsoft account is being used."
+  },
+  "app.auth-error.minecraft_auth_no_profile.step-0": {
+    "message": "Sign in with the <a href=\"https://www.minecraft.net/en-us/download\">official Minecraft Launcher</a>"
+  },
+  "app.auth-error.minecraft_auth_no_profile.step-1": {
+    "message": "Launch Minecraft: Java Edition once from the official launcher"
+  },
+  "app.auth-error.minecraft_auth_no_profile.step-2": {
+    "message": "Wait up to an hour if the purchase or profile setup was recent"
+  },
+  "app.auth-error.minecraft_auth_no_profile.step-3": {
+    "message": "Make sure you are using the Microsoft account that owns Minecraft. See <a href=\"https://support.modrinth.com/en/articles/9409136-finding-the-right-xbox-account\">Finding the right Xbox account</a> for help"
+  },
+  "app.auth-error.minecraft_auth_no_profile.step-4": {
+    "message": "Try signing in to ModLEX App again"
+  },
+  "app.auth-error.minecraft_auth_no_xbox_profile.body": {
+    "message": "This account doesn't have an Xbox profile set up or doesn't own Minecraft."
+  },
+  "app.auth-error.minecraft_auth_no_xbox_profile.step-0": {
+    "message": "Make sure Minecraft is purchased on this account"
+  },
+  "app.auth-error.minecraft_auth_no_xbox_profile.step-1": {
+    "message": "Visit <a href=\"https://www.minecraft.net/en-us/login\">Minecraft Login</a> and sign in"
+  },
+  "app.auth-error.minecraft_auth_no_xbox_profile.step-2": {
+    "message": "Complete Xbox profile setup if prompted"
+  },
+  "app.auth-error.minecraft_auth_no_xbox_profile.step-3": {
+    "message": "Once finished, try signing in again"
+  },
+  "app.auth-error.minecraft_auth_rate_limited.body": {
+    "message": "Microsoft or Minecraft temporarily blocked the sign-in request because there were too many recent attempts."
+  },
+  "app.auth-error.minecraft_auth_rate_limited.step-0": {
+    "message": "Wait about an hour before trying again"
+  },
+  "app.auth-error.minecraft_auth_rate_limited.step-1": {
+    "message": "Restart ModLEX App after waiting"
+  },
+  "app.auth-error.minecraft_auth_rate_limited.step-2": {
+    "message": "Try signing in once more"
+  },
+  "app.auth-error.minecraft_auth_rate_limited.step-3": {
+    "message": "If the same message appears, wait longer before retrying so the temporary limit can clear"
+  },
+  "app.auth-error.minecraft_auth_region_unavailable.body": {
+    "message": "Xbox Live isn't available in your region, so sign-in is blocked."
+  },
+  "app.auth-error.minecraft_auth_region_unavailable.step-0": {
+    "message": "Xbox services must be supported in your country before you can sign in"
+  },
+  "app.auth-error.minecraft_auth_region_unavailable.step-1": {
+    "message": "Check <a href=\"https://www.xbox.com/en-US/regions\">Xbox Availability</a> for supported regions"
+  },
+  "app.auth-error.minecraft_auth_restricted.body": {
+    "message": "This account is restricted and doesn't have permission to play online."
+  },
+  "app.auth-error.minecraft_auth_restricted.step-0": {
+    "message": "Have a guardian sign in to <a href=\"https://account.microsoft.com/family/\">Microsoft Family</a>"
+  },
+  "app.auth-error.minecraft_auth_restricted.step-1": {
+    "message": "Update online play permissions"
+  },
+  "app.auth-error.minecraft_auth_restricted.step-2": {
+    "message": "Once finished, try signing in again"
+  },
+  "app.auth-error.minecraft_auth_service_unavailable.body": {
+    "message": "Minecraft's authentication service is returning a server error, so ModLEX App cannot finish signing you in right now."
+  },
+  "app.auth-error.minecraft_auth_service_unavailable.step-0": {
+    "message": "Wait a few minutes and try signing in again"
+  },
+  "app.auth-error.minecraft_auth_service_unavailable.step-1": {
+    "message": "Check <a href=\"https://support.xbox.com/xbox-live-status\">Xbox Status</a> for current service issues"
+  },
+  "app.auth-error.minecraft_auth_service_unavailable.step-2": {
+    "message": "Try signing in with the <a href=\"https://www.minecraft.net/en-us/download\">official Minecraft Launcher</a> to confirm whether Minecraft sign-in is also affected there"
+  },
+  "app.auth-error.minecraft_auth_service_unavailable.step-3": {
+    "message": "If the service is healthy and this keeps happening, contact support with the debug information below"
+  },
+  "app.auth-error.minecraft_auth_terms_not_accepted.body": {
+    "message": "This account hasn't accepted Xbox's Terms of Service."
+  },
+  "app.auth-error.minecraft_auth_terms_not_accepted.step-0": {
+    "message": "Visit <a href=\"https://www.xbox.com\">Xbox</a> and sign in"
+  },
+  "app.auth-error.minecraft_auth_terms_not_accepted.step-1": {
+    "message": "Accept the Terms if prompted"
+  },
+  "app.auth-error.minecraft_auth_terms_not_accepted.step-2": {
+    "message": "Once finished, try signing in again"
+  },
+  "app.auth-error.minecraft_auth_token_expired.body": {
+    "message": "Your saved Microsoft sign-in token has expired or was revoked, so ModLEX App cannot refresh your Minecraft session."
+  },
+  "app.auth-error.minecraft_auth_token_expired.step-0": {
+    "message": "Sign out of the affected Minecraft account in ModLEX App"
+  },
+  "app.auth-error.minecraft_auth_token_expired.step-1": {
+    "message": "Sign in to the account again"
+  },
+  "app.auth-error.minecraft_auth_token_expired.step-2": {
+    "message": "Once the new sign-in finishes, try launching Minecraft again"
+  },
+  "app.auth-error.minecraft_auth_underage.body": {
+    "message": "This account is underage and not linked to a Microsoft family group."
+  },
+  "app.auth-error.minecraft_auth_underage.step-0": {
+    "message": "Review the <a href=\"https://help.minecraft.net/hc/en-us/articles/4408968616077\">Family Setup Guide</a>"
+  },
+  "app.auth-error.minecraft_auth_underage.step-1": {
+    "message": "Join or create a family group as instructed"
+  },
+  "app.auth-error.minecraft_auth_underage.step-2": {
+    "message": "Once finished, try signing in again"
+  },
+  "app.auth-error.minecraft_auth_xsts_rejected.body": {
+    "message": "Xbox services rejected the request to authorize this account for Minecraft services, but did not return a specific account restriction that ModLEX App recognizes."
+  },
+  "app.auth-error.minecraft_auth_xsts_rejected.step-0": {
+    "message": "Sign in with the <a href=\"https://www.minecraft.net/en-us/download\">official Minecraft Launcher</a>"
+  },
+  "app.auth-error.minecraft_auth_xsts_rejected.step-1": {
+    "message": "Complete any prompts shown by Microsoft, Xbox, or Minecraft"
+  },
+  "app.auth-error.minecraft_auth_xsts_rejected.step-2": {
+    "message": "Try signing in to ModLEX App again"
+  },
+  "app.auth-error.minecraft_auth_xsts_rejected.step-3": {
+    "message": "If the official launcher also fails, follow the error shown there or contact Xbox Support"
+  },
+  "app.auth-error.retry": {
+    "message": "Sign in again"
+  },
+  "app.auth-error.support": {
+    "message": "Contact support"
+  },
+  "app.auth-error.title": {
+    "message": "Sign-in failed"
+  },
+  "app.auth-error.unknown": {
+    "message": "Unknown error"
+  },
+  "app.auth-error.unknown-body": {
+    "message": "We do not recognize this error and cannot recommend specific steps to resolve it."
+  },
+  "app.auth-error.unknown-help": {
+    "message": "Try signing in on the Minecraft website and complete any prompts shown there. You can also contact support."
+  },
+  "app.auth-error.warning": {
+    "message": "We could not sign you into your Microsoft account. This may be due to account restrictions or regional limitations."
+  },
+  "app.auth-error.what": {
+    "message": "What we think happened"
   },
   "app.auth-servers.unreachable.body": {
     "message": "Minecraft authentication servers may be down right now. Check your internet connection and try again later."
@@ -323,6 +560,9 @@
   "app.download-manager.active": {
     "message": "Active"
   },
+  "app.download-manager.ai-prompt": {
+    "message": "Could not install {title}: {message}. Please help me resolve this."
+  },
   "app.download-manager.attention": {
     "message": "Needs attention"
   },
@@ -401,8 +641,125 @@
   "app.download-manager.title": {
     "message": "Download manager"
   },
+  "app.error.another": {
+    "message": "Try another Microsoft account"
+  },
+  "app.error.another-body": {
+    "message": "Check that you signed in with the account that owns Minecraft."
+  },
+  "app.error.another-button": {
+    "message": "Try another account"
+  },
+  "app.error.article": {
+    "message": "Support article"
+  },
+  "app.error.ask-ai": {
+    "message": "Ask AI"
+  },
+  "app.error.auth": {
+    "message": "Unable to sign in to Minecraft"
+  },
+  "app.error.cancel-move": {
+    "message": "Cancel directory change"
+  },
+  "app.error.close": {
+    "message": "Close"
+  },
+  "app.error.copy-debug": {
+    "message": "Copy debug info"
+  },
+  "app.error.debug": {
+    "message": "Debug information"
+  },
+  "app.error.directory": {
+    "message": "Could not change app directory"
+  },
+  "app.error.first-login": {
+    "message": "Using PC Game Pass, coming from Bedrock, or just bought the game?"
+  },
+  "app.error.first-login-body": {
+    "message": "Sign in to the official Minecraft Launcher first, then return here and sign in again."
+  },
+  "app.error.generic": {
+    "message": "An error occurred"
+  },
+  "app.error.hosts-body": {
+    "message": "Microsoft, Xbox or Minecraft rejected the connection. These services may be blocked in your hosts file. Follow the support article below."
+  },
+  "app.error.launcher": {
+    "message": "Official Minecraft Launcher"
+  },
+  "app.error.loader": {
+    "message": "No loader selected"
+  },
+  "app.error.loader-body": {
+    "message": "ModLEX could not find the loader version for this instance."
+  },
+  "app.error.move-body": {
+    "message": "ModLEX cannot move to the selected directory. Contact support or cancel the directory change."
+  },
+  "app.error.network": {
+    "message": "Network issues"
+  },
+  "app.error.network-body": {
+    "message": "ModLEX could not connect to Microsoft servers. Check your connection and try again. If the problem persists, follow the support article below."
+  },
+  "app.error.no-message": {
+    "message": "No error message."
+  },
+  "app.error.permissions": {
+    "message": "Change directory permissions"
+  },
+  "app.error.permissions-body": {
+    "message": "ModLEX cannot write to the selected directory. Adjust its permissions and try again, or cancel the directory change."
+  },
+  "app.error.reinstall-help": {
+    "message": "Download and install the app again."
+  },
+  "app.error.repair": {
+    "message": "Repair instance"
+  },
+  "app.error.repair-body": {
+    "message": "Repair the instance using the button below."
+  },
+  "app.error.restart-help": {
+    "message": "Check your internet connection and restart the app."
+  },
+  "app.error.retry-login": {
+    "message": "Try signing in again"
+  },
+  "app.error.retry-move": {
+    "message": "Retry directory change"
+  },
+  "app.error.space": {
+    "message": "Not enough space"
+  },
+  "app.error.space-body": {
+    "message": "There is not enough space on the selected disk. Free up space and try again, or cancel the directory change."
+  },
+  "app.error.startup": {
+    "message": "Error initializing ModLEX App"
+  },
+  "app.error.startup-body": {
+    "message": "ModLEX failed to load. Some files may be missing or corrupted."
+  },
+  "app.error.startup-help": {
+    "message": "Try the following steps:"
+  },
   "app.error.state-init.open-backups-folder": {
     "message": "Open backups folder"
+  },
+  "app.error.support": {
+    "message": "Get support"
+  },
+  "app.error.support-body": {
+    "message": "If the issue persists, contact support and include the debug information below."
+  },
+  "app.error.update-help": {
+    "message": "If an update is available below, installing it may resolve the issue."
+  },
+  "app.error.website": {
+    "message": "Website"
   },
   "app.export-modal.description-placeholder": {
     "message": "Enter modpack description..."
@@ -500,6 +857,9 @@
   "app.home.jump-back-in.instance-open": {
     "message": "Instance is already open"
   },
+  "app.home.jump-back-in.modlex-hide-from-home": {
+    "message": "Hide from Home"
+  },
   "app.home.jump-back-in.more-options": {
     "message": "More options"
   },
@@ -518,6 +878,15 @@
   "app.home.jump-back-in.view-instance": {
     "message": "View instance"
   },
+  "app.home.modlex-hidden-from-home-show": {
+    "message": "{count} hidden from Home"
+  },
+  "app.home.modlex-hidden-from-home-toggle": {
+    "message": "{count} hidden from Home"
+  },
+  "app.home.modlex-show-on-home": {
+    "message": "Show"
+  },
   "app.hosting.update-required.description": {
     "message": "You need to update to use Modrinth Hosting through the ModLEX App"
   },
@@ -529,9 +898,6 @@
   },
   "app.hosting.update-required.title": {
     "message": "ModLEX App update required"
-  },
-  "app.icon-editor.apply-icons-modal.description": {
-    "message": "Create custom icons for your instances right in the ModLEX App. Mix and match backgrounds with symbols from Minecraft and popular mods!"
   },
   "app.install.phase.downloading_content": {
     "message": "Downloading content"
@@ -628,6 +994,12 @@
   },
   "app.instance.add-server.title": {
     "message": "Add server to instance"
+  },
+  "app.instance.admonitions.offline-multiplayer-quirk.body": {
+    "message": "Minecraft 1.16.5 is known to disable the Multiplayer button for offline and Ely.by accounts if the internet is available while it starts up. If this happens, try disabling your internet connection right before launching, then turning it back on afterward — it can stay on for the rest of the session."
+  },
+  "app.instance.admonitions.offline-multiplayer-quirk.header": {
+    "message": "Multiplayer may be disabled on launch"
   },
   "app.instance.admonitions.shared-instance.added-label": {
     "message": "Added"
@@ -752,8 +1124,11 @@
   "app.instance.mods.unfreeze-content": {
     "message": "Unfreeze version"
   },
+  "app.instance.multi-launch.account-column": {
+    "message": "Account"
+  },
   "app.instance.multi-launch.advanced-mode-hint": {
-    "message": "Advanced options — set custom memory and launch arguments per account."
+    "message": "Advanced options — set custom memory, resolution and launch arguments per account."
   },
   "app.instance.multi-launch.advanced-options-toggle": {
     "message": "Toggle advanced options for this account"
@@ -764,8 +1139,29 @@
   "app.instance.multi-launch.extra-args-placeholder": {
     "message": "Extra JVM arguments (optional)"
   },
+  "app.instance.multi-launch.fullscreen-default": {
+    "message": "Default"
+  },
+  "app.instance.multi-launch.fullscreen-fullscreen": {
+    "message": "Fullscreen"
+  },
+  "app.instance.multi-launch.fullscreen-label": {
+    "message": "Display:"
+  },
+  "app.instance.multi-launch.fullscreen-windowed": {
+    "message": "Windowed"
+  },
   "app.instance.multi-launch.header": {
     "message": "Launch as multiple accounts"
+  },
+  "app.instance.multi-launch.kind-elyby": {
+    "message": "Ely.by"
+  },
+  "app.instance.multi-launch.kind-microsoft": {
+    "message": "Microsoft"
+  },
+  "app.instance.multi-launch.kind-offline": {
+    "message": "Offline"
   },
   "app.instance.multi-launch.low-ram-warning-body": {
     "message": "Launching several accounts at once can be heavy on lower-memory devices. Launches will be spaced out more to reduce load, but consider launching fewer accounts at a time."
@@ -782,8 +1178,26 @@
   "app.instance.multi-launch.no-accounts": {
     "message": "No accounts signed in."
   },
-  "app.instance.multi-launch.offline-account": {
-    "message": "Offline account"
+  "app.instance.multi-launch.resolution-height-placeholder": {
+    "message": "Height"
+  },
+  "app.instance.multi-launch.resolution-label": {
+    "message": "Window:"
+  },
+  "app.instance.multi-launch.resolution-width-placeholder": {
+    "message": "Width"
+  },
+  "app.instance.multi-launch.select-all": {
+    "message": "Select all"
+  },
+  "app.instance.multi-launch.uuid-column": {
+    "message": "UUID"
+  },
+  "app.instance.multi-launch.uuid-copied": {
+    "message": "Copied!"
+  },
+  "app.instance.multi-launch.uuid-copy": {
+    "message": "Copy UUID"
   },
   "app.instance.navigation.back-to-instance": {
     "message": "Back to instance"
@@ -1034,6 +1448,9 @@
   "app.java-selector.test-installation": {
     "message": "Test Java installation"
   },
+  "app.java.preparing": {
+    "message": "Preparing Java installation…"
+  },
   "app.library.actions.label": {
     "message": "Library actions"
   },
@@ -1192,6 +1609,12 @@
   },
   "app.library.instance.action.duplicate": {
     "message": "Duplicate instance"
+  },
+  "app.library.instance.action.modlex-hide-from-home": {
+    "message": "Hide from Home"
+  },
+  "app.library.instance.action.modlex-show-on-home": {
+    "message": "Show on Home"
   },
   "app.library.instance.action.open-folder": {
     "message": "Open folder"
@@ -1415,11 +1838,500 @@
   "app.modal.update-to-play.update-required-description": {
     "message": "An update is required to play {name}. Please update to latest version to launch the game."
   },
+  "app.modlex.all": {
+    "message": "All"
+  },
+  "app.modlex.appearance": {
+    "message": "Appearance"
+  },
+  "app.modlex.background-failed": {
+    "message": "Could not set background"
+  },
+  "app.modlex.background-filter": {
+    "message": "Image / GIF / video"
+  },
+  "app.modlex.background-large": {
+    "message": "This file is {size} MB and may slow down less powerful devices."
+  },
+  "app.modlex.classic": {
+    "message": "Classic settings design"
+  },
+  "app.modlex.classic-description": {
+    "message": "Use the settings design from before the Modrinth codebase update."
+  },
+  "app.modlex.copy-failed": {
+    "message": "Could not copy. The code was written to the console."
+  },
+  "app.modlex.curseforge-unavailable": {
+    "message": "Cannot disable Modrinth: at least one platform must remain enabled, and CurseForge is currently unavailable."
+  },
+  "app.modlex.default-color": {
+    "message": "Default theme color"
+  },
+  "app.modlex.glass": {
+    "message": "Glass effect"
+  },
+  "app.modlex.glass-description": {
+    "message": "Use a translucent blurred background for the account widget and collapsed sidebar."
+  },
+  "app.modlex.hide-ai": {
+    "message": "Hide AI assistant"
+  },
+  "app.modlex.hide-ai-description": {
+    "message": "Remove the floating AI assistant button in the bottom right corner."
+  },
+  "app.modlex.hide-friends": {
+    "message": "Hide Friends"
+  },
+  "app.modlex.hide-friends-description": {
+    "message": "Remove the friends list from the sidebar."
+  },
+  "app.modlex.hide-search": {
+    "message": "Hide search"
+  },
+  "app.modlex.hide-servers": {
+    "message": "Hide Servers tab"
+  },
+  "app.modlex.hide-servers-description": {
+    "message": "Remove the servers button from navigation."
+  },
+  "app.modlex.hide-sidebar": {
+    "message": "Hide right sidebar"
+  },
+  "app.modlex.hide-sidebar-description": {
+    "message": "Replace the account, friends and news panel with a compact account widget. On browse pages, the sidebar collapses to a narrow strip and reveals category filters on hover."
+  },
+  "app.modlex.hide-sync": {
+    "message": "Hide Modrinth sync"
+  },
+  "app.modlex.hide-sync-description": {
+    "message": "Remove the Modrinth sync menu from the library toolbar."
+  },
+  "app.modlex.hide-widget": {
+    "message": "Auto-hide account widget"
+  },
+  "app.modlex.hide-widget-description": {
+    "message": "Collapse the account widget at the right edge and reveal it on hover."
+  },
+  "app.modlex.java-source.auto": {
+    "message": "Automatic (choose an available source)"
+  },
+  "app.modlex.java-source.description": {
+    "message": "Where ModLEX downloads Java when the required version is missing. Automatic tries Temurin, Zulu and Microsoft in order. If a source is unavailable, another one is tried. All are official OpenJDK distributions."
+  },
+  "app.modlex.java-source.title": {
+    "message": "Java download source"
+  },
+  "app.modlex.layout-applied": {
+    "message": "Layout applied"
+  },
+  "app.modlex.layout-copied": {
+    "message": "Layout code copied to clipboard"
+  },
+  "app.modlex.layout-invalid": {
+    "message": "Could not read layout code"
+  },
+  "app.modlex.nav-glass": {
+    "message": "Glass navigation and title bar"
+  },
+  "app.modlex.nav-glass-description": {
+    "message": "The effect is most visible with a custom launcher background."
+  },
+  "app.modlex.no-results": {
+    "message": "No results for “{query}”. Try another word, such as theme, wallpaper or buttons."
+  },
+  "app.modlex.off": {
+    "message": "Off"
+  },
+  "app.modlex.panel-blur": {
+    "message": "Panel background blur"
+  },
+  "app.modlex.panel-opacity": {
+    "message": "Panel opacity"
+  },
+  "app.modlex.platform-required": {
+    "message": "At least one platform must remain enabled."
+  },
+  "app.modlex.save-failed": {
+    "message": "Could not save settings. Please try again."
+  },
+  "app.modlex.search": {
+    "message": "Search"
+  },
+  "app.modlex.search-placeholder": {
+    "message": "Search: theme, wallpaper, CurseForge, Discord…"
+  },
+  "app.modlex.settings.a-large-catalog-of-minecraft-mods": {
+    "message": "A large catalog of Minecraft mods."
+  },
+  "app.modlex.settings.a-separate-color-from-the-launcher-background": {
+    "message": "A separate color from the launcher background:"
+  },
+  "app.modlex.settings.accent-color": {
+    "message": "Accent color"
+  },
+  "app.modlex.settings.adapt-accent-to-wallpaper": {
+    "message": "Adapt accent to wallpaper"
+  },
+  "app.modlex.settings.adapt-the-accent-background-panels-dividers-text-and-icons-to-wallpaper-colors": {
+    "message": "Adapt the accent, background, panels, dividers, text and icons to wallpaper colors."
+  },
+  "app.modlex.settings.adapt-theme-colors-to-wallpaper": {
+    "message": "Adapt theme colors to wallpaper"
+  },
+  "app.modlex.settings.add-an-outline-around-text-throughout-the-app": {
+    "message": "Add an outline around text throughout the app."
+  },
+  "app.modlex.settings.add-inner-and-outer-outlines-over-edges-and-dividers": {
+    "message": "Add inner and outer outlines over edges and dividers."
+  },
+  "app.modlex.settings.advanced-users": {
+    "message": "Advanced users"
+  },
+  "app.modlex.settings.also-hides-the-new-group-and-new-instance-buttons-use-the-button-or-right-click-the-b": {
+    "message": "Also hides the New group and New instance buttons. Use the + button or right-click the background to create an instance."
+  },
+  "app.modlex.settings.animation": {
+    "message": "Animation"
+  },
+  "app.modlex.settings.apply": {
+    "message": "Apply"
+  },
+  "app.modlex.settings.background": {
+    "message": "Background"
+  },
+  "app.modlex.settings.background-file": {
+    "message": "Background file"
+  },
+  "app.modlex.settings.blur": {
+    "message": "Blur"
+  },
+  "app.modlex.settings.border-colors": {
+    "message": "Border colors"
+  },
+  "app.modlex.settings.choose-sources-for-finding-and-installing-mods-at-least-one-platform-must-remain-enab": {
+    "message": "Choose sources for finding and installing mods. At least one platform must remain enabled."
+  },
+  "app.modlex.settings.choose-where-the-sidebar-loads-news-from": {
+    "message": "Choose where the sidebar loads news from."
+  },
+  "app.modlex.settings.choose-which-sections-to-show-and-their-sizes-right-click-an-instance-to-hide-it-from": {
+    "message": "Choose which sections to show and their sizes. Right-click an instance to hide it from Home."
+  },
+  "app.modlex.settings.color": {
+    "message": "Color"
+  },
+  "app.modlex.settings.compact": {
+    "message": "Compact"
+  },
+  "app.modlex.settings.console-background": {
+    "message": "Console background"
+  },
+  "app.modlex.settings.content-and-news": {
+    "message": "Content and news"
+  },
+  "app.modlex.settings.copy-code": {
+    "message": "Copy code"
+  },
+  "app.modlex.settings.custom-status-instead-of-playing": {
+    "message": "Custom status instead of “Playing"
+  },
+  "app.modlex.settings.customization-animations": {
+    "message": "Customization animations"
+  },
+  "app.modlex.settings.customization-from-modpack-authors": {
+    "message": "Customization from modpack authors"
+  },
+  "app.modlex.settings.customize-buttons-links-and-selections-instead-of-the-default-purple": {
+    "message": "Customize buttons, links and selections instead of the default purple."
+  },
+  "app.modlex.settings.customize-interface-colors-leave-a-color-empty-to-use-the-theme-default": {
+    "message": "Customize interface colors. Leave a color empty to use the theme default."
+  },
+  "app.modlex.settings.customize-the-text-and-its-size-in-the-console-when-no-game-is-running": {
+    "message": "Customize the text and its size in the console when no game is running."
+  },
+  "app.modlex.settings.disable-animation-to-reduce-load-on-slower-devices": {
+    "message": "Disable animation to reduce load on slower devices."
+  },
+  "app.modlex.settings.disable-if-cards-or-pages-feel-slow": {
+    "message": "Disable if cards or pages feel slow."
+  },
+  "app.modlex.settings.disable-multiple-account-launch": {
+    "message": "Disable multiple-account launch"
+  },
+  "app.modlex.settings.dismissed-hints": {
+    "message": "Dismissed hints"
+  },
+  "app.modlex.settings.dividers-and-edges": {
+    "message": "Dividers and edges"
+  },
+  "app.modlex.settings.double-border": {
+    "message": "Double border"
+  },
+  "app.modlex.settings.enable-at-least-one-platform": {
+    "message": "⚠ Enable at least one platform."
+  },
+  "app.modlex.settings.enable-beta-channel": {
+    "message": "Enable beta channel"
+  },
+  "app.modlex.settings.export-section-sizes-and-visibility-as-a-shareable-code": {
+    "message": "Export section sizes and visibility as a shareable code."
+  },
+  "app.modlex.settings.home-page": {
+    "message": "Home page"
+  },
+  "app.modlex.settings.html-wallpaper-preview-is-available-on-home": {
+    "message": "HTML wallpaper preview is available on Home"
+  },
+  "app.modlex.settings.icons": {
+    "message": "Icons"
+  },
+  "app.modlex.settings.idle": {
+    "message": "Idle…"
+  },
+  "app.modlex.settings.idle-text": {
+    "message": "Idle text"
+  },
+  "app.modlex.settings.image-gif-video-mp4-webm-or-a-self-contained-html-file": {
+    "message": "Image, GIF, video (mp4/webm) or a self-contained HTML file."
+  },
+  "app.modlex.settings.inner-and-outer-outlines": {
+    "message": "Inner and outer outlines."
+  },
+  "app.modlex.settings.inserts-the-name-of-the-running-instance": {
+    "message": "inserts the name of the running instance"
+  },
+  "app.modlex.settings.instance-cards-buttons-sidebars-and-settings": {
+    "message": "Instance cards, buttons, sidebars and settings:"
+  },
+  "app.modlex.settings.instance-customization": {
+    "message": "Instance customization"
+  },
+  "app.modlex.settings.jump-in-row-size": {
+    "message": "Jump in row size"
+  },
+  "app.modlex.settings.jump-in-section": {
+    "message": "Jump in section"
+  },
+  "app.modlex.settings.large": {
+    "message": "Large"
+  },
+  "app.modlex.settings.launch-console": {
+    "message": "Launch console"
+  },
+  "app.modlex.settings.launcher-background": {
+    "message": "Launcher background"
+  },
+  "app.modlex.settings.launching": {
+    "message": "Launching"
+  },
+  "app.modlex.settings.layout-code": {
+    "message": "Layout code"
+  },
+  "app.modlex.settings.letter-fill-character": {
+    "message": "Letter fill character"
+  },
+  "app.modlex.settings.letter-fill-color": {
+    "message": "Letter fill color"
+  },
+  "app.modlex.settings.library-card-size": {
+    "message": "Library card size"
+  },
+  "app.modlex.settings.library-search-and-filters": {
+    "message": "Library search and filters"
+  },
+  "app.modlex.settings.library-section": {
+    "message": "Library section"
+  },
+  "app.modlex.settings.loop-only-the-selected-part-of-the-wallpaper": {
+    "message": "Loop only the selected part of the wallpaper."
+  },
+  "app.modlex.settings.main-content-background": {
+    "message": "Main content background:"
+  },
+  "app.modlex.settings.matrix-rain-animation": {
+    "message": "Matrix rain animation"
+  },
+  "app.modlex.settings.medium": {
+    "message": "Medium"
+  },
+  "app.modlex.settings.modpack-authors-can-provide-a-custom-header-card-banner-and-logo": {
+    "message": "Modpack authors can provide a custom header, card, banner and logo."
+  },
+  "app.modlex.settings.news-source": {
+    "message": "News source"
+  },
+  "app.modlex.settings.normal": {
+    "message": "Normal"
+  },
+  "app.modlex.settings.notifications": {
+    "message": "Notifications"
+  },
+  "app.modlex.settings.only-applies-to-letters-in-matrix-rain": {
+    "message": "Only applies to letters in matrix rain:"
+  },
+  "app.modlex.settings.opacity": {
+    "message": "Opacity"
+  },
+  "app.modlex.settings.open-settings-that-require-understanding-the-consequences-such-as-the-hosts-file-mult": {
+    "message": "Open settings that require understanding the consequences, such as the hosts-file multiplayer workaround. Requires explicit confirmation."
+  },
+  "app.modlex.settings.panels-and-cards": {
+    "message": "Panels and cards"
+  },
+  "app.modlex.settings.paste-a-layout-code-here": {
+    "message": "Paste a layout code here"
+  },
+  "app.modlex.settings.paste-a-theme-code-here": {
+    "message": "Paste a theme code here"
+  },
+  "app.modlex.settings.pause-playback-when-the-launcher-window-is-inactive": {
+    "message": "Pause playback when the launcher window is inactive."
+  },
+  "app.modlex.settings.paused-frame": {
+    "message": "Paused frame"
+  },
+  "app.modlex.settings.platforms": {
+    "message": "Platforms"
+  },
+  "app.modlex.settings.playing-instance": {
+    "message": "Playing {instance}"
+  },
+  "app.modlex.settings.rain-character-color": {
+    "message": "Rain character color"
+  },
+  "app.modlex.settings.rain-characters": {
+    "message": "Rain characters"
+  },
+  "app.modlex.settings.remove": {
+    "message": "Remove"
+  },
+  "app.modlex.settings.remove-the-multiple-account-launch-button-from-instance-pages": {
+    "message": "Remove the multiple-account launch button from instance pages."
+  },
+  "app.modlex.settings.reset": {
+    "message": "Reset"
+  },
+  "app.modlex.settings.reset-all": {
+    "message": "Reset all"
+  },
+  "app.modlex.settings.reset-console-settings": {
+    "message": "Reset console settings"
+  },
+  "app.modlex.settings.restore-dismissed-hints-including-onboarding-and-the-minecraft-1-16-5-multiplayer-war": {
+    "message": "Restore dismissed hints, including onboarding and the Minecraft 1.16.5 multiplayer warning."
+  },
+  "app.modlex.settings.restore-the-default-console-text-characters-and-colors": {
+    "message": "Restore the default console text, characters and colors."
+  },
+  "app.modlex.settings.return-to-public-channel": {
+    "message": "Return to public channel"
+  },
+  "app.modlex.settings.s": {
+    "message": "s"
+  },
+  "app.modlex.settings.save-or-import-all-theme-colors-using-one-code": {
+    "message": "Save or import all theme colors using one code."
+  },
+  "app.modlex.settings.show-a-warning-when-mojang-authentication-servers-are-not-responding": {
+    "message": "Show a warning when Mojang authentication servers are not responding."
+  },
+  "app.modlex.settings.show-advanced-users-tab": {
+    "message": "Show Advanced users tab"
+  },
+  "app.modlex.settings.show-again": {
+    "message": "Show again"
+  },
+  "app.modlex.settings.show-animated-rain-while-no-game-is-running-when-disabled-a-wolf-is-shown-instead": {
+    "message": "Show animated rain while no game is running. When disabled, a wolf is shown instead."
+  },
+  "app.modlex.settings.show-this-frame-when-animation-is-disabled": {
+    "message": "Show this frame when animation is disabled."
+  },
+  "app.modlex.settings.shown-when-no-instance-is-running": {
+    "message": "Shown when no instance is running."
+  },
+  "app.modlex.settings.small": {
+    "message": "Small"
+  },
+  "app.modlex.settings.status-text": {
+    "message": "Status text"
+  },
+  "app.modlex.settings.text": {
+    "message": "Text"
+  },
+  "app.modlex.settings.text-outline": {
+    "message": "Text outline"
+  },
+  "app.modlex.settings.text-outline-color": {
+    "message": "Text outline color"
+  },
+  "app.modlex.settings.the-official-modrinth-mod-catalog": {
+    "message": "The official Modrinth mod catalog."
+  },
+  "app.modlex.settings.theme-code": {
+    "message": "Theme code"
+  },
+  "app.modlex.settings.this-wallpaper-provides-a-home-layout": {
+    "message": "This wallpaper provides a Home layout."
+  },
+  "app.modlex.settings.update-channel": {
+    "message": "Update channel"
+  },
+  "app.modlex.settings.updates": {
+    "message": "Updates"
+  },
+  "app.modlex.settings.use-an-accent-from-the-launcher-background-supports-images-gifs-and-video": {
+    "message": "Use an accent from the launcher background. Supports images, GIFs and video."
+  },
+  "app.modlex.settings.use-an-image-gif-video-or-interactive-html-wallpaper-as-the-launcher-background": {
+    "message": "Use an image, GIF, video or interactive HTML wallpaper as the launcher background."
+  },
+  "app.modlex.settings.video-end": {
+    "message": "Video end"
+  },
+  "app.modlex.settings.video-start": {
+    "message": "Video start"
+  },
+  "app.modlex.settings.wallpaper-audio": {
+    "message": "Wallpaper audio"
+  },
+  "app.modlex.settings.wallpaper-layout": {
+    "message": "Wallpaper layout"
+  },
+  "app.modlex.settings.warn-when-mojang-servers-are-unreachable": {
+    "message": "Warn when Mojang servers are unreachable"
+  },
+  "app.modlex.settings.when-discord-rich-presence-is-enabled-in-settings-account-privacy": {
+    "message": "” when Discord Rich Presence is enabled in Settings → Account → Privacy."
+  },
+  "app.modlex.static": {
+    "message": "Static only"
+  },
+  "app.modlex.theme-applied": {
+    "message": "Theme applied"
+  },
+  "app.modlex.theme-copied": {
+    "message": "Theme code copied to clipboard"
+  },
+  "app.modlex.theme-invalid": {
+    "message": "Could not read theme code"
+  },
+  "app.modlex.wolf": {
+    "message": "Show Wolfie in the title bar"
+  },
+  "app.modlex.wolf-description": {
+    "message": "Off by default: only the ModLEX app wordmark is shown."
+  },
   "app.nav.add-account": {
     "message": "Add account"
   },
   "app.nav.create-new-instance": {
     "message": "Create new instance"
+  },
+  "app.nav.hide-sidebar-tab": {
+    "message": "Hide from sidebar"
   },
   "app.nav.home": {
     "message": "Home"
@@ -1462,9 +2374,6 @@
   },
   "app.navigation.next-image": {
     "message": "Next image"
-  },
-  "app.news.title": {
-    "message": "News"
   },
   "app.news.view-all": {
     "message": "View all news"
@@ -1810,12 +2719,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Wrapper hook"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "Toggle developer mode"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "Developer mode enabled."
   },
   "app.settings.downloading": {
     "message": "Downloading v{version}"
@@ -2834,20 +3737,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "Ads make Modrinth possible and fund creator payouts. Our partners may store or access cookies in the app to personalize ads and measure performance. You can opt out or manage your preferences below."
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Show ModLEX App as your current activity on Discord. This does not affect Rich Presence added to instances by mods. Requires an app restart."
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth collects anonymized analytics and usage data to improve our user experience and customize your experience. By disabling this option, you opt out and your data will no longer be collected."
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "Telemetry"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "Show the Copy details action while an install is queued or running. It is always available for failed or interrupted installs."
@@ -2877,7 +3771,7 @@
     "message": "Browse for an app directory"
   },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Where ModLEX App stores instances and other files. Changes take effect after restarting the app."
+    "message": "Where Modrinth App stores instances and other files. Changes take effect after restarting the app."
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Select a new app directory"
@@ -2885,14 +3779,11 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "App directory"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "Export app logs and diagnostic data to a ZIP file to share with Modrinth support."
+  "app.settings.resource-management.curseforge-downloads": {
+    "message": "This limit does not apply to CurseForge: modpack files use a separate parallel downloader."
   },
   "app.settings.resource-management.debug-info.export": {
     "message": "Export debug info"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "Debug info"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "Number of files the app can download at once. Lower this if downloads are unreliable on your connection. Requires an app restart."
@@ -2953,6 +3844,9 @@
   },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Instance defaults"
+  },
+  "app.settings.sidebar.label.modlex": {
+    "message": "ModLEX"
   },
   "app.settings.sidebar.label.system": {
     "message": "System"
@@ -3203,6 +4097,9 @@
   "app.settings.tabs.modlex": {
     "message": "ModLEX"
   },
+  "app.settings.tabs.modlex-advanced": {
+    "message": "Advanced users"
+  },
   "app.settings.tabs.privacy": {
     "message": "Privacy"
   },
@@ -3223,24 +4120,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Clear the app cache?"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Copied"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Copy ad details"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Seen an inappropriate or offensive ad? Copy its details while it's showing and send them to <support>Modrinth Support</support>. We'll review it and remove it."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Wait for the ad to load, then try again."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "No ad found"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Report an ad"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Preparing update…"
@@ -3376,6 +4255,9 @@
   },
   "app.skins.preview.edit-button": {
     "message": "Edit skin"
+  },
+  "app.skins.preview.update-button": {
+    "message": "Update skin"
   },
   "app.skins.previewing-badge": {
     "message": "Previewing"
@@ -4175,6 +5057,9 @@
   "instance.settings.tabs.java.label": {
     "message": "Java and memory"
   },
+  "instance.settings.tabs.modlex-customization": {
+    "message": "Оформление"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Sharing"
   },
@@ -4393,6 +5278,9 @@
   },
   "instance.worlds.linked_server": {
     "message": "Managed by server project"
+  },
+  "instance.worlds.modlex_hide_instance_from_home": {
+    "message": "Hide instance from Home"
   },
   "instance.worlds.more-options": {
     "message": "More options"

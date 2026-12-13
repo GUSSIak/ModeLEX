@@ -53,7 +53,10 @@ mod imp {
     /// in Settings restores from.
     async fn backup_path() -> crate::Result<PathBuf> {
         let state = crate::State::get().await?;
-        Ok(state.directories.settings_dir.join("modlex_hosts_backup.txt"))
+        Ok(state
+            .directories
+            .settings_dir
+            .join("modlex_hosts_backup.txt"))
     }
 
     async fn ensure_backup_exists() {
@@ -89,11 +92,13 @@ mod imp {
             return Ok(false);
         };
         let _guard = HOSTS_LOCK.lock().await;
-        tokio::fs::write(hosts_path(), backup).await.map_err(|source| {
-            crate::ErrorKind::FSError(format!(
-                "Failed to restore hosts file from backup: {source}"
-            ))
-        })?;
+        tokio::fs::write(hosts_path(), backup)
+            .await
+            .map_err(|source| {
+                crate::ErrorKind::FSError(format!(
+                    "Failed to restore hosts file from backup: {source}"
+                ))
+            })?;
         ACTIVE_COUNT.store(0, Ordering::SeqCst);
         Ok(true)
     }
@@ -108,11 +113,7 @@ mod imp {
         use tokio::io::AsyncWriteExt;
 
         let path = hosts_path();
-        match tokio::fs::OpenOptions::new()
-            .append(true)
-            .open(&path)
-            .await
-        {
+        match tokio::fs::OpenOptions::new().append(true).open(&path).await {
             Ok(mut file) => file.flush().await.is_ok(),
             Err(error) => error.kind() != ErrorKind::PermissionDenied,
         }
@@ -142,7 +143,8 @@ mod imp {
 
     async fn write_redirect_block(active: bool) -> crate::Result<()> {
         let path = hosts_path();
-        let existing = tokio::fs::read_to_string(&path).await.unwrap_or_default();
+        let existing =
+            tokio::fs::read_to_string(&path).await.unwrap_or_default();
         let mut cleaned = strip_existing_block(&existing);
 
         if active {
@@ -221,7 +223,8 @@ mod imp {
 
     pub async fn begin() -> crate::Result<()> {
         Err(crate::ErrorKind::OtherError(
-            "The offline-multiplayer fix is only implemented on Windows".to_string(),
+            "The offline-multiplayer fix is only implemented on Windows"
+                .to_string(),
         )
         .into())
     }

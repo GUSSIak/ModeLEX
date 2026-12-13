@@ -329,18 +329,6 @@
   "button.upload-image": {
     "defaultMessage": "Upload image"
   },
-  "changelog.justNow": {
-    "defaultMessage": "Just now"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "App"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "Platform"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "This collection is empty."
   },
@@ -2206,6 +2194,12 @@
   },
   "image-viewer.previous": {
     "defaultMessage": "Previous image"
+  },
+  "input.clear": {
+    "defaultMessage": "Clear input"
+  },
+  "input.search": {
+    "defaultMessage": "Search"
   },
   "input.search-version.placeholder": {
     "defaultMessage": "Search version..."

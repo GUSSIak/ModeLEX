@@ -119,6 +119,11 @@
 						@resolve="subpagePending = false"
 					>
 						<component :is="Component" />
+						<template #fallback>
+							<div class="flex min-h-[18rem] items-center justify-center py-20 text-secondary">
+								<SpinnerIcon class="size-8 animate-spin" />
+							</div>
+						</template>
 					</Suspense>
 				</template>
 			</RouterView>
@@ -136,6 +141,7 @@ import {
 	ImageIcon,
 	PlayIcon,
 	PlusIcon,
+	SpinnerIcon,
 	StopCircleIcon,
 	TerminalSquareIcon,
 	UserPlusIcon,
@@ -154,15 +160,10 @@ import { useOnline } from '@vueuse/core'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed, type ComputedRef, onUnmounted, ref, shallowRef, watch } from 'vue'
-
-import InstancePageBackdrop from '@/components/ui/InstancePageBackdrop.vue'
-import {
-	isPossiblyAnimated,
-	useInstanceCustomization,
-} from '@/helpers/modlex-instance-customization'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 
 import ExportModal from '@/components/ui/ExportModal.vue'
+import InstancePageBackdrop from '@/components/ui/InstancePageBackdrop.vue'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
 import MultiLaunchModal, {
 	type MultiLaunchAccount,
@@ -203,6 +204,11 @@ import {
 	sync_content_files,
 } from '@/helpers/instance'
 import { get_max_memory } from '@/helpers/jre.js'
+import {
+	isPossiblyAnimated,
+	useInstanceCustomization,
+} from '@/helpers/modlex-instance-customization'
+import { useModlexLaunchState } from '@/helpers/modlex-launch-state'
 import { get_by_instance_id, kill as killProcessByUuid } from '@/helpers/process'
 import { useSharedInstanceErrors } from '@/helpers/shared-instance-errors'
 import type { GameInstance } from '@/helpers/types'
@@ -361,17 +367,16 @@ const processesQuery = useQuery(
 )
 const playing = computed(() => (processesQuery.data.value?.length ?? 0) > 0)
 
-async function ensureCriticalContent(targetInstanceId: string) {
-	await queryClient.ensureQueryData(
-		instanceContentQueryOptions(targetInstanceId, (error) => handleError(toError(error))),
-	)
-}
-
 async function ensureCriticalInstanceData(targetInstanceId: string) {
-	await Promise.all([
-		queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId)),
-		ensureCriticalContent(targetInstanceId),
-	])
+	await queryClient.ensureQueryData(instanceDetailQueryOptions(targetInstanceId))
+	// Контент (сканирование модов, модпак-инфо) может грузиться заметно дольше
+	// самого инстанса. Стартуем его в фоне и не задерживаем первый рендер
+	// страницы — вкладка «Контент» покажет свой лоадер.
+	void queryClient
+		.ensureQueryData(
+			instanceContentQueryOptions(targetInstanceId, (error) => handleError(toError(error))),
+		)
+		.catch(() => {})
 }
 
 function isUnmanagedInstanceError(error: unknown) {
@@ -392,7 +397,6 @@ onBeforeRouteUpdate(async (to, from) => {
 
 	try {
 		await ensureCriticalInstanceData(targetInstanceId)
-		instanceId.value = targetInstanceId
 	} catch (error) {
 		if (isUnmanagedInstanceError(error)) return { path: '/' }
 		handleError(toError(error))
@@ -413,7 +417,7 @@ useRootBreadcrumb({
 	to: () => `/instance/${encodeURIComponent(instanceId.value)}`,
 })
 
-const loading = ref(false)
+const loading = useModlexLaunchState(() => instanceId.value)
 const checkingSharedInstanceLaunch = ref(false)
 const subpagePending = ref(false)
 const stopping = ref(false)
@@ -711,7 +715,7 @@ watch(
 const options = ref<InstanceType<typeof ContextMenu> | null>(null)
 
 const launchInstance = async (context: string) => {
-	if (!instance.value || instance.value.quarantined) return
+	if (!instance.value || instance.value.quarantined || loading.value) return
 	const currentInstance = instance.value
 	loading.value = true
 	try {

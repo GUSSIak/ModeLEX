@@ -131,21 +131,6 @@
   "app.action-bar.view-logs": {
     "message": "查看紀錄"
   },
-  "app.ads-consent.accept": {
-    "message": "全部接受"
-  },
-  "app.ads-consent.body": {
-    "message": "廣告使 Modrinth 得以營運，並為創作者提供收益。我們的合作夥伴可能會在應用程式中儲存或存取 Cookie，以實現個人化廣告並衡量廣告成效。"
-  },
-  "app.ads-consent.manage": {
-    "message": "管理偏好設定"
-  },
-  "app.ads-consent.reject": {
-    "message": "全部拒絕"
-  },
-  "app.ads-consent.title": {
-    "message": "關於你的隱私，以及廣告如何幫助 Modrinth"
-  },
   "app.appearance-settings.compact-mode.description": {
     "message": "以密集的橫列版面顯示遊戲庫實例。"
   },
@@ -1421,9 +1406,6 @@
   "app.navigation.next-image": {
     "message": "下一張圖片"
   },
-  "app.news.title": {
-    "message": "新聞"
-  },
   "app.news.view-all": {
     "message": "查看所有新聞"
   },
@@ -1726,12 +1708,6 @@
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "包裝掛勾"
-  },
-  "app.settings.developer-mode-button.label": {
-    "message": "切換開發人員模式"
-  },
-  "app.settings.developer-mode-enabled": {
-    "message": "開發人員模式已啟用。"
   },
   "app.settings.downloading": {
     "message": "正在下載 v{version}"
@@ -2750,20 +2726,11 @@
   "app.settings.operating-system.macos": {
     "message": "macOS"
   },
-  "app.settings.privacy.ads-consent.intro": {
-    "message": "廣告使 Modrinth 得以營運，並為創作者提供收益。我們的合作夥伴可能會在應用程式中儲存或存取 Cookie，以實現個人化廣告並衡量廣告成效。你可以在下方選擇退出或管理偏好設定。"
-  },
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "在 Discord 上將 ModLEX App 顯示為目前活動。這不會影響模組為實例新增的豐富狀態。需要重新啟動應用程式。"
   },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord 豐富狀態"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth 會收集匿名化的分析與使用資料，以提升使用者體驗並提供客製化服務。若停用此選項，即表示你選擇退出，你的資料將不再被收集。"
-  },
-  "app.settings.privacy.telemetry.title": {
-    "message": "遙測"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
     "message": "當安裝已排入佇列或正在執行時，顯示「複製詳細資訊」按鈕。這項設定僅適用於前述安裝情形，安裝失敗或中斷時一律顯示該按鈕。"
@@ -2801,14 +2768,8 @@
   "app.settings.resource-management.app-directory.title": {
     "message": "應用程式資料夾"
   },
-  "app.settings.resource-management.debug-info.description": {
-    "message": "將應用程式紀錄與診斷資料匯出為 ZIP 檔案，以便與 Modrinth 客服團隊分享。"
-  },
   "app.settings.resource-management.debug-info.export": {
     "message": "匯出除錯資訊"
-  },
-  "app.settings.resource-management.debug-info.title": {
-    "message": "除錯資訊"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
     "message": "應用程式一次可下載的檔案數量。若你的網路連線導致下載不穩定，請降低此數值。需要重新啟動應用程式。"
@@ -3136,24 +3097,6 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "要清除應用程式快取嗎？"
-  },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "已複製"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "複製廣告詳細資訊"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "看到內容不當或冒犯性的廣告嗎？請在廣告出現時複製它的詳細資訊，然後傳送給 <support>Modrinth 客服</support>。我們將進行審查並將其移除。"
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "請等待廣告載入完畢，然後再試一次。"
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "找不到廣告"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "檢舉廣告"
   },
   "app.shared-instance-publish.preparing": {
     "message": "正在準備更新…"

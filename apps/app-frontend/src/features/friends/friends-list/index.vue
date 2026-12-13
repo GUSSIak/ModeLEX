@@ -143,7 +143,16 @@ function removeFriend(friend: FriendWithUserData) {
 	removeFriendRecord(friend)
 }
 
-defineExpose({ showAddFriendModal })
+/** Свернуть все секции друзей, когда панель уезжает за экран. */
+function collapseAllSections() {
+	for (const setting of Object.keys(friendsSectionSettings) as FriendsSectionCollapsedSetting[]) {
+		if (!isFriendsSectionCollapsed(setting)) {
+			setFriendsSectionCollapsed(setting, true)
+		}
+	}
+}
+
+defineExpose({ showAddFriendModal, collapseAllSections })
 
 const messages = defineMessages({
 	addFriend: {

@@ -284,18 +284,6 @@
   "button.upload-image": {
     "defaultMessage": "上传图片"
   },
-  "changelog.justNow": {
-    "defaultMessage": "刚刚"
-  },
-  "changelog.product.app": {
-    "defaultMessage": "App"
-  },
-  "changelog.product.hosting": {
-    "defaultMessage": "Hosting"
-  },
-  "changelog.product.web": {
-    "defaultMessage": "平台"
-  },
   "collection-widget.empty-collection": {
     "defaultMessage": "此收藏夹为空。"
   },

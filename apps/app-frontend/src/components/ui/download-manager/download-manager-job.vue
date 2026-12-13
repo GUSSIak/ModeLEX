@@ -27,6 +27,7 @@ import { computed, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { requestAiAgentHelp } from '@/composables/use-ai-agent-bridge'
+import { localizeLauncherMessage } from '@/helpers/localize-launcher-message'
 
 import type { DownloadManagerJob } from './use-download-manager'
 
@@ -45,6 +46,11 @@ const formatRelativeTime = useRelativeTime({ style: 'narrow', numeric: 'always' 
 const titleRef = useTemplateRef('title')
 const textRef = useTemplateRef('text')
 const messages = defineMessages({
+	askAi: { id: 'app.error.ask-ai', defaultMessage: 'Ask AI' },
+	aiPrompt: {
+		id: 'app.download-manager.ai-prompt',
+		defaultMessage: 'Could not install {title}: {message}. Please help me resolve this.',
+	},
 	pause: { id: 'app.download-manager.pause', defaultMessage: 'Pause installation' },
 	resume: { id: 'app.download-manager.resume', defaultMessage: 'Resume installation' },
 	retry: { id: 'app.action-bar.install.retry', defaultMessage: 'Retry' },
@@ -67,7 +73,7 @@ const needsAttention = computed(
 // ModLEX: shortcut to the AI agent on install failure (replaces the old notification button)
 function askAiAboutFailure() {
 	requestAiAgentHelp(
-		`Не удалось установить "${props.job.title}": ${props.job.text}. Нужна помощь с этим.`,
+		formatMessage(messages.aiPrompt, { title: props.job.title, message: props.job.text }),
 	)
 }
 const complete = computed(() => props.job.status === 'succeeded' || props.job.status === 'canceled')
@@ -138,7 +144,7 @@ const instanceLink = computed(() =>
 						v-if="job.taskType && job.taskType !== job.text"
 						class="truncate text-xs font-medium leading-4 text-primary"
 					>
-						{{ job.taskType }}
+						{{ localizeLauncherMessage(job.taskType) }}
 					</span>
 					<div
 						class="flex min-w-0 items-center gap-1 text-xs font-medium leading-4"
@@ -156,8 +162,12 @@ const instanceLink = computed(() =>
 							</time>
 							<BulletDivider class="shrink-0" />
 						</template>
-						<span ref="text" v-tooltip="truncatedTooltip(textRef, job.text)" class="truncate">
-							{{ job.text }}
+						<span
+							ref="text"
+							v-tooltip="truncatedTooltip(textRef, localizeLauncherMessage(job.text))"
+							class="truncate"
+						>
+							{{ localizeLauncherMessage(job.text) }}
 						</span>
 					</div>
 				</div>
@@ -246,7 +256,7 @@ const instanceLink = computed(() =>
 				{{ formatMessage(messages.retry) }}
 			</Button>
 			<Button v-if="job.status === 'failed'" type="outlined" size="xs" @click="askAiAboutFailure">
-				Спросить ИИ
+				{{ formatMessage(messages.askAi) }}
 			</Button>
 		</div>
 	</div>

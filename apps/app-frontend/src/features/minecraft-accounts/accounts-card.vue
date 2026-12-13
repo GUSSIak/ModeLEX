@@ -26,17 +26,14 @@
 	</div>
 	<Accordion
 		v-else
+		ref="accountAccordion"
 		class="w-full mt-2 bg-button-bg border border-solid border-surface-5 rounded-xl overflow-clip"
 		button-class="button-base w-full bg-transparent px-3 py-2 border-0 cursor-pointer"
 		:open-by-default="false"
 	>
 		<template #title>
 			<div class="flex gap-2 w-full min-w-0">
-				<Avatar
-					size="36px"
-
-					:src="selectedAccount ? avatarUrl : STEVE_HEAD_URL"
-				/>
+				<Avatar size="36px" :src="selectedAccount ? avatarUrl : STEVE_HEAD_URL" />
 				<div class="flex flex-col items-start w-full min-w-0">
 					<span class="flex items-center gap-1 w-full min-w-0">
 						<span class="truncate text-left">{{
@@ -219,7 +216,6 @@ import { computed, onUnmounted, ref } from 'vue'
 // http://localhost у dev-сервера). Локальный ассет — тот же файл, что уже
 // используется в редакторе скина, — вообще не подвержен CORS.
 import steveSkinAsset from '@/assets/skins/steve.png'
-
 import { useAppEvent } from '@/composables/use-app-event'
 import { handleSevereError } from '@/composables/use-error.js'
 import { trackEvent } from '@/helpers/analytics'
@@ -229,6 +225,7 @@ import {
 	get_account_skin_texture_url,
 	login as login_flow,
 	offline_login,
+	refresh_account_skin,
 	remove_user,
 	set_default_user,
 	users,
@@ -255,6 +252,7 @@ type MinecraftCredential = {
 }
 
 const accounts: Ref<MinecraftCredential[]> = ref([])
+const accountAccordion = ref<InstanceType<typeof Accordion> | null>(null)
 const loginDisabled = ref(false)
 const elyByLoginDisabled = ref(false)
 const switchingAccountId = ref<string | null>(null)
@@ -379,12 +377,22 @@ function setLoginDisabled(value: boolean) {
 	loginDisabled.value = value
 }
 
+// ModLEX: свернуть раскрытый список аккаунтов, когда панель уходит в скрытое
+// состояние — иначе при развороте она возвращается большой и раскрытой.
+// Возвращает true, если список действительно был раскрыт.
+function collapse(): boolean {
+	const wasOpen = Boolean(accountAccordion.value?.isOpen)
+	accountAccordion.value?.close()
+	return wasOpen
+}
+
 defineExpose({
 	refreshValues,
 	setEquippedSkin,
 	setLoginDisabled,
 	login,
 	loginDisabled,
+	collapse,
 })
 
 await refreshValues()
@@ -459,10 +467,18 @@ async function setAccount(account: MinecraftCredential) {
 	switchingAccountId.value = account.profile.id
 	equippedSkin.value = null
 	try {
-		await set_default_user(account.profile.id).catch(handleError)
+		await set_default_user(account.profile.id)
 		defaultUser.value = account.profile.id
+		// ModLEX: профиль кэшируется, и у выбранного аккаунта в кэше может
+		// лежать старый скин — принудительно обновляем профиль до чтения скинов,
+		// иначе аватар остаётся от прошлого аккаунта до ручного «Обновить скин».
+		if (account.kind !== 'offline') {
+			await refresh_account_skin(account.profile.id).catch(() => {})
+		}
 		await refreshValues()
 		emit('change')
+	} catch (error) {
+		handleError(error)
 	} finally {
 		switchingAccountId.value = null
 	}

@@ -113,11 +113,24 @@
 	--shadow-inset: inset 0px -2px 2px hsla(221, 39%, 91%, 0.05);
 	--shadow-inset-sm: inset 0px -1px 2px hsla(221, 39%, 91%, 0.15);
 	--shadow-raised-lg: 0px 2px 4px hsla(221, 39%, 11%, 0.2);
-	--shadow-raised: 0.3px 0.5px 0.6px hsl(var(--shadow-color) / 0.15), 1px 2px 2.2px -1.7px hsl(var(--shadow-color) / 0.12), 4.4px 8.8px 9.7px -3.4px hsl(var(--shadow-color) / 0.09);
-	--shadow-floating: hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0.1) 0px 4px 6px -1px, hsla(0, 0%, 0%, 0.1) 0px 2px 4px -1px;
+	--shadow-raised:
+		0.3px 0.5px 0.6px hsl(var(--shadow-color) / 0.15),
+		1px 2px 2.2px -1.7px hsl(var(--shadow-color) / 0.12),
+		4.4px 8.8px 9.7px -3.4px hsl(var(--shadow-color) / 0.09);
+	--shadow-floating:
+		hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0) 0px 0px 0px 0px,
+		hsla(0, 0%, 0%, 0.1) 0px 4px 6px -1px, hsla(0, 0%, 0%, 0.1) 0px 2px 4px -1px;
 	--shadow-card: rgba(50, 50, 100, 0.1) 0px 2px 4px 0px;
-	--brand-gradient-bg: linear-gradient( 0deg, rgba(142, 50, 243, 0.15) 0%, rgba(142, 50, 243, 0.08) 100% );
-	--brand-gradient-strong-bg: linear-gradient( 270deg, rgba(142, 50, 243, 0.15) 0%, rgba(110, 30, 200, 0.1) 100% );
+	--brand-gradient-bg: linear-gradient(
+		0deg,
+		rgba(142, 50, 243, 0.15) 0%,
+		rgba(142, 50, 243, 0.08) 100%
+	);
+	--brand-gradient-strong-bg: linear-gradient(
+		270deg,
+		rgba(142, 50, 243, 0.15) 0%,
+		rgba(110, 30, 200, 0.1) 100%
+	);
 	--brand-gradient-button: rgba(142, 50, 243, 0.1);
 	--brand-gradient-border: rgba(142, 50, 243, 0.2);
 	--brand-gradient-fade-out-color: linear-gradient(to bottom, rgba(230, 220, 250, 0), #e6dcf5 70%);
@@ -304,9 +317,15 @@ html {
 	--shadow-inset-sm: inset 0px -1px 1px hsla(221, 39%, 11%, 0.25);
 	--shadow-raised-lg: 0px 2px 4px hsla(221, 39%, 11%, 0.2);
 	--shadow-raised: 0px -2px 4px hsla(221, 39%, 11%, 0.1);
-	--shadow-floating: hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
+	--shadow-floating:
+		hsla(0, 0%, 0%, 0) 0px 0px 0px 0px, hsla(0, 0%, 0%, 0) 0px 0px 0px 0px,
+		hsla(0, 0%, 0%, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
 	--shadow-card: rgba(0, 0, 0, 0.25) 0px 2px 4px 0px;
-	--brand-gradient-bg: linear-gradient(0deg, rgba(55, 22, 80, 0.25) 0%, rgba(142, 50, 243, 0.1) 100%);
+	--brand-gradient-bg: linear-gradient(
+		0deg,
+		rgba(55, 22, 80, 0.25) 0%,
+		rgba(142, 50, 243, 0.1) 100%
+	);
 	--brand-gradient-strong-bg: linear-gradient(270deg, #1a0a2e 10%, #2d1b4e 100%);
 	--brand-gradient-button: rgba(199, 138, 255, 0.12);
 	--brand-gradient-border: rgba(199, 138, 255, 0.12);
@@ -353,7 +372,11 @@ html {
 	--surface-4: #1b1b20;
 	--surface-5: #25262b;
 	--color-ad: #0d1828;
-	--brand-gradient-bg: linear-gradient(0deg, rgba(55, 22, 80, 0.3) 0%, rgba(142, 50, 243, 0.12) 100%);
+	--brand-gradient-bg: linear-gradient(
+		0deg,
+		rgba(55, 22, 80, 0.3) 0%,
+		rgba(142, 50, 243, 0.12) 100%
+	);
 	--brand-gradient-strong-bg: linear-gradient(270deg, #0d0520 10%, #1a0a30 100%);
 	--color-gradient-button-bg: linear-gradient(180deg, #1b1b20 0%, #25262b 100%);
 }

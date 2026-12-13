@@ -6,12 +6,12 @@
 					v-model="searchQuery"
 					type="search"
 					class="console-text-input min-w-0 flex-1"
-					placeholder="Поиск: тема, обои, курсфордж, дискорд…"
+					:placeholder="formatMessage(messages.searchPlaceholder)"
 					autocomplete="off"
 					spellcheck="false"
 				/>
 				<Button
-					v-tooltip="'Скрыть поиск'"
+					v-tooltip="formatMessage(messages.hideSearch)"
 					type="outlined"
 					size="sm"
 					native-type="button"
@@ -27,12 +27,12 @@
 					native-type="button"
 					@click="modlexSettingsSearchVisible = true"
 				>
-					<SearchIcon aria-hidden="true" /> Поиск
+					<SearchIcon aria-hidden="true" /> {{ formatMessage(messages.search) }}
 				</Button>
 			</div>
 		</div>
 		<p v-if="searchQuery.trim() && searchEmpty" class="settings-section__desc">
-			Ничего не нашли по «{{ searchQuery.trim() }}». Попробуйте другое слово — например «тема», «обои» или «кнопки».
+			{{ formatMessage(messages.noResults, { query: searchQuery.trim() }) }}
 		</p>
 		<Transition name="settings-notice-fade">
 			<div v-if="inlineNotice" class="settings-notice sticky top-16 z-20 mx-auto">
@@ -41,15 +41,39 @@
 		</Transition>
 
 		<!-- Внешний вид -->
-		<div class="settings-section" data-settings-anchor="appearance" data-settings-keywords="внешний вид интерфейс оформление панель панели стекло стеклянный прозрачность прозрачные размытие блюр скрыть убрать вкладка серверы сервера музыка агент ии друзья правая панель плашка аккаунт боковое меню сайдбар старый дизайн классика классический окно настроек плюш" data-settings-label="Внешний вид">
-			<h2 class="settings-section__title">Внешний вид</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="appearance"
+			data-settings-keywords="внешний вид интерфейс оформление панель панели стекло стеклянный прозрачность прозрачные размытие блюр скрыть убрать вкладка серверы сервера музыка агент ии друзья правая панель плашка аккаунт боковое меню сайдбар старый дизайн классика классический окно настроек плюш логотип волк лого синхронизация modrinth"
+			data-settings-label="Внешний вид"
+		>
+			<h2 class="settings-section__title">{{ formatMessage(messages.appearance) }}</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Скрыть вкладку "Серверы"</h3>
-					<p class="setting-row__desc">Убирает кнопку серверов из бокового меню.</p>
+					<h3 class="setting-row__label">{{ formatMessage(messages.hideServers) }}</h3>
+					<p class="setting-row__desc">{{ formatMessage(messages.hideServersDescription) }}</p>
 				</div>
 				<Toggle v-model="modlexHideServers" />
 			</div>
+			<div class="setting-row">
+				<div class="setting-row__info">
+					<h3 class="setting-row__label">{{ formatMessage(messages.hideSync) }}</h3>
+					<p class="setting-row__desc">
+						{{ formatMessage(messages.hideSyncDescription) }}
+					</p>
+				</div>
+				<Toggle v-model="modlexHideSyncMenu" />
+			</div>
+			<div class="setting-row">
+				<div class="setting-row__info">
+					<h3 class="setting-row__label">{{ formatMessage(messages.wolf) }}</h3>
+					<p class="setting-row__desc">
+						{{ formatMessage(messages.wolfDescription) }}
+					</p>
+				</div>
+				<Toggle v-model="modlexShowWolfLogo" />
+			</div>
+			<!--
 			<div v-if="musicFeatureEnabled" class="setting-row">
 				<div class="setting-row__info">
 					<h3 class="setting-row__label">Скрыть вкладку "Музыка"</h3>
@@ -59,64 +83,62 @@
 				</div>
 				<Toggle v-model="modlexHideMusicTab" />
 			</div>
+			-->
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Скрыть ИИ-агента</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.hideAi) }}</h3>
 					<p class="setting-row__desc">
-						Убирает плавающую иконку ИИ-помощника в правом нижнем углу.
+						{{ formatMessage(messages.hideAiDescription) }}
 					</p>
 				</div>
 				<Toggle v-model="modlexHideAiAgent" />
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Скрыть блок "Друзья"</h3>
-					<p class="setting-row__desc">Убирает список друзей из правой панели.</p>
+					<h3 class="setting-row__label">{{ formatMessage(messages.hideFriends) }}</h3>
+					<p class="setting-row__desc">{{ formatMessage(messages.hideFriendsDescription) }}</p>
 				</div>
 				<Toggle v-model="modlexHideFriends" />
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Скрыть правую панель</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.hideSidebar) }}</h3>
 					<p class="setting-row__desc">
-						Панель (аккаунт, друзья, новости) полностью прячется, вместо неё — компактная плашка
-						текущего аккаунта в углу. На странице модов панель вместо этого превращается в узкую
-						полоску сбоку и выезжает целиком при наведении — там фильтры категорий.
+						{{ formatMessage(messages.hideSidebarDescription) }}
 					</p>
 				</div>
 				<Toggle v-model="modlexHideRightSidebar" />
 			</div>
 			<div v-if="modlexHideRightSidebar" class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Прятать плашку аккаунта за край экрана</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.hideWidget) }}</h3>
 					<p class="setting-row__desc">
-						Плашка тоже уезжает за правый край и выезжает обратно при наведении на угол экрана.
+						{{ formatMessage(messages.hideWidgetDescription) }}
 					</p>
 				</div>
 				<Toggle v-model="modlexHideFloatingAccountWidget" />
 			</div>
 			<div v-if="modlexHideRightSidebar" class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Эффект стекла</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.glass) }}</h3>
 					<p class="setting-row__desc">
-						Полупрозрачный фон с блюром вместо сплошного — для плашки аккаунта и
-						полоски-подглядывания на различных вкладках.
+						{{ formatMessage(messages.glassDescription) }}
 					</p>
 				</div>
 				<Toggle v-model="modlexFloatingGlassEffect" />
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Стекло для левой панели и верхней полоски</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.navGlass) }}</h3>
 					<p class="setting-row__desc">
-						Эффект стекла для панели — эффект заметен, когда задан свой фон лаунчера.
+						{{ formatMessage(messages.navGlassDescription) }}
 					</p>
 				</div>
 				<Toggle v-model="modlexNavGlassEnabled" />
 			</div>
 			<div v-if="modlexNavGlassEnabled" class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Непрозрачность панелей</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.panelOpacity) }}</h3>
 				</div>
 				<div class="modlex-slider">
 					<Slider v-model="modlexNavGlassOpacityPct" :min="15" :max="100" :step="5" unit="%" />
@@ -124,7 +146,7 @@
 			</div>
 			<div v-if="modlexNavGlassEnabled" class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Размытие за панелями</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.panelBlur) }}</h3>
 				</div>
 				<div class="modlex-slider">
 					<Slider v-model="modlexNavGlassBlur" :min="0" :max="40" :step="1" unit="px" />
@@ -132,10 +154,9 @@
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Старый дизайн окна настроек</h3>
+					<h3 class="setting-row__label">{{ formatMessage(messages.classic) }}</h3>
 					<p class="setting-row__desc">
-						Оформление как до синка с 0.22.1: прежний сайдбар, пилюля выбранной
-						вкладки и рамки без «плюша». Вкладки и их содержимое не меняются.
+						{{ formatMessage(messages.classicDescription) }}
 					</p>
 				</div>
 				<Toggle v-model="modlexClassicSettings" />
@@ -143,16 +164,37 @@
 		</div>
 
 		<!-- Акцентный цвет -->
-		<div class="settings-section" data-settings-anchor="colors" data-settings-keywords="цвет цвета акцент акцентный вся тема автотема подстройка авто автоцвет под обои тема темы оформление тёмная светлая тёмный светлый кнопки текст иконки иконка фон обводка граница рамка код темы поделиться экспорт импорт скопировать" data-settings-label="Цвета">
-			<h2 class="settings-section__title">Акцентный цвет</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="colors"
+			data-settings-keywords="цвет цвета акцент акцентный вся тема автотема подстройка авто автоцвет под обои тема темы оформление тёмная светлая тёмный светлый кнопки текст иконки иконка фон обводка граница рамка код темы поделиться экспорт импорт скопировать"
+			data-settings-label="Цвета"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({ id: 'app.modlex.settings.accent-color', defaultMessage: 'Accent color' })
+				}}
+			</h2>
 			<p class="settings-section__desc">
-				Свой цвет вместо стандартного фиолетового — кнопки, ссылки, выделения.
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.customize-buttons-links-and-selections-instead-of-the-default-purple',
+						defaultMessage:
+							'Customize buttons, links and selections instead of the default purple.',
+					})
+				}}
 			</p>
-			<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper || modlexAutoAccentFromWallpaper }" :inert="modlexAutoThemeFromWallpaper || modlexAutoAccentFromWallpaper">
+			<div
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper || modlexAutoAccentFromWallpaper }"
+				:inert="modlexAutoThemeFromWallpaper || modlexAutoAccentFromWallpaper"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Цвет</h3>
+					<h3 class="setting-row__label">
+						{{ formatMessage({ id: 'app.modlex.settings.color', defaultMessage: 'Color' }) }}
+					</h3>
 					<p class="setting-row__desc">
-						{{ modlexAccentColor ? modlexAccentColor : 'Стандартный цвет темы' }}
+						{{ modlexAccentColor || formatMessage(notices.defaultColor) }}
 					</p>
 				</div>
 				<div class="flex items-center gap-2">
@@ -168,25 +210,56 @@
 						size="sm"
 						native-type="button"
 						@click="modlexAccentColor = ''"
-						>Сбросить</Button
+						>{{
+							formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+						}}</Button
 					>
 				</div>
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Адаптивные цвета темы под обои (тест)</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.adapt-theme-colors-to-wallpaper',
+								defaultMessage: 'Adapt theme colors to wallpaper',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Акцент, фон, панели, разделители, текст и иконки подстраиваются под цвета обоев.
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.adapt-the-accent-background-panels-dividers-text-and-icons-to-wallpaper-colors',
+								defaultMessage:
+									'Adapt the accent, background, panels, dividers, text and icons to wallpaper colors.',
+							})
+						}}
 					</p>
 				</div>
 				<Toggle v-model="modlexAutoThemeFromWallpaper" />
 			</div>
-			<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }" :inert="modlexAutoThemeFromWallpaper">
+			<div
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }"
+				:inert="modlexAutoThemeFromWallpaper"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Адаптивный цвет акцента (тест)</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.adapt-accent-to-wallpaper',
+								defaultMessage: 'Adapt accent to wallpaper',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Цвет акцента берётся из фона лаунчера. Работает с картинкой, GIF и видео
-						<template v-if="modlexAutoAccentFromWallpaper">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.use-an-accent-from-the-launcher-background-supports-images-gifs-and-video',
+								defaultMessage:
+									'Use an accent from the launcher background. Supports images, GIFs and video.',
+							})
+						}}<template v-if="modlexAutoAccentFromWallpaper">
 							{{
 								modlexWallpaperAccent
 									? 'Сейчас: ' + modlexWallpaperAccent
@@ -210,15 +283,36 @@
 
 			<div v-if="showAdvancedTheme" class="advanced-theme">
 				<p class="settings-section__desc">
-					Тонкая настройка цветов интерфейса. Пустой цвет = стандартный цвет темы.
+					{{
+						formatMessage({
+							id: 'app.modlex.settings.customize-interface-colors-leave-a-color-empty-to-use-the-theme-default',
+							defaultMessage:
+								'Customize interface colors. Leave a color empty to use the theme default.',
+						})
+					}}
 				</p>
 
-				<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }" :inert="modlexAutoThemeFromWallpaper">
+				<div
+					class="setting-row"
+					:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }"
+					:inert="modlexAutoThemeFromWallpaper"
+				>
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Фон</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.background',
+									defaultMessage: 'Background',
+								})
+							}}
+						</h3>
 						<p class="setting-row__desc">
-							Основной фон контента —
-							{{ modlexBgColor ? modlexBgColor : 'стандартный цвет темы' }}
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.main-content-background',
+									defaultMessage: 'Main content background:',
+								})
+							}}{{ modlexBgColor ? modlexBgColor : 'стандартный цвет темы' }}
 						</p>
 					</div>
 					<div class="flex items-center gap-2">
@@ -234,17 +328,34 @@
 							size="sm"
 							native-type="button"
 							@click="modlexBgColor = ''"
-							>Сбросить</Button
+							>{{
+								formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+							}}</Button
 						>
 					</div>
 				</div>
 
-				<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }" :inert="modlexAutoThemeFromWallpaper">
+				<div
+					class="setting-row"
+					:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }"
+					:inert="modlexAutoThemeFromWallpaper"
+				>
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Панели и карточки</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.panels-and-cards',
+									defaultMessage: 'Panels and cards',
+								})
+							}}
+						</h3>
 						<p class="setting-row__desc">
-							Карточки инстансов, кнопки, боковые панели, настройки —
-							{{ modlexPanelColor ? modlexPanelColor : 'стандартный цвет темы' }}
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.instance-cards-buttons-sidebars-and-settings',
+									defaultMessage: 'Instance cards, buttons, sidebars and settings:',
+								})
+							}}{{ modlexPanelColor ? modlexPanelColor : 'стандартный цвет темы' }}
 						</p>
 					</div>
 					<div class="flex items-center gap-2">
@@ -260,16 +371,24 @@
 							size="sm"
 							native-type="button"
 							@click="modlexPanelColor = ''"
-							>Сбросить</Button
+							>{{
+								formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+							}}</Button
 						>
 					</div>
 				</div>
 
-				<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }" :inert="modlexAutoThemeFromWallpaper">
+				<div
+					class="setting-row"
+					:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }"
+					:inert="modlexAutoThemeFromWallpaper"
+				>
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Текст</h3>
+						<h3 class="setting-row__label">
+							{{ formatMessage({ id: 'app.modlex.settings.text', defaultMessage: 'Text' }) }}
+						</h3>
 						<p class="setting-row__desc">
-							{{ modlexTextColor ? modlexTextColor : 'Стандартный цвет темы' }}
+							{{ modlexTextColor || formatMessage(notices.defaultColor) }}
 						</p>
 					</div>
 					<div class="flex items-center gap-2">
@@ -285,31 +404,60 @@
 							size="sm"
 							native-type="button"
 							@click="modlexTextColor = ''"
-							>Сбросить</Button
+							>{{
+								formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+							}}</Button
 						>
 					</div>
 				</div>
 
 				<div class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Обводка текста</h3>
-						<p class="setting-row__desc">Контурная линия вокруг текста по всему приложению.</p>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.text-outline',
+									defaultMessage: 'Text outline',
+								})
+							}}
+						</h3>
+						<p class="setting-row__desc">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.add-an-outline-around-text-throughout-the-app',
+									defaultMessage: 'Add an outline around text throughout the app.',
+								})
+							}}
+						</p>
 					</div>
 					<Toggle v-model="modlexTextOutlineEnabled" />
 				</div>
 
 				<div v-if="modlexTextOutlineEnabled" class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Цвет обводки текста</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.text-outline-color',
+									defaultMessage: 'Text outline color',
+								})
+							}}
+						</h3>
 					</div>
 					<input v-model="modlexTextOutlineColor" type="color" class="color-picker" />
 				</div>
 
-				<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }" :inert="modlexAutoThemeFromWallpaper">
+				<div
+					class="setting-row"
+					:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }"
+					:inert="modlexAutoThemeFromWallpaper"
+				>
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Иконки</h3>
+						<h3 class="setting-row__label">
+							{{ formatMessage({ id: 'app.modlex.settings.icons', defaultMessage: 'Icons' }) }}
+						</h3>
 						<p class="setting-row__desc">
-							{{ modlexIconColor ? modlexIconColor : 'Стандартный цвет темы' }}
+							{{ modlexIconColor || formatMessage(notices.defaultColor) }}
 						</p>
 					</div>
 					<div class="flex items-center gap-2">
@@ -325,16 +473,29 @@
 							size="sm"
 							native-type="button"
 							@click="modlexIconColor = ''"
-							>Сбросить</Button
+							>{{
+								formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+							}}</Button
 						>
 					</div>
 				</div>
 
-				<div class="setting-row" :class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }" :inert="modlexAutoThemeFromWallpaper">
+				<div
+					class="setting-row"
+					:class="{ 'modlex-locked': modlexAutoThemeFromWallpaper }"
+					:inert="modlexAutoThemeFromWallpaper"
+				>
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Разделители и края</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.dividers-and-edges',
+									defaultMessage: 'Dividers and edges',
+								})
+							}}
+						</h3>
 						<p class="setting-row__desc">
-							{{ modlexDividerColor ? modlexDividerColor : 'Стандартный цвет темы' }}
+							{{ modlexDividerColor || formatMessage(notices.defaultColor) }}
 						</p>
 					</div>
 					<div class="flex items-center gap-2">
@@ -350,17 +511,30 @@
 							size="sm"
 							native-type="button"
 							@click="modlexDividerColor = ''"
-							>Сбросить</Button
+							>{{
+								formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+							}}</Button
 						>
 					</div>
 				</div>
 
 				<div class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Двойная обводка</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.double-border',
+									defaultMessage: 'Double border',
+								})
+							}}
+						</h3>
 						<p class="setting-row__desc">
-							Дополнительные обводки поверх краёв и разделителей — например, белая внутренняя и чёрная внешняя
-							линия.
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.add-inner-and-outer-outlines-over-edges-and-dividers',
+									defaultMessage: 'Add inner and outer outlines over edges and dividers.',
+								})
+							}}
 						</p>
 					</div>
 					<Toggle v-model="modlexDoubleBorderEnabled" />
@@ -368,8 +542,22 @@
 
 				<div v-if="modlexDoubleBorderEnabled" class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Цвета обводки</h3>
-						<p class="setting-row__desc">Внутренняя и внешняя линия.</p>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.border-colors',
+									defaultMessage: 'Border colors',
+								})
+							}}
+						</h3>
+						<p class="setting-row__desc">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.inner-and-outer-outlines',
+									defaultMessage: 'Inner and outer outlines.',
+								})
+							}}
+						</p>
 					</div>
 					<div class="flex items-center gap-2">
 						<input
@@ -389,12 +577,26 @@
 
 				<div class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Код темы</h3>
-						<p class="setting-row__desc">Сохрани или импортируй всю раскраску одной строкой.</p>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.theme-code',
+									defaultMessage: 'Theme code',
+								})
+							}}
+						</h3>
+						<p class="setting-row__desc">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.save-or-import-all-theme-colors-using-one-code',
+									defaultMessage: 'Save or import all theme colors using one code.',
+								})
+							}}
+						</p>
 					</div>
-					<Button type="outlined" size="sm" native-type="button" @click="copyThemeCode"
-						>Скопировать код</Button
-					>
+					<Button type="outlined" size="sm" native-type="button" @click="copyThemeCode">{{
+						formatMessage({ id: 'app.modlex.settings.copy-code', defaultMessage: 'Copy code' })
+					}}</Button>
 				</div>
 
 				<div class="setting-row">
@@ -402,105 +604,245 @@
 						v-model="importThemeCodeInput"
 						type="text"
 						class="console-text-input flex-1"
-						placeholder="Вставь код темы сюда"
+						:placeholder="
+							formatMessage({
+								id: 'app.modlex.settings.paste-a-theme-code-here',
+								defaultMessage: 'Paste a theme code here',
+							})
+						"
 						autocomplete="off"
 						spellcheck="false"
 					/>
-					<Button type="outlined" size="sm" native-type="button" @click="applyThemeCodeInput"
-						>Применить</Button
-					>
+					<Button type="outlined" size="sm" native-type="button" @click="applyThemeCodeInput">{{
+						formatMessage({ id: 'app.modlex.settings.apply', defaultMessage: 'Apply' })
+					}}</Button>
 				</div>
 			</div>
 		</div>
 
 		<!-- Главная страница -->
-		<div class="settings-section" data-settings-anchor="home" data-settings-keywords="главная главный экран домашняя страница jump in недавние последние библиотека карточки размер маленькие крупные компактные поиск фильтры скрыть инстанс сборки сборка код раскладки" data-settings-label="Главная страница">
-			<h2 class="settings-section__title">Главная страница</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="home"
+			data-settings-keywords="главная главный экран домашняя страница jump in недавние последние библиотека карточки размер маленькие крупные компактные поиск фильтры скрыть инстанс сборки сборка код раскладки"
+			data-settings-label="Главная страница"
+		>
+			<h2 class="settings-section__title">
+				{{ formatMessage({ id: 'app.modlex.settings.home-page', defaultMessage: 'Home page' }) }}
+			</h2>
 			<p class="settings-section__desc">
-				Что показывать и какого размера. Отдельные инстансы
-				можно скрыть с помощю ПКМ — «Скрыть с главной».
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.choose-which-sections-to-show-and-their-sizes-right-click-an-instance-to-hide-it-from',
+						defaultMessage:
+							'Choose which sections to show and their sizes. Right-click an instance to hide it from Home.',
+					})
+				}}
 			</p>
 			<div v-if="modlexWallpaperLayoutHint" class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Раскладка из обоев</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.wallpaper-layout',
+								defaultMessage: 'Wallpaper layout',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Эти обои предлагают свою раскладку главной
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.this-wallpaper-provides-a-home-layout',
+								defaultMessage: 'This wallpaper provides a Home layout.',
+							})
+						}}
 					</p>
 				</div>
 				<Toggle v-model="modlexUseWallpaperLayout" />
 			</div>
-			<div class="setting-row" :class="{ 'modlex-locked': modlexWallpaperLayoutActive }" :inert="modlexWallpaperLayoutActive">
+			<div
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexWallpaperLayoutActive }"
+				:inert="modlexWallpaperLayoutActive"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Блок «Jump in»</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.jump-in-section',
+								defaultMessage: 'Jump in section',
+							})
+						}}
+					</h3>
 				</div>
-				<Toggle v-model="modlexHomeShowJumpIn" />
+				<Toggle
+					:model-value="modlexHomeShowJumpIn && appSettings.showJumpIn"
+					@update:model-value="setJumpInVisible"
+				/>
 			</div>
-			<div v-if="modlexHomeShowJumpIn" class="setting-row" :class="{ 'modlex-locked': modlexWallpaperLayoutActive }" :inert="modlexWallpaperLayoutActive">
+			<div
+				v-if="modlexHomeShowJumpIn"
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexWallpaperLayoutActive }"
+				:inert="modlexWallpaperLayoutActive"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Размер строк «Jump in»</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.jump-in-row-size',
+								defaultMessage: 'Jump in row size',
+							})
+						}}
+					</h3>
 				</div>
 				<select v-model="modlexHomeJumpInSize" class="console-text-input">
-					<option value="normal">Обычные</option>
-					<option value="compact">Компактные</option>
+					<option value="normal">
+						{{ formatMessage({ id: 'app.modlex.settings.normal', defaultMessage: 'Normal' }) }}
+					</option>
+					<option value="compact">
+						{{ formatMessage({ id: 'app.modlex.settings.compact', defaultMessage: 'Compact' }) }}
+					</option>
 				</select>
 			</div>
-			<div class="setting-row" :class="{ 'modlex-locked': modlexWallpaperLayoutActive }" :inert="modlexWallpaperLayoutActive">
+			<div
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexWallpaperLayoutActive }"
+				:inert="modlexWallpaperLayoutActive"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Блок «Библиотека»</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.library-section',
+								defaultMessage: 'Library section',
+							})
+						}}
+					</h3>
 				</div>
 				<Toggle v-model="modlexHomeShowLibrary" />
 			</div>
-			<div v-if="modlexHomeShowLibrary" class="setting-row" :class="{ 'modlex-locked': modlexWallpaperLayoutActive }" :inert="modlexWallpaperLayoutActive">
+			<div
+				v-if="modlexHomeShowLibrary"
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexWallpaperLayoutActive }"
+				:inert="modlexWallpaperLayoutActive"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Панель поиска и фильтров библиотеки</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.library-search-and-filters',
+								defaultMessage: 'Library search and filters',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Вместе с ней прячутся кнопки «Новая группа» и «Новый инстанс» — создать инстанс можно
-						кнопкой «+» слева или правым кликом ПКМ по фону.
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.also-hides-the-new-group-and-new-instance-buttons-use-the-button-or-right-click-the-b',
+								defaultMessage:
+									'Also hides the New group and New instance buttons. Use the + button or right-click the background to create an instance.',
+							})
+						}}
 					</p>
 				</div>
 				<Toggle v-model="modlexHomeShowLibrarySearch" />
 			</div>
-			<div v-if="modlexHomeShowLibrary" class="setting-row" :class="{ 'modlex-locked': modlexWallpaperLayoutActive }" :inert="modlexWallpaperLayoutActive">
+			<div
+				v-if="modlexHomeShowLibrary"
+				class="setting-row"
+				:class="{ 'modlex-locked': modlexWallpaperLayoutActive }"
+				:inert="modlexWallpaperLayoutActive"
+			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Размер карточек библиотеки</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.library-card-size',
+								defaultMessage: 'Library card size',
+							})
+						}}
+					</h3>
 				</div>
 				<select v-model="modlexHomeCardSize" class="console-text-input">
-					<option value="small">Маленькие</option>
-					<option value="medium">Средние</option>
-					<option value="large">Крупные</option>
+					<option value="small">
+						{{ formatMessage({ id: 'app.modlex.settings.small', defaultMessage: 'Small' }) }}
+					</option>
+					<option value="medium">
+						{{ formatMessage({ id: 'app.modlex.settings.medium', defaultMessage: 'Medium' }) }}
+					</option>
+					<option value="large">
+						{{ formatMessage({ id: 'app.modlex.settings.large', defaultMessage: 'Large' }) }}
+					</option>
 				</select>
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Код раскладки</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.layout-code',
+								defaultMessage: 'Layout code',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Размеры и видимость блоков одной строкой — можно экспортировать и переслать
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.export-section-sizes-and-visibility-as-a-shareable-code',
+								defaultMessage: 'Export section sizes and visibility as a shareable code.',
+							})
+						}}
 					</p>
 				</div>
-				<Button type="outlined" size="sm" native-type="button" @click="copyLayoutCode"
-					>Скопировать код</Button
-				>
+				<Button type="outlined" size="sm" native-type="button" @click="copyLayoutCode">{{
+					formatMessage({ id: 'app.modlex.settings.copy-code', defaultMessage: 'Copy code' })
+				}}</Button>
 			</div>
 			<div class="setting-row">
 				<input
 					v-model="importLayoutCodeInput"
 					type="text"
 					class="console-text-input flex-1"
-					placeholder="Вставь код раскладки сюда"
+					:placeholder="
+						formatMessage({
+							id: 'app.modlex.settings.paste-a-layout-code-here',
+							defaultMessage: 'Paste a layout code here',
+						})
+					"
 					autocomplete="off"
 					spellcheck="false"
 				/>
-				<Button type="outlined" size="sm" native-type="button" @click="applyLayoutCodeInput"
-					>Применить</Button
-				>
+				<Button type="outlined" size="sm" native-type="button" @click="applyLayoutCodeInput">{{
+					formatMessage({ id: 'app.modlex.settings.apply', defaultMessage: 'Apply' })
+				}}</Button>
 			</div>
 		</div>
 
 		<!-- Фон лаунчера -->
-		<div class="settings-section" data-settings-anchor="background" data-settings-keywords="фон обои wallpaper видео гиф gif картинка изображение html анимация размытие блюр прозрачность живые обои заставка" data-settings-label="Фон">
-			<h2 class="settings-section__title">Фон лаунчера</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="background"
+			data-settings-keywords="фон обои wallpaper видео гиф gif картинка изображение html анимация размытие блюр прозрачность живые обои заставка"
+			data-settings-label="Фон"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.launcher-background',
+						defaultMessage: 'Launcher background',
+					})
+				}}
+			</h2>
 			<p class="settings-section__desc">
-				Картинка, GIF, видео или HTML-страница (интерактивные обои) на заднем фоне лаунчера
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.use-an-image-gif-video-or-interactive-html-wallpaper-as-the-launcher-background',
+						defaultMessage:
+							'Use an image, GIF, video or interactive HTML wallpaper as the launcher background.',
+					})
+				}}
 			</p>
 
 			<div v-if="globalBackgroundPreviewUrl" class="bg-preview">
@@ -508,7 +850,12 @@
 					v-if="globalBackgroundIsHtml"
 					class="bg-preview__media flex items-center justify-center text-sm text-secondary"
 				>
-					HTML-обои — результат виден на главной
+					{{
+						formatMessage({
+							id: 'app.modlex.settings.html-wallpaper-preview-is-available-on-home',
+							defaultMessage: 'HTML wallpaper preview is available on Home',
+						})
+					}}
 				</div>
 				<video
 					v-else-if="globalBackgroundIsVideo"
@@ -534,8 +881,22 @@
 
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Файл фона</h3>
-					<p class="setting-row__desc">Изображение, GIF, видео (mp4/webm) или один самодостаточный .html.</p>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.background-file',
+								defaultMessage: 'Background file',
+							})
+						}}
+					</h3>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.image-gif-video-mp4-webm-or-a-self-contained-html-file',
+								defaultMessage: 'Image, GIF, video (mp4/webm) or a self-contained HTML file.',
+							})
+						}}
+					</p>
 				</div>
 				<div class="flex items-center gap-2">
 					<Button
@@ -553,9 +914,10 @@
 						size="sm"
 						native-type="button"
 						@click="removeGlobalBackground"
+						>{{
+							formatMessage({ id: 'app.modlex.settings.remove', defaultMessage: 'Remove' })
+						}}</Button
 					>
-						Убрать
-					</Button>
 				</div>
 			</div>
 			<p v-if="backgroundSizeWarning" class="platform-warning">⚠ {{ backgroundSizeWarning }}</p>
@@ -563,7 +925,9 @@
 			<template v-if="globalBackgroundPreviewUrl">
 				<div class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Непрозрачность</h3>
+						<h3 class="setting-row__label">
+							{{ formatMessage({ id: 'app.modlex.settings.opacity', defaultMessage: 'Opacity' }) }}
+						</h3>
 					</div>
 					<div class="modlex-slider">
 						<Slider
@@ -578,7 +942,9 @@
 				</div>
 				<div class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Блюр</h3>
+						<h3 class="setting-row__label">
+							{{ formatMessage({ id: 'app.modlex.settings.blur', defaultMessage: 'Blur' }) }}
+						</h3>
 					</div>
 					<div class="modlex-slider">
 						<Slider
@@ -593,9 +959,18 @@
 				</div>
 				<div v-if="globalBackgroundIsAnimated" class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Анимация</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({ id: 'app.modlex.settings.animation', defaultMessage: 'Animation' })
+							}}
+						</h3>
 						<p class="setting-row__desc">
-							Анимацию можно выключить если фон грузит на слабом устройстве.
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.disable-animation-to-reduce-load-on-slower-devices',
+									defaultMessage: 'Disable animation to reduce load on slower devices.',
+								})
+							}}
 						</p>
 					</div>
 					<Toggle
@@ -605,9 +980,21 @@
 				</div>
 				<div v-if="globalBackgroundIsVideo || globalBackgroundIsHtml" class="setting-row">
 					<div class="setting-row__info">
-						<h3 class="setting-row__label">Звук обоев</h3>
+						<h3 class="setting-row__label">
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.wallpaper-audio',
+									defaultMessage: 'Wallpaper audio',
+								})
+							}}
+						</h3>
 						<p class="setting-row__desc">
-							При не активно окне лаунчера останавливает воспроизведение
+							{{
+								formatMessage({
+									id: 'app.modlex.settings.pause-playback-when-the-launcher-window-is-inactive',
+									defaultMessage: 'Pause playback when the launcher window is inactive.',
+								})
+							}}
 						</p>
 					</div>
 					<div class="modlex-slider">
@@ -622,12 +1009,33 @@
 					</div>
 				</div>
 				<template
-					v-if="(globalBackgroundIsVideo || (globalBackgroundIsGif && gifTimelineSupported)) && bgDurationSec > 0"
+					v-if="
+						(globalBackgroundIsVideo || (globalBackgroundIsGif && gifTimelineSupported)) &&
+						bgDurationSec > 0
+					"
 				>
-					<div class="setting-row" :class="{ 'modlex-locked': !modlexGlobalBackgroundAnimated }" :inert="!modlexGlobalBackgroundAnimated">
+					<div
+						class="setting-row"
+						:class="{ 'modlex-locked': !modlexGlobalBackgroundAnimated }"
+						:inert="!modlexGlobalBackgroundAnimated"
+					>
 						<div class="setting-row__info">
-							<h3 class="setting-row__label">Начало видео</h3>
-							<p class="setting-row__desc">Обои зацикливают только выбранный отрезок </p>
+							<h3 class="setting-row__label">
+								{{
+									formatMessage({
+										id: 'app.modlex.settings.video-start',
+										defaultMessage: 'Video start',
+									})
+								}}
+							</h3>
+							<p class="setting-row__desc">
+								{{
+									formatMessage({
+										id: 'app.modlex.settings.loop-only-the-selected-part-of-the-wallpaper',
+										defaultMessage: 'Loop only the selected part of the wallpaper.',
+									})
+								}}
+							</p>
 						</div>
 						<div class="modlex-slider">
 							<Slider
@@ -636,14 +1044,25 @@
 								:min="0"
 								:max="bgDurationSec"
 								:step="0.1"
-								unit="с"
+								:unit="formatMessage({ id: 'app.modlex.settings.s', defaultMessage: 's' })"
 								@update:model-value="onTrimStart"
 							/>
 						</div>
 					</div>
-					<div class="setting-row" :class="{ 'modlex-locked': !modlexGlobalBackgroundAnimated }" :inert="!modlexGlobalBackgroundAnimated">
+					<div
+						class="setting-row"
+						:class="{ 'modlex-locked': !modlexGlobalBackgroundAnimated }"
+						:inert="!modlexGlobalBackgroundAnimated"
+					>
 						<div class="setting-row__info">
-							<h3 class="setting-row__label">Конец видео</h3>
+							<h3 class="setting-row__label">
+								{{
+									formatMessage({
+										id: 'app.modlex.settings.video-end',
+										defaultMessage: 'Video end',
+									})
+								}}
+							</h3>
 						</div>
 						<div class="modlex-slider">
 							<Slider
@@ -652,15 +1071,33 @@
 								:min="0"
 								:max="bgDurationSec"
 								:step="0.1"
-								unit="с"
+								:unit="formatMessage({ id: 'app.modlex.settings.s', defaultMessage: 's' })"
 								@update:model-value="onTrimEnd"
 							/>
 						</div>
 					</div>
-					<div class="setting-row" :class="{ 'modlex-locked': modlexGlobalBackgroundAnimated }" :inert="modlexGlobalBackgroundAnimated">
+					<div
+						class="setting-row"
+						:class="{ 'modlex-locked': modlexGlobalBackgroundAnimated }"
+						:inert="modlexGlobalBackgroundAnimated"
+					>
 						<div class="setting-row__info">
-							<h3 class="setting-row__label">Кадр для паузы</h3>
-							<p class="setting-row__desc">Этот кадр показывается, когда анимация выключена.</p>
+							<h3 class="setting-row__label">
+								{{
+									formatMessage({
+										id: 'app.modlex.settings.paused-frame',
+										defaultMessage: 'Paused frame',
+									})
+								}}
+							</h3>
+							<p class="setting-row__desc">
+								{{
+									formatMessage({
+										id: 'app.modlex.settings.show-this-frame-when-animation-is-disabled',
+										defaultMessage: 'Show this frame when animation is disabled.',
+									})
+								}}
+							</p>
 						</div>
 						<div class="modlex-slider">
 							<Slider
@@ -669,7 +1106,7 @@
 								:min="0"
 								:max="bgDurationSec"
 								:step="0.1"
-								unit="с"
+								:unit="formatMessage({ id: 'app.modlex.settings.s', defaultMessage: 's' })"
 								@update:model-value="onFreeze"
 							/>
 						</div>
@@ -679,10 +1116,28 @@
 		</div>
 
 		<!-- Консоль запуска -->
-		<div class="settings-section" data-settings-anchor="console" data-settings-keywords="консоль запуска лог логи журнал матрица дождь надпись текст цвет символы" data-settings-label="Консоль">
-			<h2 class="settings-section__title">Консоль запуска</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="console"
+			data-settings-keywords="консоль запуска лог логи журнал матрица дождь надпись текст цвет символы"
+			data-settings-label="Консоль"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.launch-console',
+						defaultMessage: 'Launch console',
+					})
+				}}
+			</h2>
 			<p class="settings-section__desc">
-				Надпись на пустом экране консоли (пока нет запущенного процесса) и её размер.
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.customize-the-text-and-its-size-in-the-console-when-no-game-is-running',
+						defaultMessage:
+							'Customize the text and its size in the console when no game is running.',
+					})
+				}}
 			</p>
 			<!-- ===== MODLEX: превью и ползунки размера/зазора временно отключены,
 			<div class="console-preview">
@@ -700,7 +1155,9 @@
 			-->
 			<div class="console-settings-controls">
 				<label class="console-field">
-					<span class="console-field__label">Надпись</span>
+					<span class="console-field__label">{{
+						formatMessage({ id: 'app.modlex.settings.text', defaultMessage: 'Text' })
+					}}</span>
 					<input
 						v-model="modlexConsoleText"
 						type="text"
@@ -729,7 +1186,12 @@
 				</label>
 				-->
 				<label class="console-field">
-					<span class="console-field__label">Символ, которым закрашены буквы</span>
+					<span class="console-field__label">{{
+						formatMessage({
+							id: 'app.modlex.settings.letter-fill-character',
+							defaultMessage: 'Letter fill character',
+						})
+					}}</span>
 					<input
 						v-model="modlexConsoleFillChar"
 						type="text"
@@ -741,7 +1203,12 @@
 					/>
 				</label>
 				<label class="console-field">
-					<span class="console-field__label">Алфавит символов дождя</span>
+					<span class="console-field__label">{{
+						formatMessage({
+							id: 'app.modlex.settings.rain-characters',
+							defaultMessage: 'Rain characters',
+						})
+					}}</span>
 					<input
 						v-model="modlexConsoleRainChars"
 						type="text"
@@ -755,10 +1222,22 @@
 
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Анимация матричного дождя</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.matrix-rain-animation',
+								defaultMessage: 'Matrix rain animation',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Прикольная анимация в пустой консоле при не запущенной игре
-						Интересный факт: если выключено на пустом экране консоли будет волк
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.show-animated-rain-while-no-game-is-running-when-disabled-a-wolf-is-shown-instead',
+								defaultMessage:
+									'Show animated rain while no game is running. When disabled, a wolf is shown instead.',
+							})
+						}}
 					</p>
 				</div>
 				<Toggle v-model="modlexConsoleRainEnabled" />
@@ -766,10 +1245,21 @@
 
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Цвет заполняющих символов</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.letter-fill-color',
+								defaultMessage: 'Letter fill color',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Только для букв в матричном дожде —
-						{{ modlexConsoleFillColor ? modlexConsoleFillColor : 'стандартный (серый)' }}
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.only-applies-to-letters-in-matrix-rain',
+								defaultMessage: 'Only applies to letters in matrix rain:',
+							})
+						}}{{ modlexConsoleFillColor ? modlexConsoleFillColor : 'стандартный (серый)' }}
 					</p>
 				</div>
 				<div class="flex items-center gap-2">
@@ -785,14 +1275,23 @@
 						size="sm"
 						native-type="button"
 						@click="modlexConsoleFillColor = ''"
-						>Сбросить</Button
+						>{{
+							formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+						}}</Button
 					>
 				</div>
 			</div>
 
 			<div v-if="modlexConsoleRainEnabled" class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Цвет символов дождя</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.rain-character-color',
+								defaultMessage: 'Rain character color',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
 						{{ modlexConsoleRainColor ? modlexConsoleRainColor : 'стандартный (зелёный)' }}
 					</p>
@@ -810,17 +1309,30 @@
 						size="sm"
 						native-type="button"
 						@click="modlexConsoleRainColor = ''"
-						>Сбросить</Button
+						>{{
+							formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+						}}</Button
 					>
 				</div>
 			</div>
 
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Фон консоли</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.console-background',
+								defaultMessage: 'Console background',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Отдельный цвет от общего фона лаунчера —
-						{{ modlexConsoleBgColor ? modlexConsoleBgColor : 'стандартный цвет темы' }}
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.a-separate-color-from-the-launcher-background',
+								defaultMessage: 'A separate color from the launcher background:',
+							})
+						}}{{ modlexConsoleBgColor ? modlexConsoleBgColor : 'стандартный цвет темы' }}
 					</p>
 				</div>
 				<div class="flex items-center gap-2">
@@ -836,39 +1348,91 @@
 						size="sm"
 						native-type="button"
 						@click="modlexConsoleBgColor = ''"
-						>Сбросить</Button
+						>{{
+							formatMessage({ id: 'app.modlex.settings.reset', defaultMessage: 'Reset' })
+						}}</Button
 					>
 				</div>
 			</div>
 
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Сбросить настройки консоли</h3>
-					<p class="setting-row__desc">Вернуть надпись, символы и цвета консоли к стандартным</p>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.reset-console-settings',
+								defaultMessage: 'Reset console settings',
+							})
+						}}
+					</h3>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.restore-the-default-console-text-characters-and-colors',
+								defaultMessage: 'Restore the default console text, characters and colors.',
+							})
+						}}
+					</p>
 				</div>
-				<Button type="outlined" size="sm" native-type="button" @click="resetConsoleSettings">
-					Сбросить всё
-				</Button>
+				<Button type="outlined" size="sm" native-type="button" @click="resetConsoleSettings">{{
+					formatMessage({ id: 'app.modlex.settings.reset-all', defaultMessage: 'Reset all' })
+				}}</Button>
 			</div>
 		</div>
 
 		<!-- Discord -->
-		<div class="settings-section" data-settings-anchor="discord" data-settings-keywords="дискорд discord rpc присутствие статус активность игра" data-settings-label="Discord">
+		<div
+			class="settings-section"
+			data-settings-anchor="discord"
+			data-settings-keywords="дискорд discord rpc присутствие статус активность игра"
+			data-settings-label="Discord"
+		>
 			<h2 class="settings-section__title">Discord Rich Presence</h2>
 			<p class="settings-section__desc">
-				Свой текст статуса вместо "Играет {{ '{instance}' }}" — работает, если Discord Rich Presence
-				включён в Настройки → Аккаунт → Приватность.
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.custom-status-instead-of-playing',
+						defaultMessage: 'Custom status instead of “Playing',
+					})
+				}}{{ '{instance}'
+				}}{{
+					formatMessage({
+						id: 'app.modlex.settings.when-discord-rich-presence-is-enabled-in-settings-account-privacy',
+						defaultMessage:
+							'” when Discord Rich Presence is enabled in Settings → Account → Privacy.',
+					})
+				}}
 			</p>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Текст статуса</h3>
-					<p class="setting-row__desc">{{ '{instance}' }} — подставляет имя запущенного инстанса</p>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.status-text',
+								defaultMessage: 'Status text',
+							})
+						}}
+					</h3>
+					<p class="setting-row__desc">
+						{{ '{instance}'
+						}}{{
+							formatMessage({
+								id: 'app.modlex.settings.inserts-the-name-of-the-running-instance',
+								defaultMessage: 'inserts the name of the running instance',
+							})
+						}}
+					</p>
 				</div>
 				<input
 					:value="discordMessage"
 					type="text"
 					maxlength="128"
-					placeholder="Играет {instance}"
+					:placeholder="
+						formatMessage({
+							id: 'app.modlex.settings.playing-instance',
+							defaultMessage: 'Playing {instance}',
+						})
+					"
 					class="console-text-input"
 					autocomplete="off"
 					spellcheck="false"
@@ -878,14 +1442,25 @@
 
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Текст бездействия</h3>
-					<p class="setting-row__desc">Показывается, когда нет запущенного инстанса</p>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({ id: 'app.modlex.settings.idle-text', defaultMessage: 'Idle text' })
+						}}
+					</h3>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.shown-when-no-instance-is-running',
+								defaultMessage: 'Shown when no instance is running.',
+							})
+						}}
+					</p>
 				</div>
 				<input
 					:value="discordIdleMessage"
 					type="text"
 					maxlength="128"
-					placeholder="Бездействует..."
+					:placeholder="formatMessage({ id: 'app.modlex.settings.idle', defaultMessage: 'Idle…' })"
 					class="console-text-input"
 					autocomplete="off"
 					spellcheck="false"
@@ -895,13 +1470,33 @@
 		</div>
 
 		<!-- Запуск -->
-		<div v-if="multiLaunchFeatureEnabled" class="settings-section" data-settings-anchor="launch" data-settings-keywords="запуск мультизапуск несколько аккаунтов одновременно мульти" data-settings-label="Запуск">
-			<h2 class="settings-section__title">Запуск</h2>
+		<div
+			v-if="multiLaunchFeatureEnabled"
+			class="settings-section"
+			data-settings-anchor="launch"
+			data-settings-keywords="запуск мультизапуск несколько аккаунтов одновременно мульти"
+			data-settings-label="Запуск"
+		>
+			<h2 class="settings-section__title">
+				{{ formatMessage({ id: 'app.modlex.settings.launching', defaultMessage: 'Launching' }) }}
+			</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Отключить запуск нескольких аккаунтов</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.disable-multiple-account-launch',
+								defaultMessage: 'Disable multiple-account launch',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Убирает кнопку "Запуск как несколько аккаунтов" со страницы инстанса.
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.remove-the-multiple-account-launch-button-from-instance-pages',
+								defaultMessage: 'Remove the multiple-account launch button from instance pages.',
+							})
+						}}
 					</p>
 				</div>
 				<Toggle v-model="modlexHideMultiLaunch" />
@@ -909,37 +1504,88 @@
 		</div>
 
 		<!-- Уведомления -->
-		<div class="settings-section" data-settings-anchor="notifications" data-settings-keywords="уведомления предупреждения подсказки mojang моджанг серверы недоступны авторизация майнкрафт закрыть скрыть чек-лист начало работы мультиплеер" data-settings-label="Уведомления">
-			<h2 class="settings-section__title">Уведомления</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="notifications"
+			data-settings-keywords="уведомления предупреждения подсказки mojang моджанг серверы недоступны авторизация майнкрафт закрыть скрыть чек-лист начало работы мультиплеер"
+			data-settings-label="Уведомления"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.notifications',
+						defaultMessage: 'Notifications',
+					})
+				}}
+			</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Предупреждать о недоступности серверов Mojang</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.warn-when-mojang-servers-are-unreachable',
+								defaultMessage: 'Warn when Mojang servers are unreachable',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Жёлтая плашка сверху, когда серверы авторизации Mojang не отвечают.
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.show-a-warning-when-mojang-authentication-servers-are-not-responding',
+								defaultMessage:
+									'Show a warning when Mojang authentication servers are not responding.',
+							})
+						}}
 					</p>
 				</div>
 				<Toggle v-model="modlexNotifyAuthUnreachable" />
 			</div>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Скрытые подсказки</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.dismissed-hints',
+								defaultMessage: 'Dismissed hints',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Подсказки, закрытые крестиком (список «Начало работы», предупреждение про мультиплеер на
-						1.16.5), можно вернуть.
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.restore-dismissed-hints-including-onboarding-and-the-minecraft-1-16-5-multiplayer-war',
+								defaultMessage:
+									'Restore dismissed hints, including onboarding and the Minecraft 1.16.5 multiplayer warning.',
+							})
+						}}
 					</p>
 				</div>
-				<Button type="outlined" size="sm" native-type="button" @click="resetDismissedHints">
-					Показать снова
-				</Button>
+				<Button type="outlined" size="sm" native-type="button" @click="resetDismissedHints">{{
+					formatMessage({ id: 'app.modlex.settings.show-again', defaultMessage: 'Show again' })
+				}}</Button>
 			</div>
 		</div>
 
 		<!-- Обновления -->
-		<div class="settings-section" data-settings-anchor="updates" data-settings-keywords="обновления обновить версия бета канал релиз апдейт update" data-settings-label="Обновления">
-			<h2 class="settings-section__title">Обновления</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="updates"
+			data-settings-keywords="обновления обновить версия бета канал релиз апдейт update"
+			data-settings-label="Обновления"
+		>
+			<h2 class="settings-section__title">
+				{{ formatMessage({ id: 'app.modlex.settings.updates', defaultMessage: 'Updates' }) }}
+			</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Канал обновлений</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.update-channel',
+								defaultMessage: 'Update channel',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
 						{{
 							updateChannel === 'beta'
@@ -953,9 +1599,12 @@
 					class="toggle-lock-wrapper"
 					:class="{ 'toggle-lock-wrapper--locked': switchToBetaLocked }"
 				>
-					<Button type="colored" color="brand" native-type="button" @click="onSwitchToBetaClick"
-						>Включить бета-канал</Button
-					>
+					<Button type="colored" color="brand" native-type="button" @click="onSwitchToBetaClick">{{
+						formatMessage({
+							id: 'app.modlex.settings.enable-beta-channel',
+							defaultMessage: 'Enable beta channel',
+						})
+					}}</Button>
 				</div>
 				<div
 					v-else
@@ -967,9 +1616,13 @@
 						native-type="button"
 						:disabled="switchingChannel"
 						@click="onSwitchToStableClick"
+						>{{
+							formatMessage({
+								id: 'app.modlex.settings.return-to-public-channel',
+								defaultMessage: 'Return to public channel',
+							})
+						}}</Button
 					>
-						Вернуться на публичный канал
-					</Button>
 				</div>
 			</div>
 		</div>
@@ -977,12 +1630,38 @@
 		<BetaChannelModal ref="betaModal" @approved="onBetaApproved" />
 
 		<!-- Контент -->
-		<div class="settings-section" data-settings-anchor="content" data-settings-keywords="контент моды ресурспаки шейдеры установка пакеты" data-settings-label="Контент">
-			<h2 class="settings-section__title">Контент</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="content"
+			data-settings-keywords="контент моды ресурспаки шейдеры установка пакеты новости источник новостей news github modrinth выключить"
+			data-settings-label="Контент и новости"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.content-and-news',
+						defaultMessage: 'Content and news',
+					})
+				}}
+			</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Источник новостей</h3>
-					<p class="setting-row__desc">Откуда загружать новости в правой панели.</p>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.news-source',
+								defaultMessage: 'News source',
+							})
+						}}
+					</h3>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.choose-where-the-sidebar-loads-news-from',
+								defaultMessage: 'Choose where the sidebar loads news from.',
+							})
+						}}
+					</p>
 				</div>
 				<DropdownSelect
 					v-model="modlexNewsSource"
@@ -995,14 +1674,38 @@
 		</div>
 
 		<!-- Оформление инстансов -->
-		<div class="settings-section" data-settings-anchor="instance-look" data-settings-keywords="оформление инстанс инстансов сборки сборка автор авторов хедер карточка баннер логотип анимации анимация картинка статика" data-settings-label="Оформление инстансов">
-			<h2 class="settings-section__title">Оформление инстансов</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="instance-look"
+			data-settings-keywords="оформление инстанс инстансов сборки сборка автор авторов хедер карточка баннер логотип анимации анимация картинка статика"
+			data-settings-label="Оформление инстансов"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.instance-customization',
+						defaultMessage: 'Instance customization',
+					})
+				}}
+			</h2>
 			<p class="settings-section__desc">
-				Авторы сборок могут задать свой хедер, карточку, баннер и логотип.
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.modpack-authors-can-provide-a-custom-header-card-banner-and-logo',
+						defaultMessage: 'Modpack authors can provide a custom header, card, banner and logo.',
+					})
+				}}
 			</p>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Оформление от авторов сборок</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.customization-from-modpack-authors',
+								defaultMessage: 'Customization from modpack authors',
+							})
+						}}
+					</h3>
 				</div>
 				<DropdownSelect
 					v-model="modlexInstanceCustomizationMode"
@@ -1018,19 +1721,45 @@
 				:inert="modlexInstanceCustomizationMode !== 'all'"
 			>
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Анимации оформления</h3>
-					<p class="setting-row__desc">Можно выключить, если карточки и страницы тормозят.</p>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.customization-animations',
+								defaultMessage: 'Customization animations',
+							})
+						}}
+					</h3>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.disable-if-cards-or-pages-feel-slow',
+								defaultMessage: 'Disable if cards or pages feel slow.',
+							})
+						}}
+					</p>
 				</div>
 				<Toggle v-model="modlexInstanceAnimations" />
 			</div>
 		</div>
 
 		<!-- Платформы поиска -->
-		<div class="settings-section" data-settings-anchor="platforms" data-settings-keywords="платформы поиск модов curseforge курсфордж modrinth модринт источники каталог" data-settings-label="Платформы">
-			<h2 class="settings-section__title">Платформы</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="platforms"
+			data-settings-keywords="платформы поиск модов curseforge курсфордж modrinth модринт источники каталог"
+			data-settings-label="Платформы"
+		>
+			<h2 class="settings-section__title">
+				{{ formatMessage({ id: 'app.modlex.settings.platforms', defaultMessage: 'Platforms' }) }}
+			</h2>
 			<p class="settings-section__desc">
-				Управляйте источниками при поиске и установке модов. Хотя бы одна платформа должна
-				оставаться включённой
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.choose-sources-for-finding-and-installing-mods-at-least-one-platform-must-remain-enab',
+						defaultMessage:
+							'Choose sources for finding and installing mods. At least one platform must remain enabled.',
+					})
+				}}
 			</p>
 
 			<!-- Modrinth -->
@@ -1040,7 +1769,14 @@
 				</div>
 				<div class="setting-row__info">
 					<h3 class="setting-row__label">Modrinth</h3>
-					<p class="setting-row__desc">Официальный магазин модов Modrinth.</p>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.the-official-modrinth-mod-catalog',
+								defaultMessage: 'The official Modrinth mod catalog.',
+							})
+						}}
+					</p>
 				</div>
 				<Toggle :model-value="modlexEnableModrinth" @update:model-value="onToggleModrinth" />
 			</div>
@@ -1054,7 +1790,14 @@
 				</div>
 				<div class="setting-row__info">
 					<h3 class="setting-row__label">CurseForge</h3>
-					<p class="setting-row__desc">Крупнейший архив модов для Minecraft.</p>
+					<p class="setting-row__desc">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.a-large-catalog-of-minecraft-mods',
+								defaultMessage: 'A large catalog of Minecraft mods.',
+							})
+						}}
+					</p>
 				</div>
 				<div class="toggle-lock-wrapper" :class="{ 'toggle-lock-wrapper--locked': cfLocked }">
 					<Toggle :model-value="cfDisplayValue" @update:model-value="onToggleCurseForge" />
@@ -1062,23 +1805,54 @@
 			</div>
 
 			<p v-if="!modlexEnableModrinth && !cfDisplayValue" class="platform-warning">
-				⚠ Включите хотя бы одну платформу.
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.enable-at-least-one-platform',
+						defaultMessage: '⚠ Enable at least one platform.',
+					})
+				}}
 			</p>
 		</div>
 
 		<!-- Для опытных — всегда в самом конце -->
-		<div class="settings-section" data-settings-anchor="experienced" data-settings-keywords="для опытных опытные экспертные эксперимент риск хостс hosts мультиплеер офлайн" data-settings-label="Для опытных">
-			<h2 class="settings-section__title">Для опытных пользователей</h2>
+		<div
+			class="settings-section"
+			data-settings-anchor="experienced"
+			data-settings-keywords="для опытных опытные экспертные эксперимент риск хостс hosts мультиплеер офлайн"
+			data-settings-label="Для опытных"
+		>
+			<h2 class="settings-section__title">
+				{{
+					formatMessage({
+						id: 'app.modlex.settings.advanced-users',
+						defaultMessage: 'Advanced users',
+					})
+				}}
+			</h2>
 			<div class="setting-row">
 				<div class="setting-row__info">
-					<h3 class="setting-row__label">Показать вкладку "Для опытных"</h3>
+					<h3 class="setting-row__label">
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.show-advanced-users-tab',
+								defaultMessage: 'Show Advanced users tab',
+							})
+						}}
+					</h3>
 					<p class="setting-row__desc">
-						Открывает отдельную вкладку с настройками, которые либо рискованны для обычного
-						пользователя, либо требуют понимания последствий (например, автофикс мультиплеера через
-						hosts). Требует осознанного подтверждения.
+						{{
+							formatMessage({
+								id: 'app.modlex.settings.open-settings-that-require-understanding-the-consequences-such-as-the-hosts-file-mult',
+								defaultMessage:
+									'Open settings that require understanding the consequences, such as the hosts-file multiplayer workaround. Requires explicit confirmation.',
+							})
+						}}
 					</p>
 				</div>
-				<Toggle :model-value="modlexExperiencedModeUnlocked" @update:model-value="onExperiencedToggle" />
+				<Toggle
+					:model-value="modlexExperiencedModeUnlocked"
+					@update:model-value="onExperiencedToggle"
+				/>
 			</div>
 		</div>
 
@@ -1088,28 +1862,49 @@
 
 <script setup lang="ts">
 import { SearchIcon, XIcon } from '@modrinth/assets'
-import { Button, DropdownSelect, Slider, Toggle } from '@modrinth/ui'
+import { Button, defineMessages, DropdownSelect, Slider, Toggle, useVIntl } from '@modrinth/ui'
+import { convertFileSrc } from '@tauri-apps/api/core'
+import { open } from '@tauri-apps/plugin-dialog'
+import { stat } from '@tauri-apps/plugin-fs'
 import { computed, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
 
 import GifCanvas from '@/components/ui/GifCanvas.vue'
+import BetaChannelModal from '@/components/ui/modal/BetaChannelModal.vue'
+import { useAppSettings } from '@/composables/use-app-settings'
+import ExperiencedModeUnlockModal from '@/features/settings/ExperiencedModeUnlockModal.vue'
+import { useFeatureFlag } from '@/helpers/feature-flags'
 import { gifDecodingSupported, readGifInfo } from '@/helpers/gif-frames'
+import {
+	globalBackgroundAnimated as modlexGlobalBackgroundAnimated,
+	globalBackgroundBlurPx as modlexGlobalBackgroundBlurPx,
+	globalBackgroundFreezeAt,
+	globalBackgroundIsAnimated,
+	globalBackgroundIsGif,
+	globalBackgroundIsHtml,
+	globalBackgroundIsVideo,
+	globalBackgroundOpacity as modlexGlobalBackgroundOpacity,
+	globalBackgroundPath,
+	globalBackgroundTrimEnd,
+	globalBackgroundTrimStart,
+	globalBackgroundVolume as modlexGlobalBackgroundVolume,
+	persistBackgroundRange,
+	persistBackgroundVolume,
+	persistGlobalBackground,
+	refreshGlobalBackground,
+} from '@/helpers/global-background'
 import { resetDismissedHints } from '@/helpers/modlex-dismissed'
 import { createSearchMatcher } from '@/helpers/modlex-search'
-
-import ExperiencedModeUnlockModal from '@/features/settings/ExperiencedModeUnlockModal.vue'
-import BetaChannelModal from '@/components/ui/modal/BetaChannelModal.vue'
-import { useFeatureFlag } from '@/helpers/feature-flags'
 import {
 	exportLayoutCode,
-	modlexAutoAccentFromWallpaper,
-	modlexAutoThemeFromWallpaper,
-	modlexSettingsSearchVisible,
-	modlexWallpaperAccent,
 	exportThemeCode,
 	importLayoutCode,
 	importThemeCode,
+	type InstanceCustomizationMode,
 	modlexAccentColor,
+	modlexAutoAccentFromWallpaper,
+	modlexAutoThemeFromWallpaper,
 	modlexBgColor,
+	modlexClassicSettings,
 	modlexConsoleBgColor,
 	modlexConsoleFillChar,
 	modlexConsoleFillColor,
@@ -1125,60 +1920,41 @@ import {
 	modlexEnableModrinth,
 	modlexExperiencedModeUnlocked,
 	modlexFloatingGlassEffect,
-	type InstanceCustomizationMode,
-	modlexHomeCardSize,
-	modlexHomeJumpInSize,
-	modlexInstanceAnimations,
-	modlexInstanceCustomizationMode,
-	modlexNotifyAuthUnreachable,
-	modlexUseWallpaperLayout,
-	modlexWallpaperLayoutActive,
-	modlexWallpaperLayoutHint,
-	modlexHomeShowJumpIn,
-	modlexHomeShowLibrary,
-	modlexHomeShowLibrarySearch,
-	modlexNavGlassBlur,
-	modlexNavGlassEnabled,
-	modlexNavGlassOpacity,
 	modlexHideAiAgent,
 	modlexHideFloatingAccountWidget,
 	modlexHideFriends,
 	modlexHideMultiLaunch,
-	modlexHideMusicTab,
+	// modlexHideMusicTab,
 	modlexHideRightSidebar,
 	modlexHideServers,
-	modlexClassicSettings,
+	modlexHideSyncMenu,
+	modlexHomeCardSize,
+	modlexHomeJumpInSize,
+	modlexHomeShowJumpIn,
+	modlexHomeShowLibrary,
+	modlexHomeShowLibrarySearch,
 	modlexIconColor,
+	modlexInstanceAnimations,
+	modlexInstanceCustomizationMode,
+	modlexNavGlassBlur,
+	modlexNavGlassEnabled,
+	modlexNavGlassOpacity,
 	modlexNewsSource,
+	modlexNotifyAuthUnreachable,
 	modlexPanelColor,
+	modlexSettingsSearchVisible,
+	modlexShowWolfLogo,
 	modlexTextColor,
 	modlexTextOutlineColor,
 	modlexTextOutlineEnabled,
+	modlexUseWallpaperLayout,
+	modlexWallpaperAccent,
+	modlexWallpaperLayoutActive,
+	modlexWallpaperLayoutHint,
 	type NewsSource,
 	resetConsoleSettings,
 } from '@/helpers/modlex-settings'
-import { convertFileSrc } from '@tauri-apps/api/core'
-import { open } from '@tauri-apps/plugin-dialog'
-import { stat } from '@tauri-apps/plugin-fs'
-
-import {
-	globalBackgroundAnimated as modlexGlobalBackgroundAnimated,
-	globalBackgroundBlurPx as modlexGlobalBackgroundBlurPx,
-	globalBackgroundIsAnimated,
-	globalBackgroundIsGif,
-	globalBackgroundIsHtml,
-	globalBackgroundIsVideo,
-	globalBackgroundOpacity as modlexGlobalBackgroundOpacity,
-	globalBackgroundFreezeAt,
-	globalBackgroundVolume as modlexGlobalBackgroundVolume,
-	globalBackgroundPath,
-	globalBackgroundTrimEnd,
-	globalBackgroundTrimStart,
-	persistBackgroundRange,
-	persistBackgroundVolume,
-	persistGlobalBackground,
-	refreshGlobalBackground,
-} from '@/helpers/global-background'
+import { modlexSettingsMessages as messages } from '@/helpers/modlex-settings-messages'
 import {
 	get as getSettings,
 	modlexCacheGlobalBackground,
@@ -1187,12 +1963,69 @@ import {
 } from '@/helpers/settings'
 import { requestImmediateUpdateCheck } from '@/providers/app-update'
 
+const { formatMessage } = useVIntl()
+const notices = defineMessages({
+	saveFailed: {
+		id: 'app.modlex.save-failed',
+		defaultMessage: 'Could not save settings. Please try again.',
+	},
+	backgroundFilter: { id: 'app.modlex.background-filter', defaultMessage: 'Image / GIF / video' },
+	backgroundLarge: {
+		id: 'app.modlex.background-large',
+		defaultMessage: 'This file is {size} MB and may slow down less powerful devices.',
+	},
+	backgroundFailed: {
+		id: 'app.modlex.background-failed',
+		defaultMessage: 'Could not set background',
+	},
+	all: { id: 'app.modlex.all', defaultMessage: 'All' },
+	static: { id: 'app.modlex.static', defaultMessage: 'Static only' },
+	off: { id: 'app.modlex.off', defaultMessage: 'Off' },
+	themeCopied: { id: 'app.modlex.theme-copied', defaultMessage: 'Theme code copied to clipboard' },
+	copyFailed: {
+		id: 'app.modlex.copy-failed',
+		defaultMessage: 'Could not copy. The code was written to the console.',
+	},
+	themeApplied: { id: 'app.modlex.theme-applied', defaultMessage: 'Theme applied' },
+	themeInvalid: { id: 'app.modlex.theme-invalid', defaultMessage: 'Could not read theme code' },
+	layoutCopied: {
+		id: 'app.modlex.layout-copied',
+		defaultMessage: 'Layout code copied to clipboard',
+	},
+	layoutApplied: { id: 'app.modlex.layout-applied', defaultMessage: 'Layout applied' },
+	layoutInvalid: { id: 'app.modlex.layout-invalid', defaultMessage: 'Could not read layout code' },
+	platformRequired: {
+		id: 'app.modlex.platform-required',
+		defaultMessage: 'At least one platform must remain enabled.',
+	},
+	curseforgeUnavailable: {
+		id: 'app.modlex.curseforge-unavailable',
+		defaultMessage:
+			'Cannot disable Modrinth: at least one platform must remain enabled, and CurseForge is currently unavailable.',
+	},
+	defaultColor: { id: 'app.modlex.default-color', defaultMessage: 'Default theme color' },
+})
+
 // ===== MODLEX: поиск по вкладке ModLEX =====
 // Фильтрует только эту страницу (строки настроек и секции целиком), левый
 // список вкладок не трогает. Работает по DOM: разметка секций остаётся как есть.
 const rootEl = ref<HTMLElement | null>(null)
 const searchQuery = ref('')
 const searchEmpty = ref(false)
+const appSettings = useAppSettings()
+
+async function setJumpInVisible(visible: boolean) {
+	const previous = modlexHomeShowJumpIn.value
+	modlexHomeShowJumpIn.value = visible
+	try {
+		const settings = await getSettings()
+		await setSettings({ ...settings, show_jump_in: visible })
+		appSettings.showJumpIn = visible
+	} catch {
+		modlexHomeShowJumpIn.value = previous
+		showInlineNotice(formatMessage(notices.saveFailed))
+	}
+}
 
 function hideSearch() {
 	searchQuery.value = ''
@@ -1255,8 +2088,20 @@ async function pickGlobalBackground() {
 		multiple: false,
 		filters: [
 			{
-				name: 'Изображение / GIF / видео',
-				extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'webm', 'mov', 'mkv', 'html', 'htm'],
+				name: formatMessage(notices.backgroundFilter),
+				extensions: [
+					'png',
+					'jpg',
+					'jpeg',
+					'webp',
+					'gif',
+					'mp4',
+					'webm',
+					'mov',
+					'mkv',
+					'html',
+					'htm',
+				],
 			},
 		],
 	})
@@ -1267,7 +2112,9 @@ async function pickGlobalBackground() {
 	try {
 		const fileInfo = await stat(selected)
 		if (fileInfo.size / (1024 * 1024) > BACKGROUND_SIZE_WARNING_THRESHOLD_MB) {
-			backgroundSizeWarning.value = `Файл ${(fileInfo.size / (1024 * 1024)).toFixed(0)} МБ — на слабых устройствах может тормозить.`
+			backgroundSizeWarning.value = formatMessage(notices.backgroundLarge, {
+				size: (fileInfo.size / (1024 * 1024)).toFixed(0),
+			})
 		}
 
 		const previousPath = globalBackgroundPath.value
@@ -1277,7 +2124,9 @@ async function pickGlobalBackground() {
 			await modlexRemoveCachedGlobalBackground(previousPath).catch(() => {})
 		}
 	} catch (error) {
-		showInlineNotice(error instanceof Error ? error.message : 'Не удалось установить фон')
+		showInlineNotice(
+			error instanceof Error ? error.message : formatMessage(notices.backgroundFailed),
+		)
 	} finally {
 		pickingBackground.value = false
 	}
@@ -1345,7 +2194,9 @@ const trimEndSec = computed(() =>
 	globalBackgroundTrimEnd.value > 0 ? globalBackgroundTrimEnd.value : bgDurationSec.value,
 )
 const freezeSec = computed(() =>
-	globalBackgroundFreezeAt.value >= 0 ? globalBackgroundFreezeAt.value : globalBackgroundTrimStart.value,
+	globalBackgroundFreezeAt.value >= 0
+		? globalBackgroundFreezeAt.value
+		: globalBackgroundTrimStart.value,
 )
 function scrubPreview(seconds: number) {
 	if (globalBackgroundIsGif.value) {
@@ -1388,11 +2239,17 @@ const newsSourceOptions: NewsSource[] = ['github', 'modrinth', 'off']
 
 const instanceCustomizationModes: InstanceCustomizationMode[] = ['all', 'static', 'off']
 function getCustomizationModeLabel(value: InstanceCustomizationMode): string {
-	return { all: 'Всё', static: 'Только статика', off: 'Выключено' }[value] ?? value
+	return (
+		{
+			all: formatMessage(notices.all),
+			static: formatMessage(notices.static),
+			off: formatMessage(notices.off),
+		}[value] ?? value
+	)
 }
 
 function getNewsLabel(value: NewsSource): string {
-	return { github: 'GitHub', modrinth: 'Modrinth', off: 'Выключено' }[value] ?? value
+	return { github: 'GitHub', modrinth: 'Modrinth', off: formatMessage(notices.off) }[value] ?? value
 }
 
 const { locked: cfLocked, message: cfLockedMessage } = useFeatureFlag('curseforge_platform_v2')
@@ -1401,7 +2258,7 @@ const { locked: switchToStableLocked, message: switchToStableLockedMessage } = u
 )
 const { locked: switchToBetaLocked, message: switchToBetaLockedMessage } =
 	useFeatureFlag('switch_to_beta_channel')
-const { enabled: musicFeatureEnabled } = useFeatureFlag('modlex_music')
+// const { enabled: musicFeatureEnabled } = useFeatureFlag('modlex_music')
 const { enabled: multiLaunchFeatureEnabled } = useFeatureFlag('multi_account_launch')
 
 const cfDisplayValue = computed(() => (cfLocked.value ? false : modlexEnableCurseForge.value))
@@ -1445,17 +2302,17 @@ async function copyThemeCode() {
 	const code = exportThemeCode()
 	try {
 		await navigator.clipboard.writeText(code)
-		showInlineNotice('Код темы скопирован в буфер обмена')
+		showInlineNotice(formatMessage(notices.themeCopied))
 	} catch {
 		console.log('[ModLEX] код темы:', code)
-		showInlineNotice('Не удалось скопировать — код выведен в консоль')
+		showInlineNotice(formatMessage(notices.copyFailed))
 	}
 }
 
 function applyThemeCodeInput() {
 	if (!importThemeCodeInput.value.trim()) return
 	const ok = importThemeCode(importThemeCodeInput.value)
-	showInlineNotice(ok ? 'Тема применена' : 'Не удалось прочитать код темы')
+	showInlineNotice(formatMessage(ok ? notices.themeApplied : notices.themeInvalid))
 	if (ok) importThemeCodeInput.value = ''
 }
 const importLayoutCodeInput = ref('')
@@ -1464,17 +2321,17 @@ async function copyLayoutCode() {
 	const code = exportLayoutCode()
 	try {
 		await navigator.clipboard.writeText(code)
-		showInlineNotice('Код раскладки скопирован в буфер обмена')
+		showInlineNotice(formatMessage(notices.layoutCopied))
 	} catch {
 		console.log('[ModLEX] код раскладки:', code)
-		showInlineNotice('Не удалось скопировать — код выведен в консоль')
+		showInlineNotice(formatMessage(notices.copyFailed))
 	}
 }
 
 function applyLayoutCodeInput() {
 	if (!importLayoutCodeInput.value.trim()) return
 	const ok = importLayoutCode(importLayoutCodeInput.value)
-	showInlineNotice(ok ? 'Раскладка применена' : 'Не удалось прочитать код раскладки')
+	showInlineNotice(formatMessage(ok ? notices.layoutApplied : notices.layoutInvalid))
 	if (ok) importLayoutCodeInput.value = ''
 }
 // ===== END MODLEX =====
@@ -1579,9 +2436,7 @@ onBeforeUnmount(() => {
 
 function onToggleModrinth(value: boolean) {
 	if (!value && modlexEnableModrinth.value && !cfDisplayValue.value) {
-		showInlineNotice(
-			'Нельзя отключить: должна остаться включённой хотя бы одна платформа, а CurseForge сейчас недоступен.',
-		)
+		showInlineNotice(formatMessage(notices.curseforgeUnavailable))
 		return
 	}
 	modlexEnableModrinth.value = value
@@ -1593,7 +2448,7 @@ function onToggleCurseForge(value: boolean) {
 		return
 	}
 	if (!value && modlexEnableCurseForge.value && !modlexEnableModrinth.value) {
-		showInlineNotice('Нельзя отключить: должна остаться включённой хотя бы одна платформа.')
+		showInlineNotice(formatMessage(notices.platformRequired))
 		return
 	}
 	modlexEnableCurseForge.value = value

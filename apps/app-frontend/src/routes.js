@@ -68,11 +68,11 @@ export default new createRouter({
 			name: 'Screenshots',
 			component: () => import('@/pages/Screenshots.vue'),
 		},
-		{
-			path: '/music',
-			name: 'Music',
-			component: () => import('@/pages/Music.vue'),
-		},
+		// {
+		// 	path: '/music',
+		// 	name: 'Music',
+		// 	component: () => import('@/pages/Music.vue'),
+		// },
 		{
 			path: '/user/:user/:projectType?',
 			name: 'User',

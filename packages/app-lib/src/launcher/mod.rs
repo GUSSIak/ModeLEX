@@ -339,6 +339,10 @@ pub(crate) async fn resolve_java_for_launch(
     {
         (PathBuf::from(java_version.path), false)
     } else {
+        let message = format!(
+            "Java {key} is required for this instance but is not installed. Downloading it automatically."
+        );
+        emit_warning(&message).await?;
         (crate::api::jre::auto_install_java(key).await?, true)
     };
 
@@ -1008,21 +1012,39 @@ pub async fn launch_minecraft(
         .await
         .context("downloading log config")?;
 
-    let java_version = get_java_version_from_launch_context(
-        context,
-        &version_info,
-        &state.pool,
-    )
-    .await?
-    .ok_or(ErrorKind::LauncherError(
-        "missing correct java installation".to_string(),
-    ))?;
+    let (java_path, freshly_installed) =
+        match get_java_version_from_launch_context(
+            context,
+            &version_info,
+            &state.pool,
+        )
+        .await?
+        {
+            Some(java_version) => (PathBuf::from(java_version.path), false),
+            None => {
+                let major_version = version_info
+                    .java_version
+                    .as_ref()
+                    .map_or(8, |it| it.major_version);
+                let message = format!(
+                    "Java {major_version} is required for this instance but is not installed. Downloading it automatically."
+                );
+                emit_warning(&message).await?;
+                (
+                    crate::api::jre::auto_install_java(major_version).await?,
+                    true,
+                )
+            }
+        };
 
     // Test jre version
-    let java_version =
-        crate::api::jre::check_jre(java_version.path.clone().into())
-            .await
-            .context(format!("checking Java at {}", java_version.path))?;
+    let java_version = crate::api::jre::check_jre(java_path.clone())
+        .await
+        .context(format!("checking Java at {}", java_path.display()))?;
+
+    if freshly_installed {
+        java_version.upsert(&state.pool).await?;
+    }
 
     let client_path = state
         .directories
@@ -1052,7 +1074,8 @@ pub async fn launch_minecraft(
     // Check if this account already has this instance running, and reject running the
     // command if it does. Different accounts may run the same instance concurrently.
     // Done late so a quick double call doesn't launch two instances
-    let existing_processes = crate::process::get_by_instance_id(&instance.id).await?;
+    let existing_processes =
+        crate::process::get_by_instance_id(&instance.id).await?;
     if let Some(process) = existing_processes
         .iter()
         .find(|process| process.account_id == credentials.offline_profile.id)
