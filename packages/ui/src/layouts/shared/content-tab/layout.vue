@@ -867,8 +867,16 @@ function getUpdateAllCandidates(items: ContentItem[]) {
 	)
 }
 
+function isCurseForgeItem(item: ContentItem) {
+	return item.platform === 'curseforge'
+}
+
 async function loadRecommendedUpdateVersions(items: ContentItem[]) {
-	const ids = [...new Set(items.map((item) => item.update_version_id!))].sort()
+	const ids = [
+		...new Set(
+			items.filter((item) => !isCurseForgeItem(item)).map((item) => item.update_version_id!),
+		),
+	].sort()
 	const batches = await Promise.all(
 		chunk(ids, 100).map(async (batch) => {
 			try {
@@ -916,7 +924,11 @@ async function openUpdateAll(items: ContentItem[]) {
 	const recommendedPromise = loadRecommendedUpdateVersions(candidates)
 	const projectVersions = new Map<string, Labrinth.Versions.v2.Version[]>()
 	let failedToLoadVersions = false
-	const projectIds = [...new Set(candidates.map((item) => item.project!.id))]
+	const projectIds = [
+		...new Set(
+			candidates.filter((item) => !isCurseForgeItem(item)).map((item) => item.project!.id),
+		),
+	]
 	for (const batch of chunk(projectIds, 8)) {
 		await Promise.all(
 			batch.map(async (projectId) => {
@@ -942,6 +954,21 @@ async function openUpdateAll(items: ContentItem[]) {
 
 	updateAllItems.value = candidates.map((item) => {
 		const preferredVersionId = item.update_version_id!
+		if (isCurseForgeItem(item)) {
+			return {
+				id: getItemId(item),
+				project: item.project!,
+				currentVersion: item.version!,
+				versions: [
+					{
+						id: preferredVersionId,
+						version_number:
+							item.update_version_name ?? formatMessage(commonMessages.updateAvailableLabel),
+					},
+				],
+				initialVersionId: preferredVersionId,
+			}
+		}
 		const versions = projectVersions.get(item.project!.id) ?? []
 		const preferredVersion =
 			queryClient.getQueryData<Labrinth.Versions.v2.Version>([
@@ -994,8 +1021,14 @@ async function openUpdateAll(items: ContentItem[]) {
 	}
 }
 
+function isCurseForgeSelection(id: string) {
+	const item = ctx.items.value.find((entry) => getItemId(entry) === id)
+	return !!item && isCurseForgeItem(item)
+}
+
 function preloadUpdateAllChangelog(selection: UpdateAllSelection) {
 	if (selection.version.changelog != null) return
+	if (isCurseForgeSelection(selection.id)) return
 	void queryClient.prefetchQuery({
 		queryKey: ['labrinth', 'version', 'v2', selection.version.id],
 		queryFn: () => client.labrinth.versions_v2.getVersion(selection.version.id),
@@ -1005,6 +1038,7 @@ function preloadUpdateAllChangelog(selection: UpdateAllSelection) {
 
 async function loadUpdateAllChangelog(selection: UpdateAllSelection) {
 	if (selection.version.changelog != null) return
+	if (isCurseForgeSelection(selection.id)) return
 	const requestId = updateAllRequestId
 	loadingUpdateAllChangelog.value = true
 	try {

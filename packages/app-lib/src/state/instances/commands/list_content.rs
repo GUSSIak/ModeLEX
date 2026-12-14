@@ -608,6 +608,7 @@ pub(crate) async fn dependencies_to_content_items(
                 owner,
                 has_update: false,
                 update_version_id: None,
+                update_version_name: None,
                 date_added: None,
                 source_kind: None,
                 // MODLEX: CurseForge support — dependencies aren't installed files,
@@ -1050,6 +1051,7 @@ async fn content_files_to_content_items(
                 owner,
                 has_update: file.update_version_id.is_some(),
                 update_version_id: file.update_version_id.clone(),
+                update_version_name: None,
                 date_added: modification_times[index].clone(),
                 source_kind: file.source_kind,
                 // MODLEX: CurseForge support (filled in below from the sidecar)
@@ -1070,6 +1072,22 @@ async fn content_files_to_content_items(
         if let Some(cf_meta) = cf_sidecar.0.get(&item.id) {
             item.platform = Some("curseforge".to_string());
             item.cf_mod_id = Some(cf_meta.mod_id);
+            // Обновления CF-контента проверяются через CurseForge: наличие
+            // обновления определяется по данным сайдкара, а не Modrinth.
+            let has_cf_update = cf_meta
+                .latest_file_id
+                .is_some_and(|id| id != cf_meta.file_id);
+            item.has_update = has_cf_update;
+            item.update_version_id = if has_cf_update {
+                cf_meta.latest_file_id.map(|id| id.to_string())
+            } else {
+                None
+            };
+            item.update_version_name = if has_cf_update {
+                cf_meta.latest_version.clone()
+            } else {
+                None
+            };
             // CF всегда перезаписывает project — игнорируем совпадение с Modrinth
             item.project = Some(ContentItemProject {
                 id: cf_meta.mod_id.to_string(),

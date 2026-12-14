@@ -110,6 +110,7 @@ export interface ContentItem extends Omit<
 	project_type: string
 	has_update: boolean
 	update_version_id: string | null
+	update_version_name?: string | null
 	date_added?: string
 	environment?: Labrinth.Projects.v3.Environment
 	pack_client_retained?: boolean

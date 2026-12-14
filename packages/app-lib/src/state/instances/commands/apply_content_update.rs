@@ -607,7 +607,8 @@ async fn bulk_updateable_project_paths(
     Ok(items
         .into_iter()
         .filter(|item| {
-            !item.locked
+            item.platform.as_deref() != Some("curseforge")
+                && !item.locked
                 && (!shared_instance_member
                     || !item.source_kind.is_some_and(
                         ContentSourceKind::is_shared_instance_managed,

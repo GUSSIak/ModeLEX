@@ -19,6 +19,9 @@ pub struct ContentItem {
     pub owner: Option<ContentItemOwner>,
     pub has_update: bool,
     pub update_version_id: Option<String>,
+    /// Человекочитаемое имя доступного обновления (для CurseForge-контента).
+    #[serde(default)]
+    pub update_version_name: Option<String>,
     pub date_added: Option<String>,
     pub source_kind: Option<ContentSourceKind>,
     //modlex CurseForge

@@ -2539,32 +2539,76 @@ async fn tool_update_instance_content(arguments: &str) -> crate::Result<String> 
     let items =
         crate::api::instance::get_content_items(&args.instance_id, None)
             .await?;
-    let updates: Vec<crate::install::ContentUpdateSelection> = items
-        .iter()
-        .filter(|item| !item.locked && !item.file_path.is_empty())
-        .filter_map(|item| {
-            item.update_version_id.as_ref().map(|version_id| {
-                crate::install::ContentUpdateSelection {
-                    project_path: item.file_path.clone(),
-                    version_id: version_id.clone(),
-                }
-            })
-        })
-        .collect();
-    if updates.is_empty() {
+    // Modrinth-элементы идут общим bulk-путём, CF-элементы обновляются по
+    // одному через CurseForge API — как и кнопка «Обновить всё» в UI.
+    let mut updates: Vec<crate::install::ContentUpdateSelection> = Vec::new();
+    let mut curseforge_updates: Vec<(String, String, Option<u32>)> =
+        Vec::new();
+    for item in &items {
+        if item.locked || item.file_path.is_empty() {
+            continue;
+        }
+        let Some(version_id) = item.update_version_id.as_ref() else {
+            continue;
+        };
+        if item.platform.as_deref() == Some("curseforge") {
+            curseforge_updates.push((
+                item.file_path.clone(),
+                item.id.clone(),
+                version_id.parse::<u32>().ok(),
+            ));
+        } else {
+            updates.push(crate::install::ContentUpdateSelection {
+                project_path: item.file_path.clone(),
+                version_id: version_id.clone(),
+            });
+        }
+    }
+    if updates.is_empty() && curseforge_updates.is_empty() {
         return Ok(serde_json::json!({ "updated": 0 }).to_string());
     }
-    let updated = updates.len();
-    let state = crate::state::State::get().await?;
-    let job =
-        crate::install::bulk_update_content(args.instance_id, updates).await?;
-    let job_id = uuid::Uuid::parse_str(&job.job_id).map_err(|e| {
-        crate::ErrorKind::OtherError(format!(
-            "не удалось разобрать id задачи обновления: {e}"
-        ))
-        .as_error()
-    })?;
-    crate::install::runner::wait_for_job(job_id, &state.pool).await?;
+    let Some(metadata) =
+        crate::api::instance::get(&args.instance_id).await?
+    else {
+        return Err(crate::ErrorKind::InputError(
+            "unknown instance".to_string(),
+        )
+        .as_error());
+    };
+    let mut updated = 0usize;
+    if !updates.is_empty() {
+        updated += updates.len();
+        let state = crate::state::State::get().await?;
+        let job =
+            crate::install::bulk_update_content(args.instance_id, updates)
+                .await?;
+        let job_id = uuid::Uuid::parse_str(&job.job_id).map_err(|e| {
+            crate::ErrorKind::OtherError(format!(
+                "не удалось разобрать id задачи обновления: {e}"
+            ))
+            .as_error()
+        })?;
+        crate::install::runner::wait_for_job(job_id, &state.pool).await?;
+    }
+    for (relative_path, sha1, file_id) in curseforge_updates {
+        match crate::api::curseforge::update_mod(
+            &metadata.instance.path,
+            &relative_path,
+            &sha1,
+            file_id,
+            &metadata.applied_content_set.game_version,
+            metadata.applied_content_set.loader.as_str(),
+        )
+        .await
+        {
+            Ok(_) => updated += 1,
+            Err(error) => {
+                tracing::warn!(
+                    "Не удалось обновить «{relative_path}» через CurseForge: {error}"
+                );
+            }
+        }
+    }
     Ok(serde_json::json!({ "updated": updated }).to_string())
 }
 

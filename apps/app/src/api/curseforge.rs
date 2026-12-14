@@ -3,7 +3,9 @@
 
 use tauri::plugin::TauriPlugin;
 use tauri::Runtime;
-use theseus::api::curseforge::{self, CfMod, CfFile, CfSearchResult, CfCategory, CfModDetails};
+use theseus::api::curseforge::{
+    self, CfMod, CfFile, CfInstalledMeta, CfSearchResult, CfCategory, CfModDetails,
+};
 use crate::api::Result;
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -15,6 +17,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             cf_get_files,
             cf_get_description,
             cf_install_mod,
+            cf_update_mod,
             cf_install_modpack,
             cf_remove_mod,
             cf_get_categories,
@@ -82,6 +85,26 @@ pub async fn cf_install_mod(
         &game_version,
         &loader,
         world_folder,
+    )
+    .await?)
+}
+
+#[tauri::command]
+pub async fn cf_update_mod(
+    profile_path: String,
+    relative_path: String,
+    sha1: String,
+    file_id: Option<u32>,
+    game_version: String,
+    loader: String,
+) -> Result<CfInstalledMeta> {
+    Ok(curseforge::update_mod(
+        &profile_path,
+        &relative_path,
+        &sha1,
+        file_id,
+        &game_version,
+        &loader,
     )
     .await?)
 }

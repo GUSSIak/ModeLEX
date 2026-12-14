@@ -220,17 +220,66 @@ impl<'a> InstanceContent<'a> {
             ));
         }
         if previous_path.is_some_and(|previous| previous != relative_path)
-            && content_rows::get_instance_file_by_relative_path(
-                &self.instance.id,
-                relative_path,
-                &self.state.pool,
-            )
-            .await?
-            .is_some()
+            && let Some(conflict) =
+                content_rows::get_instance_file_by_relative_path(
+                    &self.instance.id,
+                    relative_path,
+                    &self.state.pool,
+                )
+                .await?
         {
-            bail!(ErrorKind::ContentStoreError(
-                "the updated filename belongs to another content item".into(),
-            ));
+            let incoming_sha1 =
+                crate::util::fetch::sha1_file_async(&request.stored_file.path)
+                    .await?
+                    .1;
+            let same_content = conflict.sha1 == incoming_sha1;
+            let conflict_entry = match request.origin {
+                Some(_) => {
+                    let scope = self.content_scope()?;
+                    content_rows::get_content_entries(
+                        &scope.content_set_id,
+                        &self.state.pool,
+                    )
+                    .await?
+                    .into_iter()
+                    .find(|entry| {
+                        entry.file_id.as_deref() == Some(conflict.id.as_str())
+                    })
+                }
+                None => None,
+            };
+            // Тот же проект и версия (старая копия под другим именем) —
+            // безопасный дубликат, после обновления останется одна запись.
+            let same_project = request.origin.is_some_and(|origin| {
+                conflict_entry.as_ref().is_some_and(|entry| {
+                    entry.project_id.as_deref() == Some(origin.project_id)
+                        && entry.version_id.as_deref() == Some(origin.version_id)
+                })
+            });
+            if same_content || same_project {
+                tracing::warn!(
+                    instance_id = %self.instance.id,
+                    conflict = %conflict.relative_path,
+                    "Удаляю дубликат контента перед обновлением"
+                );
+                self.apply_change(ContentChange::Remove {
+                    project_path: &conflict.relative_path,
+                })
+                .await?;
+            } else {
+                let previous = previous_path.unwrap_or(relative_path);
+                let conflict_project = conflict_entry
+                    .as_ref()
+                    .and_then(|entry| entry.project_id.as_deref())
+                    .unwrap_or("unknown");
+                let conflict_version = conflict_entry
+                    .as_ref()
+                    .and_then(|entry| entry.version_id.as_deref())
+                    .unwrap_or("unknown");
+                bail!(ErrorKind::ContentStoreError(format!(
+                    "cannot update \"{previous}\": the new filename \"{relative_path}\" is already used by another content item (project {conflict_project}, version {conflict_version}); remove or rename that file first",
+                )));
+            }
         }
         let enabled = if request.previous_path.is_some() {
             existing.as_ref().is_some_and(|file| file.enabled)

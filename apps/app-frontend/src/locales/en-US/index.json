@@ -653,6 +653,9 @@
   "app.error.article": {
     "message": "Support article"
   },
+  "app.error.ai-prompt": {
+    "message": "I need help with this error in ModLEX:\n\n{message}\n\nExplain what went wrong and how to fix it."
+  },
   "app.error.ask-ai": {
     "message": "Ask AI"
   },
@@ -1448,8 +1451,26 @@
   "app.java-selector.test-installation": {
     "message": "Test Java installation"
   },
+  "app.java.auto-install": {
+    "message": "Java {version} is required for this instance but is not installed. Downloading it automatically…"
+  },
+  "app.java.downloading-from": {
+    "message": "Downloading from {source}…"
+  },
+  "app.java.extracted": {
+    "message": "Java extracted"
+  },
+  "app.java.extracting": {
+    "message": "Extracting Java…"
+  },
+  "app.java.find-package": {
+    "message": "Looking for a Java {version} package…"
+  },
   "app.java.preparing": {
     "message": "Preparing Java installation…"
+  },
+  "app.java.source-fallback": {
+    "message": "{source} has no Java {version} build. Switching to {next}."
   },
   "app.library.actions.label": {
     "message": "Library actions"

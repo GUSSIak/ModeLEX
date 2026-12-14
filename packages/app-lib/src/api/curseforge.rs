@@ -252,6 +252,14 @@ pub struct CfInstalledMeta {
     pub version: String,
     pub author: String,
     pub game_version: String,
+    /// Последний подходящий файл на CurseForge, если он новее установленного.
+    /// Заполняется `refresh_sidecar_updates`, а не установкой.
+    #[serde(default)]
+    pub latest_file_id: Option<u32>,
+    #[serde(default)]
+    pub latest_file_name: Option<String>,
+    #[serde(default)]
+    pub latest_version: Option<String>,
 }
 
 /// `profile_path` — уже готовый путь папки инстанции (не ID). См. memory
@@ -302,6 +310,257 @@ pub async fn read_sidecar(profile_path: &str) -> CfSidecar {
         return CfSidecar::default();
     };
     read_sidecar_at(&base).await
+}
+
+/// Самый новый файл, подходящий инстансу по версии игры и каналу обновлений.
+fn latest_compatible_file<'a>(
+    files: &'a [CfFile],
+    game_version: &str,
+    channel: crate::state::ReleaseChannel,
+) -> Option<&'a CfFile> {
+    use crate::state::ReleaseChannel;
+    let max_release_type = match channel {
+        ReleaseChannel::Release => 1,
+        ReleaseChannel::Beta => 2,
+        ReleaseChannel::Alpha => 3,
+    };
+    files
+        .iter()
+        .filter(|file| {
+            file.game_versions
+                .iter()
+                .any(|version| version == game_version)
+        })
+        .filter(|file| {
+            file.release_type == 0 || file.release_type <= max_release_type
+        })
+        .max_by(|a, b| {
+            a.file_date.cmp(&b.file_date).then_with(|| a.id.cmp(&b.id))
+        })
+}
+
+/// Проверяет через CurseForge, есть ли обновления у установленных CF-модов, и
+/// складывает результат в сайдкар. Ошибки по отдельным модам только логируются:
+/// недоступный CF API не должен ломать открытие списка контента.
+pub async fn refresh_sidecar_updates(
+    profile_path: &str,
+    game_version: &str,
+    loader: &str,
+    channel: crate::state::ReleaseChannel,
+) -> crate::Result<()> {
+    use futures::stream::{self, StreamExt};
+
+    let profile_base = resolve_profile_dir(profile_path).await?;
+    let mut sidecar = read_sidecar_at(&profile_base).await;
+    if sidecar.0.is_empty() {
+        return Ok(());
+    }
+
+    let mod_ids = sidecar
+        .0
+        .values()
+        .map(|meta| meta.mod_id)
+        .collect::<HashSet<_>>();
+    let checked = stream::iter(mod_ids)
+        .map(|mod_id| async move {
+            let files =
+                get_files(mod_id, Some(game_version), Some(loader)).await;
+            (mod_id, files)
+        })
+        .buffer_unordered(6)
+        .collect::<Vec<_>>()
+        .await;
+
+    let mut latest_by_mod = HashMap::new();
+    for (mod_id, files) in checked {
+        match files {
+            Ok(files) => {
+                let latest = latest_compatible_file(
+                    &files,
+                    game_version,
+                    channel,
+                )
+                .map(|file| {
+                    (file.id, file.file_name.clone(), file.display_name.clone())
+                });
+                latest_by_mod.insert(mod_id, latest);
+            }
+            Err(error) => {
+                tracing::warn!(
+                    "Не удалось проверить обновления CurseForge для мода {mod_id}: {error}"
+                );
+            }
+        }
+    }
+
+    let mut changed = false;
+    for meta in sidecar.0.values_mut() {
+        let Some(latest) = latest_by_mod.get(&meta.mod_id) else {
+            continue;
+        };
+        let latest = latest
+            .clone()
+            .filter(|(file_id, _, _)| *file_id != meta.file_id);
+        let next = match latest {
+            Some((file_id, file_name, version)) => {
+                (Some(file_id), Some(file_name), Some(version))
+            }
+            None => (None, None, None),
+        };
+        if meta.latest_file_id != next.0
+            || meta.latest_file_name != next.1
+            || meta.latest_version != next.2
+        {
+            meta.latest_file_id = next.0;
+            meta.latest_file_name = next.1;
+            meta.latest_version = next.2;
+            changed = true;
+        }
+    }
+
+    if changed {
+        write_sidecar_at(&profile_base, &sidecar).await?;
+    }
+    Ok(())
+}
+
+/// Обновляет CF-файл на месте: скачивает выбранный файл, кладёт его рядом со
+/// старым (сохраняя состояние `.disabled`), удаляет старый файл и переносит
+/// запись в сайдкаре на новый SHA-1. `relative_path` — путь из списка контента,
+/// поэтому папка (mods/resourcepacks/shaderpacks) определяется без угадывания.
+pub async fn update_mod(
+    profile_path: &str,
+    relative_path: &str,
+    sha1: &str,
+    file_id: Option<u32>,
+    game_version: &str,
+    loader: &str,
+) -> crate::Result<CfInstalledMeta> {
+    let profile_base = resolve_profile_dir(profile_path).await?;
+    let mut sidecar = read_sidecar_at(&profile_base).await;
+    let current = sidecar.0.get(sha1).cloned().ok_or_else(|| {
+        crate::ErrorKind::InputError(
+            "Файл не зарегистрирован как контент CurseForge".to_string(),
+        )
+        .as_error()
+    })?;
+
+    let file = match file_id {
+        Some(id) => {
+            cf_with_retries("get_file", || get_file(current.mod_id, id)).await?
+        }
+        None => {
+            cf_with_retries("resolve_best_file", || {
+                resolve_best_file(current.mod_id, game_version, loader)
+            })
+            .await?
+        }
+    };
+    if file.id == current.file_id {
+        return Ok(current);
+    }
+    if !path_util::is_safe_file_name(&file.file_name) {
+        return Err(crate::ErrorKind::InputError(
+            "Некорректное имя файла в ответе CurseForge".to_string(),
+        )
+        .as_error());
+    }
+
+    let old_path = profile_base.join(relative_path);
+    let escapes = relative_path
+        .split(|character| character == '/' || character == '\\')
+        .any(|part| part == ".." || part.is_empty());
+    if !old_path.starts_with(&profile_base) || escapes {
+        return Err(crate::ErrorKind::InputError(
+            "Некорректный путь обновляемого файла".to_string(),
+        )
+        .as_error());
+    }
+
+    let bytes = cf_with_retries("download", || download_cf_file(&file)).await?;
+    let hash = sha1_async(bytes.clone()).await?;
+
+    let parent = old_path.parent().ok_or_else(|| {
+        crate::ErrorKind::InputError(
+            "Некорректный путь обновляемого файла".to_string(),
+        )
+        .as_error()
+    })?;
+    let disabled = relative_path.ends_with(".disabled");
+    let new_name = if disabled {
+        format!("{}.disabled", file.file_name)
+    } else {
+        file.file_name.clone()
+    };
+    let destination = parent.join(&new_name);
+    // На Windows имена файлов регистронезависимы: «Foo.jar» и «foo.jar» — тот
+    // же файл, это не конфликт, а переименование/перезапись на месте.
+    let same_file = destination == old_path
+        || (cfg!(windows)
+            && old_path
+                .to_string_lossy()
+                .eq_ignore_ascii_case(&destination.to_string_lossy()));
+    // Защита от перезаписи чужого файла: если новое имя уже занято, ничего не
+    // трогаем и показываем оба пути, чтобы конфликт было видно в отчёте.
+    if !same_file && destination.exists() {
+        return Err(crate::ErrorKind::OtherError(format!(
+            "Не удалось обновить \"{relative_path}\": новый файл \"{new_name}\" уже существует в этой папке инстанса (CurseForge project {}). Удалите или переименуйте конфликтующий файл и повторите обновление.",
+            current.mod_id,
+        ))
+        .as_error());
+    }
+
+    tokio::fs::create_dir_all(parent).await.map_err(|e| {
+        crate::ErrorKind::OtherError(format!(
+            "Не удалось создать папку для файла: {e}"
+        ))
+        .as_error()
+    })?;
+    tokio::fs::write(&destination, &bytes).await.map_err(|e| {
+        crate::ErrorKind::OtherError(format!(
+            "Не удалось записать обновлённый файл \"{new_name}\": {e}"
+        ))
+        .as_error()
+    })?;
+    if !same_file {
+        let _ = tokio::fs::remove_file(&old_path).await;
+    }
+
+    let cf_mod = get_mod(current.mod_id).await.ok();
+    let meta = CfInstalledMeta {
+        mod_id: current.mod_id,
+        file_id: file.id,
+        title: cf_mod
+            .as_ref()
+            .map(|project| project.name.clone())
+            .unwrap_or_else(|| current.title.clone()),
+        icon_url: cf_mod
+            .as_ref()
+            .and_then(|project| {
+                project.logo.as_ref().map(|logo| {
+                    logo.thumbnail_url
+                        .clone()
+                        .unwrap_or_else(|| logo.url.clone())
+                })
+            })
+            .or_else(|| current.icon_url.clone()),
+        file_name: file.file_name.clone(),
+        version: file.display_name.clone(),
+        author: cf_mod
+            .as_ref()
+            .and_then(|project| project.authors.first())
+            .map(|author| author.name.clone())
+            .unwrap_or_else(|| current.author.clone()),
+        game_version: game_version.to_string(),
+        latest_file_id: None,
+        latest_file_name: None,
+        latest_version: None,
+    };
+
+    sidecar.0.remove(sha1);
+    sidecar.0.insert(hash, meta.clone());
+    write_sidecar_at(&profile_base, &sidecar).await?;
+    Ok(meta)
 }
 
 // ── Поиск ─────────────────────────────────────────────────────────────────
@@ -1290,6 +1549,9 @@ async fn download_mod_entry(
                     .map(|a| a.name.clone())
                     .unwrap_or_default(),
                 game_version: game_version.to_string(),
+                latest_file_id: None,
+                latest_file_name: None,
+                latest_version: None,
             },
         ));
 

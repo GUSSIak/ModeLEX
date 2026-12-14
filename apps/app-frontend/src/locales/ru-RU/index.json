@@ -192,8 +192,26 @@
 	"app.modlex.classic-description": {
 		"message": "Дизайн окна настроек до обновления кодовой базы Modrinth."
 	},
+	"app.java.auto-install": {
+		"message": "Для этого инстанса нужна Java {version}, но она не установлена. Скачиваю автоматически…"
+	},
+	"app.java.downloading-from": {
+		"message": "Скачиваю с {source}…"
+	},
+	"app.java.extracted": {
+		"message": "Java распакована"
+	},
+	"app.java.extracting": {
+		"message": "Распаковываю Java…"
+	},
+	"app.java.find-package": {
+		"message": "Ищу пакет Java {version}…"
+	},
 	"app.java.preparing": {
 		"message": "Подготовка установки Java…"
+	},
+	"app.java.source-fallback": {
+		"message": "У источника {source} нет сборки Java {version}. Переключаюсь на {next}."
 	},
 	"app.error.generic": {
 		"message": "Произошла ошибка"
@@ -221,6 +239,9 @@
 	},
 	"app.error.article": {
 		"message": "Статья службы поддержки"
+	},
+	"app.error.ai-prompt": {
+		"message": "Помоги разобраться с этой ошибкой в ModLEX:\n\n{message}\n\nОбъясни, что пошло не так и как это исправить."
 	},
 	"app.error.another": {
 		"message": "Попробуйте другой аккаунт Microsoft"

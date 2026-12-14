@@ -503,6 +503,7 @@ fn main() {
                         "cf_get_mod",
                         "cf_get_files",
                         "cf_install_mod",
+                        "cf_update_mod",
                         "cf_remove_mod",
                         "cf_install_modpack",
                         "cf_get_description",

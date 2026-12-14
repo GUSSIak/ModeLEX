@@ -52,8 +52,44 @@ pub(crate) async fn refresh_content_updates(
         state,
     )
     .await?;
+    refresh_curseforge_updates(instance_id, state).await;
 
     Ok(())
+}
+
+/// CF-контент обновляется через CurseForge, поэтому обновления ищутся в CF API
+/// и складываются в сайдкар, а не в Modrinth-кэш. Сбой CF не должен ломать
+/// обновление Modrinth-контента, поэтому здесь только предупреждение.
+async fn refresh_curseforge_updates(instance_id: &str, state: &State) {
+    let result = async {
+        let instance =
+            instance_rows::get_instance_by_id(instance_id, &state.pool)
+                .await?
+                .ok_or(crate::ErrorKind::InputError(
+                    "unknown instance".to_string(),
+                ))?;
+        let content_set =
+            content_rows::get_applied_content_set(&instance.id, &state.pool)
+                .await?
+                .ok_or(crate::ErrorKind::InputError(format!(
+                    "instance {} has no applied content set",
+                    instance.id
+                )))?;
+        crate::api::curseforge::refresh_sidecar_updates(
+            &instance.path,
+            &content_set.game_version,
+            content_set.loader.as_str(),
+            instance.update_channel,
+        )
+        .await
+    }
+    .await;
+
+    if let Err(error) = result {
+        tracing::warn!(
+            "Не удалось проверить обновления CurseForge для инстанса {instance_id}: {error}"
+        );
+    }
 }
 
 async fn check_content_updates_with_cache_behaviours(
@@ -97,9 +133,14 @@ async fn check_content_updates_with_cache_behaviours(
         .into_iter()
         .map(|file| (file.hash.clone(), file))
         .collect::<HashMap<_, _>>();
+    // Обновления CF-контента проверяются через CurseForge, а не через Modrinth
+    let cf_sidecar = crate::api::curseforge::read_sidecar(&instance.path).await;
     let candidates = files
         .into_iter()
         .filter_map(|file| {
+            if cf_sidecar.0.contains_key(&file.sha1) {
+                return None;
+            }
             let project_type = project_type_for_file(&file)?;
             let metadata = file_info_by_hash.get(&file.sha1)?;
             Some(UpdateCandidate {

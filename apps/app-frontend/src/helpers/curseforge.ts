@@ -159,6 +159,43 @@ export async function cf_remove_mod(profilePath: string, modId: number): Promise
 	return await invoke(`${CF_API_BASE}|cf_remove_mod`, { profilePath, modId })
 }
 
+export interface CfInstalledMeta {
+	modId: number
+	fileId: number
+	title: string
+	iconUrl: string | null
+	fileName: string
+	version: string
+	author: string
+	gameVersion: string
+	latestFileId: number | null
+	latestFileName: string | null
+	latestVersion: string | null
+}
+
+/**
+ * Обновляет установленный CF-файл на выбранный файл CurseForge. `relativePath`
+ * — путь файла из списка контента (`item.file_path`), `sha1` — `item.id`:
+ * по ним находится запись в сайдкаре и папка (mods/resourcepacks/shaderpacks).
+ */
+export async function cf_update_mod(
+	profilePath: string,
+	relativePath: string,
+	sha1: string,
+	fileId: number | null,
+	gameVersion: string,
+	loader: string,
+): Promise<CfInstalledMeta> {
+	return await invoke(`${CF_API_BASE}|cf_update_mod`, {
+		profilePath,
+		relativePath,
+		sha1,
+		fileId,
+		gameVersion,
+		loader,
+	})
+}
+
 export async function cf_get_description(modId: number): Promise<string> {
 	return await invoke(`${CF_API_BASE}|cf_get_description`, { modId })
 }

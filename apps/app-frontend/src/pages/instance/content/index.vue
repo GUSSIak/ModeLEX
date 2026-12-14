@@ -133,6 +133,7 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { trackEvent } from '@/helpers/analytics'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
+import { cf_update_mod } from '@/helpers/curseforge'
 import { install_bulk_update_content } from '@/helpers/install'
 import {
 	add_project_from_path,
@@ -590,7 +591,7 @@ function canToggleContent(item: ContentItem) {
 }
 
 function canChangeContentVersion(item: ContentItem) {
-	return canMutateContent(item) && !item.locked
+	return canMutateContent(item) && item.platform !== 'curseforge' && !item.locked
 }
 
 async function reconcileSharedInstancePublishState() {
@@ -966,24 +967,63 @@ const bulkUpdateMutation = useMutation({
 	onError: (error) => handleError(error),
 })
 
-async function bulkUpdateSelections(selections: UpdateAllSelection[]) {
+async function bulkUpdateSelections(
+	selections: UpdateAllSelection[],
+	onProgress?: (completed: number) => void,
+) {
 	if (isInstanceBusy.value || bulkUpdateMutation.isPending.value) return
 	const instanceId = instance.value.id
-	const updates = selections.flatMap((selection) => {
+	const modrinthUpdates: Parameters<typeof install_bulk_update_content>[1] = []
+	const curseForgeUpdates: Array<{
+		relativePath: string
+		sha1: string
+		fileId: number | null
+	}> = []
+	for (const selection of selections) {
 		const item =
 			projects.value.find((project) => getContentItemId(project) === selection.id) ??
 			projects.value.find((project) => project.project?.id === selection.projectId)
-		if (
-			!item ||
-			!canChangeContentVersion(item) ||
-			!item.file_path ||
-			item.version?.id === selection.version.id
-		)
-			return []
-		return [{ project_path: item.file_path, version_id: selection.version.id }]
-	})
-	if (!updates.length) return
-	await bulkUpdateMutation.mutateAsync({ instanceId, updates })
+		if (!item || !item.file_path) continue
+		if (item.platform === 'curseforge') {
+			if (item.update_version_id !== selection.version.id) continue
+			const fileId = Number(selection.version.id)
+			curseForgeUpdates.push({
+				relativePath: item.file_path,
+				sha1: item.id,
+				fileId: Number.isFinite(fileId) ? fileId : null,
+			})
+			continue
+		}
+		if (!canChangeContentVersion(item) || item.version?.id === selection.version.id) continue
+		modrinthUpdates.push({ project_path: item.file_path, version_id: selection.version.id })
+	}
+	if (!modrinthUpdates.length && !curseForgeUpdates.length) return
+
+	if (modrinthUpdates.length) {
+		await bulkUpdateMutation.mutateAsync({ instanceId, updates: modrinthUpdates })
+	}
+
+	let completed = modrinthUpdates.length
+	let firstError: unknown
+	for (const update of curseForgeUpdates) {
+		try {
+			await cf_update_mod(
+				instance.value.path,
+				update.relativePath,
+				update.sha1,
+				update.fileId,
+				instance.value.game_version,
+				instance.value.loader,
+			)
+		} catch (error) {
+			handleError(error as Error)
+			firstError ??= error
+		}
+		completed += 1
+		onProgress?.(completed)
+	}
+	await refreshContentState('must_revalidate')
+	if (firstError) throw firstError
 }
 
 async function updateProject(mod: ContentItem) {
@@ -1012,6 +1052,38 @@ async function updateProject(mod: ContentItem) {
 	} finally {
 		await refreshContentState('must_revalidate')
 		finishContentOperation(mod, operation)
+	}
+}
+
+async function updateCurseForgeItem(item: ContentItem) {
+	if (!item.file_path || !item.update_version_id) return
+	const operation = beginContentOperation(item)
+	if (!operation) return
+
+	try {
+		const fileId = Number(item.update_version_id)
+		await cf_update_mod(
+			instance.value.path,
+			item.file_path,
+			item.id,
+			Number.isFinite(fileId) ? fileId : null,
+			instance.value.game_version,
+			instance.value.loader,
+		)
+
+		trackEvent('InstanceProjectUpdate', {
+			loader: instance.value.loader,
+			game_version: instance.value.game_version,
+			id: item.project?.id,
+			name: item.project?.title ?? item.file_name,
+			project_type: item.project_type,
+		})
+	} catch (err) {
+		handleError(err as Error)
+		throw err
+	} finally {
+		await refreshContentState('must_revalidate')
+		finishContentOperation(item, operation)
 	}
 }
 
@@ -1045,6 +1117,11 @@ async function handleUpdate(id: string) {
 	const item = projects.value.find((p) => getContentItemId(p) === id)
 	if (!item || item.locked || !canUpdateProject(item) || !item.project?.id || !item.version?.id)
 		return
+
+	if (item.platform === 'curseforge') {
+		await updateCurseForgeItem(item)
+		return
+	}
 
 	const requestId = beginUpdateRequest()
 	const itemId = getContentItemId(item)
