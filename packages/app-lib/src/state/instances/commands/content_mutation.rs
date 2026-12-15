@@ -262,9 +262,9 @@ impl<'a> InstanceContent<'a> {
                     conflict = %conflict.relative_path,
                     "Удаляю дубликат контента перед обновлением"
                 );
-                self.apply_change(ContentChange::Remove {
+                Box::pin(self.apply_change(ContentChange::Remove {
                     project_path: &conflict.relative_path,
-                })
+                }))
                 .await?;
             } else {
                 let previous = previous_path.unwrap_or(relative_path);
