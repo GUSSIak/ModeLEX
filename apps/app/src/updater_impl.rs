@@ -1,21 +1,99 @@
 use crate::api::Result;
 use serde::Serialize;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use tauri::http::HeaderValue;
 use tauri::http::header::ACCEPT;
-use tauri::{Manager, ResourceId, Runtime, Webview};
+use tauri::{AppHandle, Manager, ResourceId, Runtime, Webview};
 use tauri_plugin_http::reqwest;
 use tauri_plugin_http::reqwest::ClientBuilder;
 use tauri_plugin_updater::Error;
 use tauri_plugin_updater::Update;
 use tauri_plugin_updater::UpdaterExt;
 use theseus::{
-    LoadingBarType, emit_loading, init_loading, launcher_user_agent,
+    LoadingBarType, emit_loading, init_loading, launcher_user_agent, settings,
 };
 use tokio::time::Instant;
 
 #[derive(Default)]
 pub struct PendingUpdateData(pub Mutex<Option<(Arc<Update>, Vec<u8>)>>);
+
+#[derive(Default)]
+pub struct AutoUpdateTrigger(tokio::sync::Notify);
+
+/// Запускает периодическую фоновую проверку обновлений. Решение о скачивании
+/// принимается по настройкам при каждом цикле; при включении настройки
+/// проверка запускается сразу через `trigger_auto_update_check`.
+pub fn start_auto_updater<R: Runtime>(app: AppHandle<R>) {
+    app.manage(AutoUpdateTrigger::default());
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(30)).await;
+        loop {
+            if let Err(error) = background_auto_update(&app).await {
+                tracing::warn!(
+                    "Фоновое автообновление не выполнено: {error:#}"
+                );
+            }
+            let trigger = app.state::<AutoUpdateTrigger>();
+            tokio::select! {
+                _ = tokio::time::sleep(Duration::from_secs(6 * 60 * 60)) => {}
+                _ = trigger.0.notified() => {}
+            }
+        }
+    });
+}
+
+pub fn trigger_auto_update_check<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(trigger) = app.try_state::<AutoUpdateTrigger>() {
+        trigger.0.notify_one();
+    }
+}
+
+async fn background_auto_update<R: Runtime>(
+    app: &AppHandle<R>,
+) -> anyhow::Result<()> {
+    if std::env::var("MODRINTH_EXTERNAL_UPDATE_PROVIDER").is_ok() {
+        return Ok(());
+    }
+
+    let settings = settings::get().await?;
+    if !settings.modlex_background_enabled
+        || !settings.modlex_background_auto_update
+    {
+        return Ok(());
+    }
+
+    let already_pending = {
+        let pending = app.state::<PendingUpdateData>();
+        let guard = pending.0.lock().unwrap();
+        guard.is_some()
+    };
+    if already_pending {
+        return Ok(());
+    }
+
+    let endpoint = endpoint_for_channel(&settings.modlex_update_channel)
+        .parse()
+        .map_err(|error| {
+            anyhow::anyhow!("некорректный адрес сервера обновлений: {error}")
+        })?;
+    let updater = app.updater_builder().endpoints(vec![endpoint])?.build()?;
+    let Some(update) = updater.check().await? else {
+        tracing::info!("Фоновое автообновление: обновлений нет");
+        return Ok(());
+    };
+    let version = update.version.clone();
+    tracing::info!("Фоновое автообновление: найдено обновление {version}");
+    let update = Arc::new(update);
+    let data = update.download(|_, _| {}, || {}).await?;
+    tracing::info!(
+        "Фоновое автообновление: обновление {version} загружено ({} байт)",
+        data.len()
+    );
+    let pending = app.state::<PendingUpdateData>();
+    pending.0.lock().unwrap().replace((update, data));
+    Ok(())
+}
 
 // ===== MODLEX: канал обновлений (stable/beta) =====
 // Мэппинг канала на эндпоинт манифеста. Стабильный совпадает со значением из
@@ -55,7 +133,10 @@ pub async fn check_update_channel<R: Runtime>(
         .parse()
         .expect("hardcoded updater endpoint must be a valid URL");
 
-    let updater = webview.updater_builder().endpoints(vec![endpoint])?.build()?;
+    let updater = webview
+        .updater_builder()
+        .endpoints(vec![endpoint])?
+        .build()?;
     let update = updater.check().await?;
 
     let Some(update) = update else {
@@ -66,7 +147,9 @@ pub async fn check_update_channel<R: Runtime>(
         Some(date) => {
             let formatted = date
                 .format(&time::format_description::well_known::Rfc3339)
-                .map_err(|e| theseus::ErrorKind::OtherError(e.to_string()).as_error())?;
+                .map_err(|e| {
+                    theseus::ErrorKind::OtherError(e.to_string()).as_error()
+                })?;
             Some(formatted)
         }
         None => None,

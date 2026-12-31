@@ -56,6 +56,10 @@ const STORAGE_KEYS = {
 	textOutlineEnabled: 'modlex_text_outline_enabled',
 	textOutlineColor: 'modlex_text_outline_color',
 	experiencedModeUnlocked: 'modlex_experienced_mode_unlocked',
+	newYearSkin: 'modlex_new_year_skin',
+	newYearForce: 'modlex_new_year_force',
+	newYearSnow: 'modlex_new_year_snow',
+	newYearDecor: 'modlex_new_year_decor',
 } as const
 
 export type NewsSource = 'github' | 'modrinth' | 'off'
@@ -84,6 +88,29 @@ export const modlexExperiencedModeUnlocked = ref(
 
 // ── Внешний вид ────────────────────────────────────────────────────────────
 export const modlexHideServers = ref(readBool(STORAGE_KEYS.hideServers, false))
+
+// ── Новогоднее оформление ──────────────────────────────────────────────────
+// Мастер-тумблер. Вне праздничного периода скин выключается сам, пока
+// пользователь не включит его принудительно (modlexNewYearForce).
+export const modlexNewYearSkin = ref(readBool(STORAGE_KEYS.newYearSkin, true))
+export const modlexNewYearForce = ref(readBool(STORAGE_KEYS.newYearForce, false))
+export const modlexNewYearSnow = ref(readBool(STORAGE_KEYS.newYearSnow, true))
+export const modlexNewYearDecor = ref(readBool(STORAGE_KEYS.newYearDecor, true))
+
+for (const [source, key] of [
+	[modlexNewYearSkin, STORAGE_KEYS.newYearSkin],
+	[modlexNewYearForce, STORAGE_KEYS.newYearForce],
+	[modlexNewYearSnow, STORAGE_KEYS.newYearSnow],
+	[modlexNewYearDecor, STORAGE_KEYS.newYearDecor],
+] as const) {
+	watch(source, (value) => {
+		try {
+			localStorage.setItem(key, String(value))
+		} catch {
+			// localStorage недоступен
+		}
+	})
+}
 
 // ── Музыка ─────────────────────────────────────────────────────────────────
 export const modlexHideMusicTab = ref(readBool(STORAGE_KEYS.hideMusicTab, false))

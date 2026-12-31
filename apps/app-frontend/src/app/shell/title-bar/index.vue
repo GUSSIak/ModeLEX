@@ -6,12 +6,14 @@ import { useRouter } from 'vue-router'
 
 import ModLEXAppLogo from '@/assets/modlex_app.svg?component'
 import ModLEXWordmark from '@/assets/modlex_wordmark.svg?component'
+import NewYearSantaHat from '@/components/ui/new-year/NewYearSantaHat.vue'
 import {
 	modlexNavGlassBlur,
 	modlexNavGlassEnabled,
 	modlexNavGlassOpacity,
 	modlexShowWolfLogo,
 } from '@/helpers/modlex-settings'
+import { newYearDecorEnabled } from '@/helpers/new-year'
 
 import AppActionBar from './action-bar.vue'
 import Breadcrumbs from './breadcrumbs.vue'
@@ -53,14 +55,22 @@ const messages = defineMessages({
 		:style="modlexNavGlassStyle"
 	>
 		<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-			<ModLEXAppLogo
-				v-if="modlexShowWolfLogo"
-				class="h-7 w-auto shrink-0 text-contrast pointer-events-none"
-			/>
-			<ModLEXWordmark
-				v-else
-				class="-ml-0.5 h-6 w-auto shrink-0 text-contrast pointer-events-none"
-			/>
+			<div class="relative flex shrink-0 items-center">
+				<ModLEXAppLogo
+					v-if="modlexShowWolfLogo"
+					class="h-7 w-auto shrink-0 text-contrast pointer-events-none"
+				/>
+				<ModLEXWordmark
+					v-else
+					class="-ml-0.5 h-6 w-auto shrink-0 text-contrast pointer-events-none"
+				/>
+				<template v-if="newYearDecorEnabled">
+					<NewYearSantaHat v-if="modlexShowWolfLogo" class="new-year-title-hat" />
+					<span class="new-year-title-flake new-year-title-flake--one" aria-hidden="true">❄</span>
+					<span class="new-year-title-flake new-year-title-flake--two" aria-hidden="true">❄</span>
+					<span class="new-year-title-flake new-year-title-flake--three" aria-hidden="true">❄</span>
+				</template>
+			</div>
 			<span
 				v-if="betaBadge"
 				data-tauri-drag-region
@@ -120,5 +130,60 @@ const messages = defineMessages({
 .app-title-bar {
 	height: var(--top-bar-height);
 	padding-right: var(--window-controls-width, 0px);
+}
+
+.new-year-title-hat {
+	position: absolute;
+	left: 18%;
+	top: -1px;
+	width: 1.35rem;
+	transform: rotate(-10deg);
+}
+
+.new-year-title-flake {
+	position: absolute;
+	line-height: 1;
+	color: rgba(191, 230, 255, 0.95);
+	filter: drop-shadow(0 0 4px rgba(147, 197, 253, 0.8));
+	pointer-events: none;
+	user-select: none;
+	animation: new-year-title-flake-drift 6s ease-in-out infinite alternate;
+}
+
+.new-year-title-flake--one {
+	left: -0.15rem;
+	top: 0.05rem;
+	font-size: 0.78rem;
+}
+
+.new-year-title-flake--two {
+	right: -0.55rem;
+	top: 0.55rem;
+	font-size: 0.9rem;
+	animation-delay: -2s;
+}
+
+.new-year-title-flake--three {
+	left: 38%;
+	top: -0.15rem;
+	font-size: 0.65rem;
+	animation-delay: -4s;
+}
+
+@keyframes new-year-title-flake-drift {
+	from {
+		transform: translateY(0) rotate(0deg);
+		opacity: 0.55;
+	}
+	to {
+		transform: translateY(2px) rotate(28deg);
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.new-year-title-flake {
+		animation: none;
+	}
 }
 </style>

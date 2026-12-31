@@ -6,7 +6,10 @@
 //! (see `apps/app/src/api/oauth_utils/auth_code_reply.rs`) rather than by watching a
 //! webview's URL. The registered redirect_uri must match [`REDIRECT_URI`] exactly.
 
-use super::{AccountKind, Credentials, MinecraftAuthStep, MinecraftAuthenticationError, MinecraftProfile};
+use super::{
+    AccountKind, Credentials, MinecraftAuthStep, MinecraftAuthenticationError,
+    MinecraftProfile,
+};
 use crate::util::fetch::INSECURE_REQWEST_CLIENT;
 use chrono::{Duration, Utc};
 use serde::Deserialize;
@@ -21,7 +24,8 @@ const CLIENT_SECRET: &str = env!("ELYBY_CLIENT_SECRET");
 pub const REDIRECT_URI: &str = "http://127.0.0.1:38271";
 pub const REDIRECT_PORT: u16 = 38271;
 
-const SCOPES: &str = "account_info account_email offline_access minecraft_server_session";
+const SCOPES: &str =
+    "account_info account_email offline_access minecraft_server_session";
 
 #[derive(Debug)]
 pub struct ElyByLoginFlow {
@@ -29,8 +33,12 @@ pub struct ElyByLoginFlow {
 }
 
 pub fn begin_login() -> crate::Result<ElyByLoginFlow> {
-    let mut url = Url::parse("https://account.ely.by/oauth2/v1")
-        .map_err(|e| crate::ErrorKind::OtherError(format!("Failed to build Ely.by authorization URL: {e}")))?;
+    let mut url =
+        Url::parse("https://account.ely.by/oauth2/v1").map_err(|e| {
+            crate::ErrorKind::OtherError(format!(
+                "Failed to build Ely.by authorization URL: {e}"
+            ))
+        })?;
 
     url.query_pairs_mut()
         .append_pair("client_id", CLIENT_ID)
@@ -194,7 +202,10 @@ struct ElyByTextureMetadata {
 
 impl ElyByTextures {
     fn into_profile(self, username: &str, uuid: Uuid) -> MinecraftProfile {
-        use super::{MinecraftCape, MinecraftCharacterExpressionState, MinecraftSkin, MinecraftSkinVariant};
+        use super::{
+            MinecraftCape, MinecraftCharacterExpressionState, MinecraftSkin,
+            MinecraftSkinVariant,
+        };
 
         let skins = self
             .skin

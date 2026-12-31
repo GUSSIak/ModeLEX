@@ -77,8 +77,9 @@ pub fn write_session_file(
 
     let canonical_str =
         canonical(&launcher_version, &vk_token, vk_user_id, issued_at, &nonce);
-    let mut mac = Hmac::<sha2::Sha256>::new_from_slice(SHARED_SECRET.as_bytes())
-        .expect("HMAC accepts a key of any length");
+    let mut mac =
+        Hmac::<sha2::Sha256>::new_from_slice(SHARED_SECRET.as_bytes())
+            .expect("HMAC accepts a key of any length");
     mac.update(canonical_str.as_bytes());
     let sig = hex::encode(mac.finalize().into_bytes());
 
@@ -96,10 +97,8 @@ pub fn write_session_file(
         playlists: settings.modlex_playlists.clone(),
     };
 
-    let path = std::env::temp_dir().join(format!(
-        "modlex_session_{}.json",
-        session.nonce
-    ));
+    let path = std::env::temp_dir()
+        .join(format!("modlex_session_{}.json", session.nonce));
     std::fs::write(
         &path,
         serde_json::to_string(&session)

@@ -16,6 +16,13 @@ pub async fn get_all() -> crate::Result<Vec<ProcessMetadata>> {
     Ok(processes)
 }
 
+/// Проверяет, запущен ли сейчас хотя бы один процесс игры.
+#[tracing::instrument]
+pub async fn any_running() -> crate::Result<bool> {
+    let state = State::get().await?;
+    crate::state::any_running_process(&state).await
+}
+
 pub async fn resolve_instance_id(instance: &str) -> crate::Result<String> {
     let state = State::get().await?;
     resolve_instance_id_with_state(instance, &state)

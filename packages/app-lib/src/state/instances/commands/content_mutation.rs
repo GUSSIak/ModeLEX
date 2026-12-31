@@ -253,7 +253,8 @@ impl<'a> InstanceContent<'a> {
             let same_project = request.origin.is_some_and(|origin| {
                 conflict_entry.as_ref().is_some_and(|entry| {
                     entry.project_id.as_deref() == Some(origin.project_id)
-                        && entry.version_id.as_deref() == Some(origin.version_id)
+                        && entry.version_id.as_deref()
+                            == Some(origin.version_id)
                 })
             });
             if same_content || same_project {

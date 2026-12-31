@@ -141,6 +141,7 @@ murmur2 = "0.1.0"
 native-dialog = "0.9.7"
 notify = { version = "8.2.0", default-features = false }
 notify-debouncer-mini = { version = "0.7.0", default-features = false }
+notify-rust = "4.19.1"
 objc2-app-kit = { version = "0.3.2", default-features = false }
 p256 = "0.14.0"
 parking_lot = "0.12.5"

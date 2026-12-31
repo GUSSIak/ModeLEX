@@ -137,6 +137,13 @@ export type AppSettings = {
 	modlex_global_background_blur_px: number
 	/** Мастер-тумблер анимации (для слабых устройств) */
 	modlex_global_background_animated: boolean
+
+	/** Фоновый режим после закрытия окна (трей). */
+	modlex_background_enabled: boolean
+	/** Автозапуск в фоне при включении ПК. */
+	modlex_autostart_enabled: boolean
+	/** Фоновое скачивание обновлений (установка при выходе/запуске). */
+	modlex_background_auto_update: boolean
 	// ===== END MODLEX =====
 
 	version: number

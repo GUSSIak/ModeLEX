@@ -103,7 +103,7 @@ import { computed, ref } from 'vue'
 import { checkTesterCode, type CodeCheckResult } from '@/helpers/modlex-beta-channel'
 
 const TELEGRAM_URL = 'https://t.me/modlexapp'
-const DISCORD_URL = 'https://discord.gg/Eqn2JXcmv7'
+const DISCORD_URL = 'https://discord.com/invite/CGAPjG9xJa'
 
 const props = withDefaults(
 	defineProps<{

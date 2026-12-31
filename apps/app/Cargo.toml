@@ -21,6 +21,7 @@ hyper = { workspace = true, features = ["server"] }
 hyper-util = { workspace = true }
 image = { workspace = true, features = ["gif", "jpeg", "png", "webp"] }
 native-dialog = { workspace = true }
+notify-rust = { workspace = true }
 p256 = { workspace = true, features = ["ecdh"] }
 paste = { workspace = true }
 path-util = { workspace = true }
@@ -29,6 +30,7 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 serde_with = { workspace = true }
 sha2 = { workspace = true }
+sysinfo = { workspace = true, features = ["system"] }
 tauri-plugin-deep-link = { workspace = true }
 tauri-plugin-dialog = { workspace = true }
 tauri-plugin-fs = { workspace = true }
@@ -51,7 +53,7 @@ zip = { workspace = true }
 
 [dependencies.tauri]
 workspace = true
-features = ["devtools", "macos-private-api", "protocol-asset"]
+features = ["devtools", "macos-private-api", "protocol-asset", "tray-icon"]
 
 [dev-dependencies]
 rustls = { workspace = true, features = ["std"] }
@@ -69,6 +71,7 @@ objc2-app-kit = { workspace = true, features = ["NSWindow"] }
 
 [target."cfg(windows)".dependencies]
 webview2-com.workspace = true
+winreg = { workspace = true }
 windows-core.workspace = true
 
 [target."cfg(windows)".dependencies.windows]

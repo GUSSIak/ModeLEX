@@ -24,6 +24,7 @@ pub mod utils;
 //modlex
 pub mod curseforge;
 pub mod modlex_ai;
+pub mod new_year;
 //modlex
 
 //#[cfg(target_os = "macos")]

@@ -86,6 +86,9 @@ import ModrinthAccountRequiredModal from '@/components/ui/modal/ModrinthAccountR
 import UpdateToPlayModal from '@/components/ui/modal/UpdateToPlayModal.vue'
 import ModlexAiAgent from '@/components/ui/ModlexAiAgent.vue'
 import NavButton from '@/components/ui/NavButton.vue'
+import NewYearGreetingModal from '@/components/ui/new-year/NewYearGreetingModal.vue'
+import NewYearSnow from '@/components/ui/new-year/NewYearSnow.vue'
+import NewYearVignette from '@/components/ui/new-year/NewYearVignette.vue'
 import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
 import SharedInstanceInviteHandler from '@/components/ui/shared-instances/shared-instance-invite-handler/index.vue'
 import SplashScreen from '@/components/ui/SplashScreen.vue'
@@ -175,6 +178,13 @@ import {
 	removeUser,
 	setActive,
 } from '@/helpers/mr_auth.ts'
+import {
+	checkNewYearCatchUp,
+	initNewYearGreeting,
+	newYearActive,
+	newYearDecorEnabled,
+	newYearSnowEnabled,
+} from '@/helpers/new-year'
 import { mergeUrlQuery, parseModrinthLink } from '@/helpers/project-links.ts'
 import {
 	appSettingsKeys,
@@ -1210,6 +1220,7 @@ watch(shouldShowBetaGate, (show) => {
 
 watch(stateInitialized, (ready) => {
 	if (ready) {
+		void checkNewYearCatchUp()
 		queryClient.prefetchQuery({
 			queryKey: ['servers'],
 			queryFn: async () => {
@@ -1767,6 +1778,7 @@ async function fetchIntercomToken() {
 
 onMounted(() => {
 	invoke('show_window')
+	void initNewYearGreeting()
 
 	error.setErrorModal(errorModal.value)
 	error.setMinecraftAuthErrorModal(minecraftAuthErrorModal.value)
@@ -2870,6 +2882,11 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<InstallToPlayModal ref="installToPlayModal" :show-external-warnings="false" />
 	<UpdateToPlayModal ref="updateToPlayModal" :show-external-warnings="false" />
 	<ContextMenu ref="hideContextMenu" />
+	<template v-if="stateInitialized && newYearActive">
+		<NewYearVignette v-if="newYearDecorEnabled" />
+		<NewYearSnow v-if="newYearSnowEnabled" />
+		<NewYearGreetingModal />
+	</template>
 </template>
 
 <style lang="scss" scoped>

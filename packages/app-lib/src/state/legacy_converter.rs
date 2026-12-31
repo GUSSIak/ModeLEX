@@ -7,9 +7,9 @@ use crate::state::instances::{
     InstanceTabVisibility, playtime_to_storage,
 };
 use crate::state::{
-    CacheValue, CachedEntry, CachedFile, CachedFileHash, CachedFileUpdate,
-    AccountKind, Credentials, DefaultPage, DependencyType, DeviceToken, DeviceTokenKey,
-    DeviceTokenPair, FileType, Hooks, InstanceInstallStage,
+    AccountKind, CacheValue, CachedEntry, CachedFile, CachedFileHash,
+    CachedFileUpdate, Credentials, DefaultPage, DependencyType, DeviceToken,
+    DeviceTokenKey, DeviceTokenPair, FileType, Hooks, InstanceInstallStage,
     LauncherFeatureVersion, MemorySettings, ModrinthCredentials,
     ReleaseChannel, TeamMember, Theme, VersionFile, WindowSize,
 };

@@ -1,12 +1,13 @@
 //! Tauri-команды для CurseForge
 //! apps/app/src/api/curseforge.rs
 
-use tauri::plugin::TauriPlugin;
-use tauri::Runtime;
-use theseus::api::curseforge::{
-    self, CfMod, CfFile, CfInstalledMeta, CfSearchResult, CfCategory, CfModDetails,
-};
 use crate::api::Result;
+use tauri::Runtime;
+use tauri::plugin::TauriPlugin;
+use theseus::api::curseforge::{
+    self, CfCategory, CfFile, CfInstalledMeta, CfMod, CfModDetails,
+    CfSearchResult,
+};
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("curseforge")
@@ -66,7 +67,12 @@ pub async fn cf_get_files(
     game_version: Option<String>,
     loader: Option<String>,
 ) -> Result<Vec<CfFile>> {
-    Ok(curseforge::get_files(mod_id, game_version.as_deref(), loader.as_deref()).await?)
+    Ok(curseforge::get_files(
+        mod_id,
+        game_version.as_deref(),
+        loader.as_deref(),
+    )
+    .await?)
 }
 
 #[tauri::command]
@@ -177,7 +183,9 @@ pub async fn cf_install_modpack(
 }
 
 #[tauri::command]
-pub async fn cf_get_categories(class_id: Option<u32>) -> Result<Vec<CfCategory>> {
+pub async fn cf_get_categories(
+    class_id: Option<u32>,
+) -> Result<Vec<CfCategory>> {
     Ok(curseforge::get_categories(class_id).await?)
 }
 

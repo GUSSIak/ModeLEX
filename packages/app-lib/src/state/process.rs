@@ -182,6 +182,38 @@ pub(crate) async fn instance_has_running_process(
     Ok(running)
 }
 
+pub(crate) async fn any_running_process(
+    state: &crate::State,
+) -> crate::Result<bool> {
+    if !state.process_manager.get_all().is_empty() {
+        return Ok(true);
+    }
+
+    let processes: Vec<(i64, i64)> =
+        sqlx::query_as("SELECT pid, start_time FROM processes")
+            .fetch_all(&state.pool)
+            .await?;
+    if processes.is_empty() {
+        return Ok(false);
+    }
+    let start_times = running_process_start_times(
+        processes.iter().map(|(pid, _)| *pid).collect(),
+    )
+    .await?;
+    let mut any_running = false;
+    for (pid, start_time) in processes {
+        let process_is_running = start_times
+            .get(&pid)
+            .is_some_and(|started_at| started_at.abs_diff(start_time) <= 2);
+        if process_is_running {
+            any_running = true;
+        } else {
+            clear_persisted_process(&state.pool, Some((pid, start_time))).await;
+        }
+    }
+    Ok(any_running)
+}
+
 pub struct ProcessManager {
     processes: DashMap<Uuid, Process>,
 }

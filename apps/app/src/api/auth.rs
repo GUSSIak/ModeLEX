@@ -65,7 +65,8 @@ pub async fn login<R: Runtime>(
                     url.query_pairs().find(|x| x.0 == "code")
             {
                 let _ = window.close();
-                let val = minecraft_auth::finish_login(&code.clone(), flow).await?;
+                let val =
+                    minecraft_auth::finish_login(&code.clone(), flow).await?;
                 return Ok(Some(val));
             }
         }
@@ -147,7 +148,8 @@ pub async fn get_account_skin_texture_url(
     user: uuid::Uuid,
 ) -> Result<Option<String>> {
     let users = minecraft_auth::users().await?;
-    let Some(account) = users.into_iter().find(|c| c.offline_profile.id == user)
+    let Some(account) =
+        users.into_iter().find(|c| c.offline_profile.id == user)
     else {
         return Ok(None);
     };
@@ -174,7 +176,8 @@ pub async fn get_account_skin_texture_url(
 #[tauri::command]
 pub async fn refresh_account_skin(user: uuid::Uuid) -> Result<()> {
     let users = minecraft_auth::users().await?;
-    let Some(account) = users.into_iter().find(|c| c.offline_profile.id == user)
+    let Some(account) =
+        users.into_iter().find(|c| c.offline_profile.id == user)
     else {
         return Ok(());
     };

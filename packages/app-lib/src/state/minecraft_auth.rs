@@ -263,7 +263,9 @@ pub async fn login_finish(
     // a wild goose chase (see the ely.by skins saga this session for the same class of
     // bug). Calling `minecraft_profile` directly here keeps the underlying error kind
     // so the two cases can be told apart.
-    let online_profile = match minecraft_profile(&credentials.access_token).await {
+    let online_profile = match minecraft_profile(&credentials.access_token)
+        .await
+    {
         Ok(profile) => profile,
         Err(err @ MinecraftAuthenticationError::Request { .. }) => {
             tracing::warn!(
@@ -572,7 +574,9 @@ impl Credentials {
         };
 
         let profile_result = match self.kind {
-            AccountKind::Microsoft => minecraft_profile(&self.access_token).await,
+            AccountKind::Microsoft => {
+                minecraft_profile(&self.access_token).await
+            }
             AccountKind::ElyBy => {
                 crate::state::elyby_auth::profile(
                     &self.offline_profile.name,

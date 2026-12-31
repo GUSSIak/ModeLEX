@@ -47,8 +47,20 @@ pub async fn settings_get() -> Result<Settings> {
 // Set full settings
 // invoke('plugin:settings|settings_set', settings)
 #[tauri::command]
-pub async fn settings_set(settings: Settings) -> Result<()> {
+pub async fn settings_set<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    settings: Settings,
+) -> Result<()> {
+    let background_settings = settings.clone();
     settings::set(settings).await?;
+    let background_app = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        crate::background::apply_settings(
+            &background_app,
+            &background_settings,
+        );
+    });
+    crate::trigger_auto_update_check(&app);
     Ok(())
 }
 
@@ -92,9 +104,7 @@ pub async fn modlex_cache_global_background(
 pub async fn modlex_remove_cached_global_background(
     cached_path: String,
 ) -> Result<()> {
-    theseus::modlex_background::remove_cached_global_background(
-        &cached_path,
-    )
-    .await?;
+    theseus::modlex_background::remove_cached_global_background(&cached_path)
+        .await?;
     Ok(())
 }

@@ -193,6 +193,7 @@ fn main() {
                 InlinedPlugin::new()
                     .commands(&[
                         "process_get_all",
+                        "process_any_running",
                         "process_get_by_instance_id",
                         "process_kill",
                         "process_wait_for",

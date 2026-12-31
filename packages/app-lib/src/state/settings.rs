@@ -177,8 +177,17 @@ pub struct Settings {
     /// выключенном тумблере фон временно скрывается целиком (заморозка
     /// GIF без конвертации не поддерживается).
     pub modlex_global_background_animated: bool,
-    // ===== END MODLEX =====
 
+    /// Фоновый режим после закрытия окна (иконка в трее и т.д.).
+    #[serde(default = "default_true")]
+    pub modlex_background_enabled: bool,
+    /// Автозапуск приложения при включении ПК (в фоновом режиме).
+    #[serde(default = "default_true")]
+    pub modlex_autostart_enabled: bool,
+    /// Фоновое автообновление с установкой при следующем запуске/выходе.
+    #[serde(default)]
+    pub modlex_background_auto_update: bool,
+    // ===== END MODLEX =====
     pub version: usize,
 }
 
@@ -256,6 +265,7 @@ impl Settings {
                 modlex_java_download_source,
                 modlex_global_background_path, modlex_global_background_opacity,
                 modlex_global_background_blur_px, modlex_global_background_animated,
+                modlex_background_enabled, modlex_autostart_enabled, modlex_background_auto_update,
 				sync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,
 				show_files_tab_in_instances, show_worlds_tab_in_instances,
 				show_screenshots_tab_in_instances, show_skin_selector_in_sidebar,
@@ -374,6 +384,9 @@ impl Settings {
                 .modlex_global_background_blur_px,
             modlex_global_background_animated: res
                 .modlex_global_background_animated,
+            modlex_background_enabled: res.modlex_background_enabled,
+            modlex_autostart_enabled: res.modlex_autostart_enabled,
+            modlex_background_auto_update: res.modlex_background_auto_update,
             sync_theme_across_devices: res.sync_theme_across_devices == 1,
             sync_behavior_across_devices: res.sync_behavior_across_devices == 1,
             sync_features_across_devices: res.sync_features_across_devices == 1,
@@ -494,7 +507,10 @@ impl Settings {
 				friends_online_collapsed = $73,
 				friends_offline_collapsed = $74,
 				friends_pending_collapsed = $75,
-				modlex_java_download_source = $76
+				modlex_java_download_source = $76,
+				modlex_background_enabled = $77,
+				modlex_autostart_enabled = $78,
+				modlex_background_auto_update = $79
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -572,6 +588,9 @@ impl Settings {
             self.friends_offline_collapsed,
             self.friends_pending_collapsed,
             self.modlex_java_download_source,
+            self.modlex_background_enabled,
+            self.modlex_autostart_enabled,
+            self.modlex_background_auto_update,
         )
         .execute(exec)
         .await?;

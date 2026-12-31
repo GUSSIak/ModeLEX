@@ -17,6 +17,18 @@
 			<span class="text-sm text-contrast"> {{ formatMessage(messages.offline) }} </span>
 		</div>
 		<AppUpdateButton />
+		<button
+			v-if="newYearButtonVisible"
+			type="button"
+			class="new-year-action-button"
+			:class="{ 'has-unread': newYearUnread }"
+			:title="formatMessage(messages.newYearGreeting)"
+			@click="openNewYearGreetingForCurrentState"
+		>
+			<GiftIcon class="size-4" aria-hidden="true" />
+			<span>{{ formatMessage(messages.newYearClick) }}</span>
+			<span v-if="newYearUnread" class="new-year-action-dot" aria-hidden="true" />
+		</button>
 		<div
 			class="flex border-solid border-surface-5 text-sm font-medium items-center gap-2 py-1.5 px-3 rounded-xl border"
 		>
@@ -125,6 +137,7 @@
 import {
 	DownloadIcon,
 	DropdownIcon,
+	GiftIcon,
 	OnlineIndicatorIcon,
 	StarIcon,
 	StopCircleIcon,
@@ -152,6 +165,11 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { trackEvent } from '@/helpers/analytics'
 import { get_many as getInstances } from '@/helpers/instance'
 import { cancel_java_install } from '@/helpers/jre.js'
+import {
+	newYearButtonVisible,
+	newYearUnread,
+	openNewYearGreetingForCurrentState,
+} from '@/helpers/new-year'
 import { get_all as getRunningProcesses, kill as killProcess } from '@/helpers/process'
 import type { LoadingBar } from '@/helpers/state'
 import { progress_bars_list } from '@/helpers/state'
@@ -227,6 +245,14 @@ const messages = defineMessages({
 	showDownloads: {
 		id: 'app.action-bar.show-downloads',
 		defaultMessage: 'Show active downloads',
+	},
+	newYearClick: {
+		id: 'app.new-year.click-me',
+		defaultMessage: 'Click me!',
+	},
+	newYearGreeting: {
+		id: 'app.new-year.greeting-tooltip',
+		defaultMessage: 'New Year greeting',
 	},
 })
 
@@ -534,3 +560,63 @@ onBeforeUnmount(() => {
 	window.removeEventListener('online', handleOnline)
 })
 </script>
+
+<style scoped>
+.new-year-action-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	height: 2rem;
+	padding: 0 0.7rem;
+	border: 1px solid rgba(147, 197, 253, 0.35);
+	border-radius: 0.75rem;
+	background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(236, 72, 153, 0.14));
+	color: var(--color-text-default);
+	font-size: 0.8rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.new-year-action-button:hover {
+	border-color: rgba(253, 230, 138, 0.55);
+	box-shadow: 0 0 14px rgba(147, 197, 253, 0.28);
+}
+
+.new-year-action-button.has-unread {
+	border-color: rgba(253, 224, 71, 0.65);
+	animation: new-year-action-pulse 1.8s ease-in-out infinite;
+}
+
+.new-year-action-dot {
+	position: absolute;
+	top: -0.2rem;
+	right: -0.2rem;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: #f87171;
+	box-shadow: 0 0 8px rgba(248, 113, 113, 0.9);
+}
+
+@keyframes new-year-action-pulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.35);
+	}
+	50% {
+		box-shadow: 0 0 14px 2px rgba(253, 224, 71, 0.35);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.new-year-action-button.has-unread {
+		animation: none;
+	}
+}
+</style>

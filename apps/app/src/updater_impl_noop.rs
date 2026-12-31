@@ -4,6 +4,13 @@ use anyhow::anyhow;
 #[derive(Default)]
 pub struct PendingUpdateData(());
 
+pub fn start_auto_updater<R: tauri::Runtime>(_app: tauri::AppHandle<R>) {}
+
+pub fn trigger_auto_update_check<R: tauri::Runtime>(
+    _app: &tauri::AppHandle<R>,
+) {
+}
+
 #[tauri::command]
 pub fn get_update_size() -> Result<()> {
     updates_are_disabled()

@@ -6,6 +6,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("process")
         .invoke_handler(tauri::generate_handler![
             process_get_all,
+            process_any_running,
             process_get_by_instance_id,
             process_kill,
             process_wait_for,
@@ -16,6 +17,11 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
 #[tauri::command]
 pub async fn process_get_all() -> Result<Vec<ProcessMetadata>> {
     Ok(process::get_all().await?)
+}
+
+#[tauri::command]
+pub async fn process_any_running() -> Result<bool> {
+    Ok(process::any_running().await?)
 }
 
 #[tauri::command]

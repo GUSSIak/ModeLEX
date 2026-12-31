@@ -27,6 +27,7 @@ pub mod curseforge;
 pub mod modlex_ai;
 pub mod modlex_background;
 pub mod modlex_music;
+pub mod new_year;
 //modlex
 
 pub mod data {

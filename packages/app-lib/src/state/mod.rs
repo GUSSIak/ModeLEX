@@ -269,6 +269,28 @@ impl State {
         Ok(())
     }
 
+    /// Лёгкая инициализация для фонового режима: поднимает состояние и базу
+    /// данных, но не запускает фоновые задачи. Полная инициализация
+    /// выполнится при первом открытии окна через `State::init`.
+    pub async fn init_background(
+        app_identifier: String,
+        launcher_version: String,
+    ) -> crate::Result<()> {
+        let _startup = STATE_STARTUP_LOCK.lock().await;
+        let result = LAUNCHER_STATE
+            .get_or_try_init(|| async {
+                STATE_STARTUP.send_replace(StartupPhase::Pending);
+                Self::initialize_state(app_identifier, launcher_version).await
+            })
+            .await;
+        STATE_STARTUP.send_replace(match &result {
+            Ok(_) => StartupPhase::Ready,
+            Err(error) => StartupPhase::Failed(format!("{error:#}")),
+        });
+        result?;
+        Ok(())
+    }
+
     /// Get the current launcher state, waiting for initialization.
     pub async fn get() -> crate::Result<Arc<Self>> {
         if let Some(state) = LAUNCHER_STATE.get() {

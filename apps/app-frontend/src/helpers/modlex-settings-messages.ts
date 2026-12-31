@@ -67,4 +67,65 @@ export const modlexSettingsMessages = defineMessages({
 		id: 'app.modlex.classic-description',
 		defaultMessage: 'Use the settings design from before the Modrinth codebase update.',
 	},
+	newYearSkin: { id: 'app.modlex.new-year-skin', defaultMessage: 'New Year decoration' },
+	newYearSkinDescription: {
+		id: 'app.modlex.new-year-skin-description',
+		defaultMessage:
+			'Holiday snow, vignette and a New Year greeting. Turns off automatically outside the holiday period.',
+	},
+	newYearSnow: { id: 'app.modlex.new-year-snow', defaultMessage: 'Snowfall' },
+	newYearSnowDescription: {
+		id: 'app.modlex.new-year-snow-description',
+		defaultMessage: 'Snow just falls over the launcher window.',
+	},
+	newYearDecor: { id: 'app.modlex.new-year-decor', defaultMessage: 'Vignette and snowflakes' },
+	newYearDecorDescription: {
+		id: 'app.modlex.new-year-decor-description',
+		defaultMessage: 'A subtle icy vignette, a Santa hat and snowflakes by the logo.',
+	},
+	newYearReset: {
+		id: 'app.modlex.new-year-reset',
+		defaultMessage: 'Reset New Year greeting (dev)',
+	},
+	newYearResetDescription: {
+		id: 'app.modlex.new-year-reset-description',
+		defaultMessage:
+			'Clears the read state so the greeting can be triggered again after changing the system date.',
+	},
+	newYearResetButton: {
+		id: 'app.modlex.new-year-reset-button',
+		defaultMessage: 'Reset',
+	},
+	backgroundMode: { id: 'app.modlex.background-mode', defaultMessage: 'Background mode' },
+	backgroundModeDescription: {
+		id: 'app.modlex.background-mode-description',
+		defaultMessage:
+			'Keeps ModLEX running in the system tray after the window is closed and starts it when the PC turns on.',
+	},
+	backgroundEnabled: {
+		id: 'app.modlex.background-enabled',
+		defaultMessage: 'Run in background',
+	},
+	backgroundEnabledDescription: {
+		id: 'app.modlex.background-enabled-description',
+		defaultMessage:
+			'Closing the window hides it to the system tray and frees WebView memory. The New Year greeting and background auto-update still work.',
+	},
+	autostartEnabled: {
+		id: 'app.modlex.autostart-enabled',
+		defaultMessage: 'Launch at system startup',
+	},
+	autostartEnabledDescription: {
+		id: 'app.modlex.autostart-enabled-description',
+		defaultMessage: 'Starts ModLEX in the background when you sign in to Windows.',
+	},
+	backgroundAutoUpdate: {
+		id: 'app.modlex.background-auto-update',
+		defaultMessage: 'Background auto-update',
+	},
+	backgroundAutoUpdateDescription: {
+		id: 'app.modlex.background-auto-update-description',
+		defaultMessage:
+			'Checks for updates in the background and downloads them. The update is installed the next time ModLEX exits or starts, without a silent restart.',
+	},
 })

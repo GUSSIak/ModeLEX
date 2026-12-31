@@ -5461,5 +5461,86 @@
   },
   "settings.sidebar.label.display": {
     "message": "Display"
+  },
+  "app.new-year.eyebrow": {
+    "message": "New Year 2027"
+  },
+  "app.new-year.title": {
+    "message": "Wolfie wishes you a happy new 2027 year!"
+  },
+  "app.new-year.sent-at": {
+    "message": "Sent at {time}"
+  },
+  "app.new-year.close-label": {
+    "message": "Close greeting"
+  },
+  "app.new-year.close-button": {
+    "message": "Thanks, Wolfie!"
+  },
+  "app.new-year.discord-button": {
+    "message": "Join our Discord"
+  },
+  "app.new-year.normal-message": {
+    "message": "Here I was, sitting quietly in the background and counting the minutes to congratulate you first! Well, or at least one of the first... hehe\nI hope you are in good and warm company right now, with all sorts of tasty treats on the table and fireworks already booming outside! Or maybe you are watching them standing outside with friends? Either way! I wish you wonderful people by your side this year, a great mood, warmth even in the harshest winter, and hundreds of new memories!\nGood luck and success in the new year!\nAnd if you are celebrating alone... then now there are at least two of us! Thank you for staying with me!\nYou can also join our Discord channel and hang out in voice with my owner! Or maybe even more than that!"
+  },
+  "app.new-year.game-message": {
+    "message": "It looks like you are greeting the New Year in-game. Or maybe you are AFK right now and have already gone to celebrate with everyone? Or maybe your computer clock is just fast and I ruined everything? Either way, Wolfie wishes you a happy upcoming 2027! I hope you are spending this New Year in warm and good company, whether at the PC, at the table, or maybe already outside watching the fireworks! I wish you to spend this year among good people, with lots of warmth even in the harshest winter, a great mood, and hundreds of new memories! We wish you good luck and success in the new year! And if you are celebrating alone... I'm sorry.. But at least there are already two of us! Wolfie is grateful that you are still with him! You can join the Discord channel and chat there with Wolfie's owner! Or maybe even more than that! Who knows how many people out there are just like you?"
+  },
+  "app.new-year.click-me": {
+    "message": "Click me!"
+  },
+  "app.new-year.greeting-tooltip": {
+    "message": "New Year greeting"
+  },
+  "app.modlex.new-year-skin": {
+    "message": "New Year decoration"
+  },
+  "app.modlex.new-year-skin-description": {
+    "message": "Holiday snow, vignette and a New Year greeting. Turns off automatically outside the holiday period."
+  },
+  "app.modlex.new-year-snow": {
+    "message": "Snowfall"
+  },
+  "app.modlex.new-year-snow-description": {
+    "message": "Snow just falls over the launcher window."
+  },
+  "app.modlex.new-year-decor": {
+    "message": "Vignette and snowflakes"
+  },
+  "app.modlex.new-year-decor-description": {
+    "message": "A subtle icy vignette, a Santa hat and snowflakes by the logo."
+  },
+  "app.modlex.new-year-reset": {
+    "message": "Reset New Year greeting (dev)"
+  },
+  "app.modlex.new-year-reset-description": {
+    "message": "Clears the read state so the greeting can be triggered again after changing the system date."
+  },
+  "app.modlex.new-year-reset-button": {
+    "message": "Reset"
+  },
+  "app.modlex.background-mode": {
+    "message": "Background mode"
+  },
+  "app.modlex.background-mode-description": {
+    "message": "Keeps ModLEX running in the system tray after the window is closed and starts it when the PC turns on."
+  },
+  "app.modlex.background-enabled": {
+    "message": "Run in background"
+  },
+  "app.modlex.background-enabled-description": {
+    "message": "Closing the window hides it to the system tray and frees WebView memory. The New Year greeting and background auto-update still work."
+  },
+  "app.modlex.autostart-enabled": {
+    "message": "Launch at system startup"
+  },
+  "app.modlex.autostart-enabled-description": {
+    "message": "Starts ModLEX in the background when you sign in to Windows."
+  },
+  "app.modlex.background-auto-update": {
+    "message": "Background auto-update"
+  },
+  "app.modlex.background-auto-update-description": {
+    "message": "Checks for updates in the background and downloads them. The update is installed the next time ModLEX exits or starts, without a silent restart."
   }
 }

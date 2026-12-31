@@ -143,7 +143,7 @@ const supportOptions = computed(() => [
 		id: 'discord',
 		type: 'link',
 		label: 'Discord',
-		href: 'https://discord.gg/SYgfnjySqb',
+		href: 'https://discord.com/invite/CGAPjG9xJa',
 		target: '_blank',
 	},
 	{

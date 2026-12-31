@@ -13,6 +13,7 @@ use tauri_plugin_fs::FsExt;
 use theseus::prelude::*;
 
 mod api;
+mod background;
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -51,7 +52,7 @@ async fn initialize_state(
     app.asset_protocol_scope()
         .allow_directory(state.directories.caches_dir(), true)?;
     tracing::info!("🔍 8. Asset protocol allowed for caches_dir");
-    
+
     tracing::info!("🔍 9. Allowing asset protocol for icons...");
     app.asset_protocol_scope()
         .allow_directory(state.directories.caches_dir().join("icons"), true)?;
@@ -73,7 +74,10 @@ async fn initialize_state(
 #[tauri::command]
 fn show_window(app: tauri::AppHandle) {
     tracing::info!("🔍 show_window: START");
-    let win = app.get_window("main").unwrap();
+    let Some(win) = app.get_webview_window("main") else {
+        tracing::warn!("🔍 show_window: main window not found");
+        return;
+    };
     if let Err(e) = win.show() {
         tracing::error!("🔍 show_window: ERROR - {}", e);
         DialogBuilder::message()
@@ -178,6 +182,8 @@ fn main() {
 
     tracing::info!("Initialized tracing subscriber. Loading ModLEX App!"); // MODLEX: rebrand
 
+    let background_arg = env::args().any(|arg| arg == "--background");
+
     let mut builder = tauri::Builder::default();
 
     #[cfg(target_os = "macos")]
@@ -205,7 +211,13 @@ fn main() {
     tracing::info!("🔍 A: Registering standard plugins...");
     builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            if let Some(payload) = args.get(1) {
+            let background_launch =
+                args.iter().any(|arg| arg == "--background");
+            if let Some(payload) = args
+                .iter()
+                .skip(1)
+                .find(|arg| arg.as_str() != "--background")
+            {
                 tracing::info!("Handling command-line deep link");
                 let payload = payload.clone();
                 tauri::async_runtime::spawn(api::utils::handle_command(
@@ -213,8 +225,14 @@ fn main() {
                 ));
             }
 
-            if let Some(win) = app.get_window("main") {
-                let _ = win.set_focus();
+            if !background_launch {
+                let app_handle = app.clone();
+                std::thread::spawn(move || {
+                    let app_for_window = app_handle.clone();
+                    let _ = app_handle.run_on_main_thread(move || {
+                        background::open_main_window(&app_for_window);
+                    });
+                });
             }
         }))
         .plugin(tauri_plugin_http::init())
@@ -285,7 +303,10 @@ fn main() {
                 .with_state_flags(window_state_flags)
                 .build(),
         )
-        .setup(|app| {
+        .on_window_event(|window, event| {
+            background::handle_window_event(window, event);
+        })
+        .setup(move |app| {
             tracing::info!("🔍 B: Setup callback START");
             #[cfg(target_os = "macos")]
             {
@@ -325,12 +346,17 @@ fn main() {
                 ));
             });
 
-            #[cfg(not(target_os = "linux"))]
-            if let Some(window) = app.get_window("main")
-                && let Err(e) = window.set_shadow(true)
+            let startup = background::startup(app.handle(), background_arg);
+
+            if !startup.background_mode
+                && app.get_webview_window("main").is_none()
+                && let Err(error) = background::create_main_window(app.handle())
             {
-                tracing::warn!("Failed to set window shadow: {e}");
+                tracing::error!("Не удалось создать главное окно: {error}");
             }
+
+            api::new_year::start_scheduler(app.handle().clone());
+            start_auto_updater(app.handle().clone());
 
             tracing::info!("🔍 B: Setup callback COMPLETED");
             Ok(())
@@ -357,7 +383,7 @@ fn main() {
         .plugin(api::utils::init())
         .plugin(api::cache::init())
         .plugin(api::files::init())
-//        .plugin(api::ads::init())
+        //        .plugin(api::ads::init())
         .plugin(api::friends::init())
         .plugin(api::worlds::init())
         //modlex
@@ -378,6 +404,9 @@ fn main() {
             toggle_decorations,
             show_window,
             restart_app,
+            api::new_year::new_year_is_game_running,
+            api::new_year::new_year_get_state,
+            api::new_year::new_year_set_state,
         ]);
 
     tracing::info!("🔍 D: Building tauri app...");
@@ -391,14 +420,24 @@ fn main() {
                 #[cfg(not(any(feature = "updater", target_os = "macos")))]
                 let _ = app;
 
-                if matches!(&event, tauri::RunEvent::ExitRequested { .. })
-                    && let Err(error) = tauri::async_runtime::block_on(
-                        theseus::minecraft_skins::flush_pending_skin_change(),
-                    )
+                if let tauri::RunEvent::ExitRequested { code, api, .. } =
+                    &event
                 {
-                    tracing::warn!(
-                        "Failed to flush pending Minecraft skin change before exit: {error}"
-                    );
+                    let stay_in_background =
+                        background::is_background_enabled(app)
+                            && !background::is_explicit_exit(app)
+                            && *code != Some(tauri::RESTART_EXIT_CODE);
+                    if stay_in_background {
+                        api.prevent_exit();
+                    } else if let Err(error) =
+                        tauri::async_runtime::block_on(
+                            theseus::minecraft_skins::flush_pending_skin_change(),
+                        )
+                    {
+                        tracing::warn!(
+                            "Failed to flush pending Minecraft skin change before exit: {error}"
+                        );
+                    }
                 }
 
                 #[cfg(feature = "updater")]

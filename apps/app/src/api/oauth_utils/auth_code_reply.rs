@@ -88,8 +88,7 @@ impl AuthReplySession {
             previous.cancel();
         }
 
-        let listener =
-            tokio::spawn(listen_inner(
+        let listener = tokio::spawn(listen_inner(
             socket_tx,
             Some(nonce.clone()),
             None,

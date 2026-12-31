@@ -44,7 +44,7 @@
 		<div
 			class="settings-section"
 			data-settings-anchor="appearance"
-			data-settings-keywords="внешний вид интерфейс оформление панель панели стекло стеклянный прозрачность прозрачные размытие блюр скрыть убрать вкладка серверы сервера музыка агент ии друзья правая панель плашка аккаунт боковое меню сайдбар старый дизайн классика классический окно настроек плюш логотип волк лого синхронизация modrinth"
+			data-settings-keywords="внешний вид интерфейс оформление панель панели стекло стеклянный прозрачность прозрачные размытие блюр скрыть убрать вкладка серверы сервера музыка агент ии друзья правая панель плашка аккаунт боковое меню сайдбар старый дизайн классика классический окно настроек плюш логотип волк лого синхронизация modrinth новый год новогоднее снег снегопад виньетка праздник"
 			data-settings-label="Внешний вид"
 		>
 			<h2 class="settings-section__title">{{ formatMessage(messages.appearance) }}</h2>
@@ -161,6 +161,48 @@
 				</div>
 				<Toggle v-model="modlexClassicSettings" />
 			</div>
+			<template v-if="newYearSettingsAvailable">
+				<div class="setting-row">
+					<div class="setting-row__info">
+						<h3 class="setting-row__label">{{ formatMessage(messages.newYearSkin) }}</h3>
+						<p class="setting-row__desc">
+							{{ formatMessage(messages.newYearSkinDescription) }}
+						</p>
+					</div>
+					<Toggle :model-value="newYearActive" @update:model-value="setNewYearSkin" />
+				</div>
+				<template v-if="newYearActive">
+					<div class="setting-row">
+						<div class="setting-row__info">
+							<h3 class="setting-row__label">{{ formatMessage(messages.newYearSnow) }}</h3>
+							<p class="setting-row__desc">
+								{{ formatMessage(messages.newYearSnowDescription) }}
+							</p>
+						</div>
+						<Toggle v-model="modlexNewYearSnow" />
+					</div>
+					<div class="setting-row">
+						<div class="setting-row__info">
+							<h3 class="setting-row__label">{{ formatMessage(messages.newYearDecor) }}</h3>
+							<p class="setting-row__desc">
+								{{ formatMessage(messages.newYearDecorDescription) }}
+							</p>
+						</div>
+						<Toggle v-model="modlexNewYearDecor" />
+					</div>
+				</template>
+				<div v-if="isDevMode" class="setting-row">
+					<div class="setting-row__info">
+						<h3 class="setting-row__label">{{ formatMessage(messages.newYearReset) }}</h3>
+						<p class="setting-row__desc">
+							{{ formatMessage(messages.newYearResetDescription) }}
+						</p>
+					</div>
+					<Button type="outlined" native-type="button" @click="resetNewYearGreetingForDev">
+						{{ formatMessage(messages.newYearResetButton) }}
+					</Button>
+				</div>
+			</template>
 		</div>
 
 		<!-- Акцентный цвет -->
@@ -1627,6 +1669,57 @@
 			</div>
 		</div>
 
+		<!-- Фоновый режим -->
+		<div
+			class="settings-section"
+			data-settings-anchor="background-mode"
+			data-settings-keywords="фон фоновый режим трей автозапуск автозагрузка при включении пк закрытие окна автообновление фоновое обновление"
+			data-settings-label="Фоновый режим"
+		>
+			<h2 class="settings-section__title">{{ formatMessage(messages.backgroundMode) }}</h2>
+			<p class="settings-section__desc">
+				{{ formatMessage(messages.backgroundModeDescription) }}
+			</p>
+			<div class="setting-row">
+				<div class="setting-row__info">
+					<h3 class="setting-row__label">{{ formatMessage(messages.backgroundEnabled) }}</h3>
+					<p class="setting-row__desc">
+						{{ formatMessage(messages.backgroundEnabledDescription) }}
+					</p>
+				</div>
+				<Toggle
+					:model-value="modlexBackgroundEnabled"
+					@update:model-value="setBackgroundSetting('modlex_background_enabled', $event)"
+				/>
+			</div>
+			<template v-if="modlexBackgroundEnabled">
+				<div class="setting-row">
+					<div class="setting-row__info">
+						<h3 class="setting-row__label">{{ formatMessage(messages.autostartEnabled) }}</h3>
+						<p class="setting-row__desc">
+							{{ formatMessage(messages.autostartEnabledDescription) }}
+						</p>
+					</div>
+					<Toggle
+						:model-value="modlexAutostartEnabled"
+						@update:model-value="setBackgroundSetting('modlex_autostart_enabled', $event)"
+					/>
+				</div>
+				<div class="setting-row">
+					<div class="setting-row__info">
+						<h3 class="setting-row__label">{{ formatMessage(messages.backgroundAutoUpdate) }}</h3>
+						<p class="setting-row__desc">
+							{{ formatMessage(messages.backgroundAutoUpdateDescription) }}
+						</p>
+					</div>
+					<Toggle
+						:model-value="modlexBackgroundAutoUpdate"
+						@update:model-value="setBackgroundSetting('modlex_background_auto_update', $event)"
+					/>
+				</div>
+			</template>
+		</div>
+
 		<BetaChannelModal ref="betaModal" @approved="onBetaApproved" />
 
 		<!-- Контент -->
@@ -1940,6 +2033,10 @@ import {
 	modlexNavGlassEnabled,
 	modlexNavGlassOpacity,
 	modlexNewsSource,
+	modlexNewYearDecor,
+	modlexNewYearForce,
+	modlexNewYearSkin,
+	modlexNewYearSnow,
 	modlexNotifyAuthUnreachable,
 	modlexPanelColor,
 	modlexSettingsSearchVisible,
@@ -1955,6 +2052,12 @@ import {
 	resetConsoleSettings,
 } from '@/helpers/modlex-settings'
 import { modlexSettingsMessages as messages } from '@/helpers/modlex-settings-messages'
+import {
+	newYearActive,
+	newYearHolidayPeriod,
+	newYearSettingsAvailable,
+	resetNewYearGreetingForDev,
+} from '@/helpers/new-year'
 import {
 	get as getSettings,
 	modlexCacheGlobalBackground,
@@ -2013,6 +2116,53 @@ const rootEl = ref<HTMLElement | null>(null)
 const searchQuery = ref('')
 const searchEmpty = ref(false)
 const appSettings = useAppSettings()
+const isDevMode = import.meta.env.DEV
+
+function setNewYearSkin(enabled: boolean) {
+	modlexNewYearSkin.value = enabled
+	modlexNewYearForce.value = !newYearHolidayPeriod.value && enabled
+}
+
+type BackgroundSettingKey =
+	| 'modlex_background_enabled'
+	| 'modlex_autostart_enabled'
+	| 'modlex_background_auto_update'
+
+const modlexBackgroundEnabled = ref(true)
+const modlexAutostartEnabled = ref(true)
+const modlexBackgroundAutoUpdate = ref(false)
+
+async function setBackgroundSetting(key: BackgroundSettingKey, value: boolean) {
+	const target =
+		key === 'modlex_background_enabled'
+			? modlexBackgroundEnabled
+			: key === 'modlex_autostart_enabled'
+				? modlexAutostartEnabled
+				: modlexBackgroundAutoUpdate
+	const previous = target.value
+	target.value = value
+	try {
+		const settings = await getSettings()
+		if (key === 'modlex_background_enabled') settings.modlex_background_enabled = value
+		else if (key === 'modlex_autostart_enabled') settings.modlex_autostart_enabled = value
+		else settings.modlex_background_auto_update = value
+		await setSettings(settings)
+	} catch {
+		target.value = previous
+		showInlineNotice(formatMessage(notices.saveFailed))
+	}
+}
+
+onMounted(async () => {
+	try {
+		const settings = await getSettings()
+		modlexBackgroundEnabled.value = settings.modlex_background_enabled ?? true
+		modlexAutostartEnabled.value = settings.modlex_autostart_enabled ?? true
+		modlexBackgroundAutoUpdate.value = settings.modlex_background_auto_update ?? false
+	} catch {
+		// Значения по умолчанию остаются, если настройки ещё недоступны.
+	}
+})
 
 async function setJumpInVisible(visible: boolean) {
 	const previous = modlexHomeShowJumpIn.value

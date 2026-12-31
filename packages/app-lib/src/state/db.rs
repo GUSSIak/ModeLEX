@@ -88,7 +88,9 @@ async fn open_migrated_app_db(db_path: &Path) -> crate::Result<Pool<Sqlite>> {
                     "🔍 migrations: second run OK after checksum reconcile"
                 ),
                 Err(second) => {
-                    tracing::error!("🔍 migrations: second run failed: {second}");
+                    tracing::error!(
+                        "🔍 migrations: second run failed: {second}"
+                    );
                     return Err(second.into());
                 }
             }
@@ -119,7 +121,9 @@ async fn reconcile_applied_migration_checksums(
         .fetch_optional(pool)
         .await?;
 
-        let Some((success, db_checksum)) = row else { continue };
+        let Some((success, db_checksum)) = row else {
+            continue;
+        };
         if !success {
             continue;
         }

@@ -1453,7 +1453,9 @@ fn allow_customization_assets<R: tauri::Runtime>(
     };
     let face_paths = |face: &Option<theseus::instance::FaceCustomization>| {
         face.iter()
-            .flat_map(|face| [face.image.clone(), face.hover.clone(), face.overlay.clone()])
+            .flat_map(|face| {
+                [face.image.clone(), face.hover.clone(), face.overlay.clone()]
+            })
             .flatten()
             .collect::<Vec<_>>()
     };
@@ -1467,7 +1469,8 @@ fn allow_customization_assets<R: tauri::Runtime>(
     paths.extend(customization.logo.clone());
 
     for path in paths {
-        if let Err(error) = app_handle.asset_protocol_scope().allow_file(&path) {
+        if let Err(error) = app_handle.asset_protocol_scope().allow_file(&path)
+        {
             tracing::warn!(
                 "Failed to allow asset access for customization file {path}: {error}"
             );
@@ -1480,7 +1483,8 @@ pub async fn instance_get_customization<R: tauri::Runtime>(
     app_handle: tauri::AppHandle<R>,
     instance_id: &str,
 ) -> Result<Option<theseus::instance::InstanceCustomization>> {
-    let customization = theseus::instance::get_customization(instance_id).await?;
+    let customization =
+        theseus::instance::get_customization(instance_id).await?;
     allow_customization_assets(&app_handle, &customization);
     Ok(customization)
 }
@@ -1492,8 +1496,12 @@ pub async fn instance_set_customization_asset<R: tauri::Runtime>(
     slot: &str,
     source_path: Option<&Path>,
 ) -> Result<Option<theseus::instance::InstanceCustomization>> {
-    let customization =
-        theseus::instance::set_customization_asset(instance_id, slot, source_path).await?;
+    let customization = theseus::instance::set_customization_asset(
+        instance_id,
+        slot,
+        source_path,
+    )
+    .await?;
     allow_customization_assets(&app_handle, &customization);
     Ok(customization)
 }
@@ -1505,7 +1513,8 @@ pub async fn instance_set_customization_options<R: tauri::Runtime>(
     options: theseus::instance::CustomizationOptions,
 ) -> Result<Option<theseus::instance::InstanceCustomization>> {
     let customization =
-        theseus::instance::set_customization_options(instance_id, options).await?;
+        theseus::instance::set_customization_options(instance_id, options)
+            .await?;
     allow_customization_assets(&app_handle, &customization);
     Ok(customization)
 }
@@ -1520,7 +1529,10 @@ pub async fn instance_export_customization(
     instance_id: &str,
     destination_path: &Path,
 ) -> Result<()> {
-    Ok(theseus::instance::export_customization(instance_id, destination_path).await?)
+    Ok(
+        theseus::instance::export_customization(instance_id, destination_path)
+            .await?,
+    )
 }
 
 #[tauri::command]
@@ -1530,7 +1542,8 @@ pub async fn instance_import_customization<R: tauri::Runtime>(
     source_path: &Path,
 ) -> Result<Option<theseus::instance::InstanceCustomization>> {
     let customization =
-        theseus::instance::import_customization(instance_id, source_path).await?;
+        theseus::instance::import_customization(instance_id, source_path)
+            .await?;
     allow_customization_assets(&app_handle, &customization);
     Ok(customization)
 }
@@ -1540,7 +1553,11 @@ pub async fn instance_apply_customization_icon(
     instance_id: &str,
     force: Option<bool>,
 ) -> Result<bool> {
-    Ok(theseus::instance::apply_customization_icon(instance_id, force.unwrap_or(false)).await?)
+    Ok(theseus::instance::apply_customization_icon(
+        instance_id,
+        force.unwrap_or(false),
+    )
+    .await?)
 }
 
 #[tauri::command]
